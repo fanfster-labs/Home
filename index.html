@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Fanfster Labs — Learning Experiments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #F4ECD8;
+    --paper-deep:   #E8DDC0;
+    --ink:          #2A2438;
+    --ink-soft:     #5A4F65;
+    --rule:         #C9B98E;
+    --accent-1:     #C75D3F;
+    --accent-2:     #4A6FA5;
+    --shadow-card:  0 2px 0 rgba(74,55,32,.08), 0 8px 22px rgba(74,55,32,.18);
+    --shadow-lift:  0 4px 0 rgba(74,55,32,.10), 0 18px 40px rgba(74,55,32,.28);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    background-image:
+      radial-gradient(1200px 600px at 80% -5%, rgba(216,152,52,.18), transparent 55%),
+      radial-gradient(900px 500px at -10% 110%, rgba(74,111,165,.14), transparent 60%);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(74,55,32,.025) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(45deg, rgba(74,55,32,.018) 0 1px, transparent 1px 6px);
+    mix-blend-mode: multiply;
+  }
+
+  main {
+    position: relative; z-index: 1;
+    flex: 1;
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 48px 20px 40px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .eyebrow {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(34px, 8vw, 48px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent-1);
+  }
+  .subtitle {
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 380px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+  .ornament {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; margin: 22px auto 0;
+    color: var(--rule);
+  }
+  .ornament .line { height: 1px; width: 60px; background: currentColor; }
+  .ornament .dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+  .cards {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 560px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    background: #FFF8EC;
+    border: 1.5px solid var(--rule);
+    border-radius: 20px;
+    padding: 26px 22px 22px;
+    box-shadow: var(--shadow-card);
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--card-accent, var(--accent-1));
+  }
+  .card:active { transform: translateY(2px) scale(.99); }
+  @media (hover:hover) {
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lift);
+    }
+  }
+
+  .card-glyph {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--card-accent, var(--accent-1));
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+  }
+  .card-desc {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin: 0 0 14px;
+    flex: 1;
+  }
+  .card-cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--card-accent, var(--accent-1));
+  }
+  .card-cta svg { width: 16px; height: 16px; transition: transform .25s; }
+  .card:hover .card-cta svg { transform: translateX(3px); }
+
+  footer {
+    text-align: center;
+    padding: 24px 20px 32px;
+    color: var(--ink-soft);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    position: relative; z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <header>
+    <div class="eyebrow">Fanfster Labs</div>
+    <h1>Learning <em>experiments</em></h1>
+    <p class="subtitle">Small visual playgrounds for big ideas — math, language, and the shapes underneath them.</p>
+    <div class="ornament" aria-hidden="true">
+      <span class="line"></span><span class="dot"></span><span class="line"></span>
+    </div>
+  </header>
+
+  <div class="cards">
+    <a class="card" href="https://fanfster-labs.github.io/NumberBlocks/numberblocks-v4.html" style="--card-accent: var(--accent-2);">
+      <div class="card-glyph">123</div>
+      <h2 class="card-title">Number Blocks</h2>
+      <p class="card-desc">Chunky, draggable number characters. Add, subtract, multiply, and divide by snapping blocks together.</p>
+      <span class="card-cta">
+        open
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </span>
+    </a>
+
+    <a class="card" href="https://fanfster-labs.github.io/Alphabets/alphabet-family-tree.html" style="--card-accent: var(--accent-1);">
+      <div class="card-glyph">𐤀</div>
+      <h2 class="card-title">Alphabet Family Tree</h2>
+      <p class="card-desc">Eight Phoenician letters and the Greek, Latin, Cyrillic, Hebrew and Arabic descendants they grew into.</p>
+      <span class="card-cta">
+        open
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </span>
+    </a>
+  </div>
+</main>
+
+<footer>
+  made for curious minds
+</footer>
+
+</body>
+</html>
