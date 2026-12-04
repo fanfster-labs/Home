@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Balance Buddies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Friend colors — same palette spirit as Number Blocks */
+    --c1: #E94B4B;
+    --c2: #F18A38;
+    --c3: #F4C73E;
+    --c4: #5BAA52;
+    --c5: #4A88E0;
+    --c6: #A958C7;
+
+    --ink: #2A1F38;
+    --ink-soft: #5C4F70;
+
+    /* Sizing */
+    --unit-w: 38px;
+    --unit-h: 20px;
+    --notch-gap: 38px;     /* horizontal distance per notch unit */
+
+    /* Sky */
+    --sky-1: #BEE3F0;
+    --sky-2: #E8F4F8;
+    --grass-1: #7FBE5F;
+    --grass-2: #5BA042;
+
+    /* Wood */
+    --wood-1: #C99060;
+    --wood-2: #A56F45;
+    --wood-3: #7A4F30;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: none; }
+  html, body { margin: 0; padding: 0; min-height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 60%, #F0E4C0 100%);
+    height: 100vh;
+    height: 100dvh;
+    display: flex; flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* --- Sky decoration --- */
+  .sun {
+    position: absolute;
+    top: 22px; right: 24px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FFF3B8, #FFD25C 65%, #F0A93A 100%);
+    box-shadow: 0 0 50px rgba(255,210,92,.55);
+    z-index: 1;
+  }
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,.85);
+    border-radius: 100px;
+    z-index: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(74,55,32,.08));
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255,255,255,.85);
+    border-radius: 50%;
+  }
+  .cloud-1 { top: 56px; left: 24px; width: 90px; height: 24px; }
+  .cloud-1::before { width: 32px; height: 32px; top: -14px; left: 14px; }
+  .cloud-1::after  { width: 26px; height: 26px; top: -10px; left: 46px; }
+  .cloud-2 { top: 110px; left: 60%; width: 70px; height: 18px; opacity: .75; }
+  .cloud-2::before { width: 22px; height: 22px; top: -10px; left: 10px; }
+  .cloud-2::after  { width: 18px; height: 18px; top: -8px; left: 36px; }
+
+  /* --- Header --- */
+  header {
+    position: relative;
+    text-align: center;
+    padding: 14px 16px 8px;
+    z-index: 2;
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  h1 span { color: var(--c5); }
+
+  .status {
+    margin-top: 6px;
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,.75);
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1.5px solid rgba(74,55,32,.12);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    box-shadow: 0 2px 6px rgba(74,55,32,.08);
+  }
+  .status .torque {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .status.balanced {
+    background: #FFE69C;
+    color: #6B4A1A;
+    border-color: #E0B85C;
+    animation: pop 0.5s cubic-bezier(.2,.9,.3,1.4);
+  }
+  .status.balanced .torque { color: #6B4A1A; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  /* --- Stage --- */
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  /* Ground */
+  .ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 90px;
+    background:
+      linear-gradient(180deg, var(--grass-1) 0%, var(--grass-2) 100%);
+    z-index: 1;
+  }
+  .ground::before {
+    /* grass tufts */
+    content: '';
+    position: absolute;
+    top: -6px; left: 0; right: 0;
+    height: 12px;
+    background-image:
+      radial-gradient(ellipse 6px 8px at 8% 100%, var(--grass-1) 50%, transparent 51%),
+      radial-gradient(ellipse 5px 7px at 20% 100%, var(--grass-1) 50%, transparent 51%),
+      radial-gradient(ellipse 7px 9px at 38% 100%, var(--grass-1) 50%, transparent 51%),
+      radial-gradient(ellipse 5px 7px at 55% 100%, var(--grass-1) 50%, transparent 51%),
+      radial-gradient(ellipse 6px 8px at 72% 100%, var(--grass-1) 50%, transparent 51%),
+      radial-gradient(ellipse 5px 7px at 88% 100%, var(--grass-1) 50%, transparent 51%);
+  }
+
+  /* Seesaw container */
+  .seesaw {
+    position: absolute;
+    bottom: 50px; left: 50%;
+    transform: translateX(-50%);
+    width: 360px;
+    max-width: 96vw;
+    z-index: 3;
+    pointer-events: none; /* only friends and beam are interactive */
+  }
+
+  /* The pivot wraps beam + friends so they rotate together */
+  .beam-pivot {
+    position: relative;
+    width: 100%;
+    height: 0;
+    transform-origin: 50% 100%;
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform .85s cubic-bezier(.18, .85, .25, 1.05);
+  }
+
+  .beam {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 16px;
+    background: linear-gradient(180deg, var(--wood-1), var(--wood-2));
+    border: 2.5px solid var(--wood-3);
+    border-radius: 4px;
+    box-shadow: 0 6px 14px rgba(74,55,32,.25);
+    pointer-events: auto;
+  }
+  .beam::before {
+    /* wood grain */
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 28px, rgba(0,0,0,.08) 28px 29px);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* Notch markers along the beam */
+  .notches {
+    position: absolute;
+    bottom: 18px; left: 0; right: 0;
+    height: 20px;
+    pointer-events: none;
+  }
+  .notch-mark {
+    position: absolute;
+    bottom: 0;
+    transform: translateX(-50%);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--wood-3);
+    opacity: .55;
+  }
+  .notch-mark::before {
+    content: '';
+    position: absolute;
+    bottom: -6px; left: 50%; transform: translateX(-50%);
+    width: 2px; height: 4px;
+    background: var(--wood-3);
+    opacity: .6;
+  }
+
+  /* Stack of friends at a position */
+  .stack {
+    position: absolute;
+    bottom: 16px;  /* sit on top of beam */
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    pointer-events: none;
+  }
+  .stack > .friend { pointer-events: auto; }
+
+  /* --- Fulcrum --- */
+  .fulcrum-wrap {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+  .fulcrum {
+    width: 0; height: 0;
+    border-left: 36px solid transparent;
+    border-right: 36px solid transparent;
+    border-bottom: 56px solid var(--wood-2);
+    filter: drop-shadow(0 4px 6px rgba(74,55,32,.3));
+    position: relative;
+  }
+  .fulcrum::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: -28px;
+    width: 56px; height: 12px;
+    background: var(--wood-3);
+    border-radius: 3px;
+  }
+
+  /* --- Friend characters --- */
+  .friend {
+    width: var(--unit-w);
+    display: flex;
+    flex-direction: column-reverse;
+    position: relative;
+    cursor: grab;
+    filter: drop-shadow(0 3px 0 rgba(0,0,0,.12)) drop-shadow(0 6px 10px rgba(0,0,0,.18));
+    transition: transform .15s cubic-bezier(.2,.8,.2,1);
+  }
+  .friend:active { cursor: grabbing; }
+  .friend.lifting { transform: scale(1.05); }
+
+  .unit {
+    width: var(--unit-w);
+    height: var(--unit-h);
+    background: var(--c, var(--c1));
+    border: 2px solid rgba(0,0,0,.22);
+    border-bottom: none;
+    position: relative;
+  }
+  .unit:first-child {
+    border-bottom: 2px solid rgba(0,0,0,.22);
+    border-radius: 0 0 5px 5px;
+  }
+  .unit:last-child {
+    border-radius: 5px 5px 0 0;
+  }
+  .unit:only-child {
+    border-radius: 5px;
+  }
+  .unit::before {
+    /* highlight */
+    content: '';
+    position: absolute;
+    top: 1px; left: 2px;
+    width: 40%; height: 35%;
+    background: linear-gradient(180deg, rgba(255,255,255,.4), transparent);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .unit::after {
+    /* shadow inside */
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 25%;
+    background: linear-gradient(0deg, rgba(0,0,0,.12), transparent);
+    pointer-events: none;
+  }
+
+  /* Face — drawn on the topmost unit */
+  .face {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: var(--unit-h);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .face .eyes {
+    display: flex; gap: 7px;
+    margin-top: -1px;
+  }
+  .face .eyes span {
+    width: 4px; height: 4px;
+    background: #1A1018;
+    border-radius: 50%;
+    box-shadow: 0 1px 0 rgba(255,255,255,.3);
+  }
+  .face .mouth {
+    width: 8px; height: 3px;
+    border: 1.5px solid #1A1018;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    margin-top: -1px;
+  }
+
+  /* Weight badge */
+  .friend .badge {
+    position: absolute;
+    top: -8px; right: -8px;
+    width: 20px; height: 20px;
+    background: white;
+    border: 2px solid rgba(0,0,0,.22);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    z-index: 3;
+    box-shadow: 0 2px 4px rgba(0,0,0,.12);
+  }
+
+  /* Ghost (during drag) */
+  .ghost {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    transform: translate(-50%, -100%) scale(1.1) rotate(-4deg);
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+    opacity: .96;
+  }
+
+  /* --- Tray --- */
+  .tray-wrap {
+    position: relative;
+    background: rgba(255,255,255,.70);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 2px solid rgba(74,55,32,.15);
+    padding: 14px 12px 12px;
+    z-index: 4;
+  }
+  .tray-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .tray {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 10px;
+    min-height: 130px;
+  }
+  @media (max-width: 380px) {
+    .tray { gap: 6px; }
+    :root { --unit-w: 34px; --unit-h: 18px; --notch-gap: 36px; }
+  }
+
+  /* --- Controls --- */
+  .controls {
+    display: flex; justify-content: center; gap: 10px;
+    padding: 10px 16px 14px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.85);
+    z-index: 4;
+  }
+  .btn {
+    background: white;
+    border: 2px solid rgba(74,55,32,.18);
+    border-radius: 100px;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(74,55,32,.12), 0 4px 8px rgba(74,55,32,.08);
+    transition: transform .15s;
+  }
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 rgba(74,55,32,.12), 0 2px 4px rgba(74,55,32,.08);
+  }
+  .btn-primary {
+    background: var(--c5);
+    color: white;
+    border-color: rgba(0,0,0,.2);
+  }
+
+  /* Drop hint */
+  .drop-zone {
+    position: absolute;
+    bottom: 16px;
+    width: 4px; height: 14px;
+    background: var(--c5);
+    transform: translateX(-50%);
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity .15s;
+    pointer-events: none;
+  }
+  .drop-zone.show {
+    opacity: 0.7;
+    box-shadow: 0 0 12px var(--c5);
+  }
+
+  /* Sparkles when balanced */
+  .sparkle {
+    position: absolute;
+    pointer-events: none;
+    color: #FFD25C;
+    font-size: 16px;
+    animation: rise 1.5s ease-out forwards;
+    z-index: 5;
+  }
+  @keyframes rise {
+    0%   { opacity: 0; transform: translate(-50%, 0) scale(0.5); }
+    20%  { opacity: 1; transform: translate(-50%, -16px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50px) scale(0.6); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sun"></div>
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <h1>Balance <span>Buddies</span></h1>
+  <div class="status" id="status">
+    drag a friend onto the beam
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="ground"></div>
+
+  <div class="seesaw">
+    <div class="beam-pivot" id="beamPivot">
+      <div class="beam" id="beam"></div>
+      <div class="notches" id="notches"></div>
+      <div class="drop-zone" id="dropZone"></div>
+      <!-- friend stacks injected here -->
+    </div>
+    <div class="fulcrum-wrap">
+      <div class="fulcrum"></div>
+    </div>
+  </div>
+</div>
+
+<div class="tray-wrap">
+  <div class="tray-label">your friends</div>
+  <div class="tray" id="tray"></div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="resetBtn">↻  clear beam</button>
+</div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const NOTCHES = [-4, -3, -2, -1, 1, 2, 3, 4]; // skip the center
+const WEIGHTS = [1, 2, 3, 4, 5, 6];
+const NOTCH_GAP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--notch-gap'));
+
+let nextId = 1;
+const onBeam = new Map(); // id -> { weight, position }
+
+const stage = document.getElementById('stage');
+const beam = document.getElementById('beam');
+const beamPivot = document.getElementById('beamPivot');
+const notchesEl = document.getElementById('notches');
+const tray = document.getElementById('tray');
+const status = document.getElementById('status');
+const dropZone = document.getElementById('dropZone');
+
+/* ============================================================
+   BUILD BEAM NOTCHES
+   ============================================================ */
+NOTCHES.forEach(pos => {
+  const m = document.createElement('div');
+  m.className = 'notch-mark';
+  m.style.left = `calc(50% + ${pos * NOTCH_GAP}px)`;
+  m.textContent = Math.abs(pos);
+  notchesEl.appendChild(m);
+});
+
+/* ============================================================
+   BUILD A FRIEND ELEMENT
+   ============================================================ */
+function makeFriend(weight) {
+  const el = document.createElement('div');
+  el.className = 'friend';
+  el.dataset.weight = weight;
+  el.style.setProperty('--c', `var(--c${weight})`);
+
+  for (let i = 0; i < weight; i++) {
+    const u = document.createElement('div');
+    u.className = 'unit';
+    el.appendChild(u);
+  }
+  // Face on topmost unit (last child since column-reverse)
+  const face = document.createElement('div');
+  face.className = 'face';
+  face.innerHTML = `
+    <div class="eyes"><span></span><span></span></div>
+    <div class="mouth"></div>
+  `;
+  el.lastElementChild.appendChild(face);
+
+  // Weight badge
+  const badge = document.createElement('div');
+  badge.className = 'badge';
+  badge.textContent = weight;
+  el.appendChild(badge);
+
+  return el;
+}
+
+/* ============================================================
+   BUILD THE TRAY
+   ============================================================ */
+WEIGHTS.forEach(w => {
+  const f = makeFriend(w);
+  f.dataset.source = 'tray';
+  attachDrag(f, { fromTray: true, weight: w });
+  tray.appendChild(f);
+});
+
+/* ============================================================
+   PHYSICS + RENDER
+   ============================================================ */
+function compute() {
+  let leftT = 0, rightT = 0;
+  for (const f of onBeam.values()) {
+    const t = f.weight * Math.abs(f.position);
+    if (f.position < 0) leftT += t;
+    else rightT += t;
+  }
+  return { leftT, rightT, diff: rightT - leftT };
+}
+
+function renderBeam() {
+  // Clear existing stacks
+  beamPivot.querySelectorAll('.stack').forEach(s => s.remove());
+
+  // Group by position
+  const byPos = new Map();
+  for (const [id, f] of onBeam) {
+    if (!byPos.has(f.position)) byPos.set(f.position, []);
+    byPos.get(f.position).push({ id, ...f });
+  }
+
+  // Render each stack
+  for (const [pos, list] of byPos) {
+    const stackEl = document.createElement('div');
+    stackEl.className = 'stack';
+    stackEl.style.left = `calc(50% + ${pos * NOTCH_GAP}px)`;
+    list.forEach(({ id, weight }) => {
+      const fEl = makeFriend(weight);
+      fEl.dataset.id = id;
+      fEl.dataset.source = 'beam';
+      attachDrag(fEl, { fromTray: false, weight, id });
+      stackEl.appendChild(fEl);
+    });
+    beamPivot.appendChild(stackEl);
+  }
+
+  // Tilt + status
+  const { leftT, rightT, diff } = compute();
+  const tilt = Math.max(-22, Math.min(22, diff * 1.5));
+  beamPivot.style.setProperty('--tilt', `${tilt}deg`);
+
+  if (onBeam.size === 0) {
+    status.className = 'status';
+    status.innerHTML = 'drag a friend onto the beam';
+  } else if (Math.abs(diff) < 0.001) {
+    status.className = 'status balanced';
+    status.innerHTML = `🎉 balanced! &nbsp;<span class="torque">${leftT} = ${rightT}</span>`;
+    showSparkles();
+  } else if (diff < 0) {
+    status.className = 'status';
+    status.innerHTML = `tipping left &nbsp;<span class="torque">${leftT} &gt; ${rightT}</span>`;
+  } else {
+    status.className = 'status';
+    status.innerHTML = `tipping right &nbsp;<span class="torque">${rightT} &gt; ${leftT}</span>`;
+  }
+}
+
+function showSparkles() {
+  const center = beamPivot.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'sparkle';
+    sp.textContent = ['✨','⭐','✦','✨'][i % 4];
+    sp.style.left = (center.left + center.width / 2 + (Math.random() - 0.5) * 200) + 'px';
+    sp.style.top = (center.top - 20 + Math.random() * 40) + 'px';
+    sp.style.animationDelay = (i * 80) + 'ms';
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 1700);
+  }
+}
+
+/* ============================================================
+   DRAG-AND-DROP
+   ============================================================ */
+function attachDrag(el, { fromTray, weight, id }) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    el.classList.add('lifting');
+
+    // Make ghost following the pointer
+    const ghost = makeFriend(weight);
+    ghost.classList.add('ghost');
+    ghost.style.left = e.clientX + 'px';
+    ghost.style.top  = e.clientY + 'px';
+    document.body.appendChild(ghost);
+
+    // If dragging from beam: remove from state and re-render the beam
+    // (gives instant feedback that the beam is rebalancing)
+    if (!fromTray && id != null) {
+      onBeam.delete(id);
+      renderBeam();
+    }
+
+    const onMove = ev => {
+      ghost.style.left = ev.clientX + 'px';
+      ghost.style.top  = ev.clientY + 'px';
+
+      // Drop hint: show notch indicator if pointer is over beam zone
+      const beamRect = beam.getBoundingClientRect();
+      const overBeam = ev.clientX >= beamRect.left - 30 &&
+                       ev.clientX <= beamRect.right + 30 &&
+                       ev.clientY >= beamRect.top - 220 &&
+                       ev.clientY <= beamRect.bottom + 30;
+      if (overBeam) {
+        const notch = nearestNotch(ev.clientX);
+        if (notch !== 0) {
+          dropZone.style.left = `calc(50% + ${notch * NOTCH_GAP}px)`;
+          dropZone.classList.add('show');
+        } else {
+          dropZone.classList.remove('show');
+        }
+      } else {
+        dropZone.classList.remove('show');
+      }
+    };
+
+    const onUp = ev => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      ghost.remove();
+      dropZone.classList.remove('show');
+      el.classList.remove('lifting');
+
+      const beamRect = beam.getBoundingClientRect();
+      const overBeam = ev.clientX >= beamRect.left - 30 &&
+                       ev.clientX <= beamRect.right + 30 &&
+                       ev.clientY >= beamRect.top - 220 &&
+                       ev.clientY <= beamRect.bottom + 30;
+
+      if (overBeam) {
+        const notch = nearestNotch(ev.clientX);
+        if (notch !== 0) {
+          // Place
+          const newId = nextId++;
+          onBeam.set(newId, { weight, position: notch });
+          renderBeam();
+          return;
+        }
+      }
+      // Off-beam drop: if it came from beam we already removed it; tray drag just discards
+      renderBeam();
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+}
+
+/* Find the nearest valid notch to a screen X coordinate */
+function nearestNotch(clientX) {
+  const beamRect = beam.getBoundingClientRect();
+  const center = beamRect.left + beamRect.width / 2;
+  const dx = clientX - center;
+  const raw = Math.round(dx / NOTCH_GAP);
+  // Skip the center (0)
+  if (raw === 0) return dx < 0 ? -1 : 1;
+  return Math.max(-4, Math.min(4, raw));
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  onBeam.clear();
+  renderBeam();
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderBeam();
+
+// Recompute notch gap on resize (responsive)
+window.addEventListener('resize', () => {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--notch-gap'));
+  if (!isNaN(v) && v > 0) {
+    // gap might change at small widths — re-render to reposition stacks/notches
+    NOTCHES.forEach((pos, i) => {
+      const m = notchesEl.children[i];
+      if (m) m.style.left = `calc(50% + ${pos * v}px)`;
+    });
+    renderBeam();
+  }
+});
+</script>
+</body>
+</html>
