@@ -144,6 +144,7 @@ body.tc #stats .mh{display:block}
   <div id="joy"><div id="knob"></div></div>
   <div class="tchip" id="tStalkChip" style="display:none">Stalking</div>
   <div id="tray" class="shut">
+    <button class="tb" id="tView" aria-label="Switch camera view"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/></svg>View</button>
     <button class="tb" id="tPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>Pause</button>
     <button class="tb" id="tJ" aria-label="Field journal"><svg viewBox="0 0 24 24"><path d="M5 4h9a5 5 0 0 1 5 5v11H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Book</button>
     <button class="tb" id="tShow2" aria-label="Push-up display, hold"><svg viewBox="0 0 24 24"><path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>Show</button>
@@ -167,13 +168,13 @@ body.tc #stats .mh{display:block}
         <div><kbd>Click</kbd> snap at prey</div><div><kbd>Shift</kbd> sprint burst</div>
         <div><kbd>C</kbd> hold to stalk quietly</div><div><kbd>Space</kbd> rear up to look over grass</div>
         <div><kbd>E</kbd> drink, pick up</div><div><kbd>Q</kbd> push-up display</div>
-        <div><kbd>J</kbd> field journal and map</div><div><kbd>Esc</kbd> pause</div>
+        <div><kbd>J</kbd> field journal and map</div><div><kbd>V</kbd> switch camera view</div><div><kbd>Esc</kbd> pause</div>
       </div>
       <div class="keys tkeys">
         <div>Left stick: scurry</div><div>Drag the screen: look</div>
         <div><b>Snap</b>: bite prey in the ring</div><div><b>Run</b>: hold to sprint</div>
         <div><b>Use</b>: appears near water or finds</div><div><b>Show</b>: appears near the rival</div>
-        <div><b>···</b> Stalk, Rise, Book, Pause</div>
+        <div><b>···</b> View, Stalk, Rise, Book, Pause</div>
       </div>
       <button class="big" id="go">Wake up under the shed</button><button class="sec" id="reset" style="display:none">Start a new lizard</button>
       <p class="note" id="saveNote" style="margin-top:12px">Use headphones: crickets chirp and flies buzz from where they really are.</p>
@@ -219,6 +220,7 @@ body.tc #stats .mh{display:block}
 <script>
 {
 const $=id=>document.getElementById(id);
+var VIEW='chase';try{VIEW=localStorage.getItem('sunback-view')||'chase'}catch(e){}
 const R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=11;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -287,7 +289,7 @@ sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,righ
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.01;scene.add(sun);scene.add(sun.target);
 const porch=new THREE.PointLight(0xffc070,0,9,2);porch.position.set(-1,2.2,-19.6);scene.add(porch);
 
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1.1?Math.min(100,2*Math.atan(Math.tan(.68)/(w/h)*.85)*180/Math.PI):78;camera.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const bf=VIEW!=='fp'?68:78;camera.fov=w/h<1.1?Math.min(100,2*Math.atan(Math.tan(bf*Math.PI/360)/(w/h)*.85)*180/Math.PI):bf;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
 // sky
@@ -433,8 +435,8 @@ function grassLayer(N,T,H,Wd,fade){const g=new THREE.InstancedBufferGeometry();c
   vec3 p=vec3(cos(a)*position.x*uW,y*h,sin(a)*position.x*uW);
   float w=sin(uTime*1.6+wp.x*.8+wp.y*.5)*.6+sin(uTime*2.9+wp.x*2.3+wp.y*1.1)*.25;
   p.xz+=(vec2(cos(a*1.7),sin(a*1.7))*.35+vec2(w*.45,w*.2))*b*h;
-  vec2 aw=wp-uCam.xz;float ad=length(aw);float pu=max(0.,.075-ad)/.075;
-  p.xz+=aw/max(ad,.001)*pu*.06*b;p.y*=1.-.45*pu;
+  vec2 aw=wp-uCam.xz;float ad=length(aw);float pu=max(0.,.11-ad)/.11;
+  p.xz+=aw/max(ad,.001)*pu*.06*b;p.y*=1.-.75*pu;
   vY=y;vR=fract(inst.z*7.31+inst.w);vS=m.b;
   vec4 mv=viewMatrix*vec4(wp.x+p.x,p.y,wp.y+p.z,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
   fragmentShader:`uniform vec3 uL,uFog;uniform float uFn,uFf;varying float vY,vR,vS,vD;
@@ -513,18 +515,32 @@ function foot(ps,W,side,front,ang0){const L=front?[.0042,.0058,.0072,.0078,.0052
   ps.push(seg(W,e,.0009,.0005,'#6a5b45'));ps.push(seg(e,e.clone().addScaledVector(d,.0014).setY(Math.max(0,e.y-.0006)),.0004,.0001,'#1d1712'))}}
 function limb(ps,x0,side,front){const w0=prof(x0,KW);const S=new THREE.Vector3(x0,spineY(x0)-.002,side*w0*.75),E=new THREE.Vector3(x0+(front?.003:-.008),.011,side*(w0+.012)),W=new THREE.Vector3(x0+(front?.011:-.004),.0022,side*(w0+.017));
  ps.push(seg(S,E,front?.0028:.0034,.0021,'#6f604a'));ps.push(seg(E,W,.0021,.0014,'#6f604a'));ps.push(ball(E,.0022,'#6f604a'));foot(ps,W,side,front,front?-.35:-.15)}
-function lizardGeo(male=true){const N=110,M=20,P=[],C=[],I=[];
+function lizardGeo(male=true,legs=true){const N=110,M=20,P=[],C=[],I=[];
  for(let i=0;i<=N;i++){const x=KX[0]-(i/N)*(KX[0]-KX[KX.length-1]);const w=prof(x,KW),h=prof(x,KH),cy=spineY(x);
   for(let j=0;j<=M;j++){const a=j/M*TAU,ca=Math.cos(a),sa=Math.sin(a);const y=cy+(sa>0?h*sa:h*.62*sa)+(sa>0&&x<.037&&x>-.04?Math.cos(a*2)*-.0006:0);P.push(x,y,w*ca);
    const c=bodyCol(x,sa,ca,male),jt=(R()-.5)*.05;C.push(c.r+jt,c.g+jt,c.b+jt)}}
  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,a+1,b,b,a+1,b+1)}
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();g=g.toNonIndexed();
- const ps=[g];for(const s of[-1,1]){limb(ps,.024,s,true);limb(ps,-.033,s,false);
+ const ps=[g];for(const s of[-1,1]){if(legs){limb(ps,.024,s,true);limb(ps,-.033,s,false)}
   const ex=.052,ew=prof(ex,KW),ey=spineY(ex)+prof(ex,KH)*.35;ps.push(ball(new THREE.Vector3(ex,ey,s*ew*.86),.0026,'#b8902e',[1.15,.85,.5]));ps.push(ball(new THREE.Vector3(ex+.0002,ey,s*(ew*.86+.0007)),.0019,'#0d0a08',[1.1,.95,.6]));
   ps.push(ball(new THREE.Vector3(.0655,spineY(.0655)+.0013,s*.0016),.0005,'#0d0a08'))}
  return merge(ps)}
+// animated lizard rig: body with lateral undulation + four stepping legs (diagonal gait)
+function shoulder(x0,s){return new THREE.Vector3(x0,spineY(x0)-.002,s*prof(x0,KW)*.75)}
+function makeRig(male){const root=new THREE.Group(),bodyG=new THREE.Group();root.add(bodyG);
+ const geo=lizardGeo(male,false),base=geo.attributes.position.array.slice();const body=new THREE.Mesh(geo,lizMat);body.castShadow=true;body.frustumCulled=false;bodyG.add(body);
+ const legs=[];for(const s of[-1,1])for(const front of[true,false]){const x0=front?.024:-.033,S0=shoulder(x0,s),ps=[];limb(ps,x0,s,front);const g=merge(ps);g.translate(-S0.x,-S0.y,-S0.z);
+  const pv=new THREE.Group();pv.position.copy(S0);const m=new THREE.Mesh(g,lizMat);m.castShadow=true;pv.add(m);bodyG.add(pv);legs.push({pv,front,s,x0,z0:S0.z})}
+ return{root,bodyG,geo,base,legs,ph:0}}
+const wave=(x,ph,A)=>A*Math.sin(x*30-ph)*(x<-.02?1+(-.02-x)*14:.35);
+function rigUpdate(r,dt,speed,o={}){const mv=Math.min(1,speed/.12);r.ph+=dt*Math.min(speed,2)*95;const A=.0055*mv+(o.idle?.0008*Math.sin(time*1.3):0);
+ const pa=r.geo.attributes.position.array,b=r.base;for(let i=0;i<pa.length;i+=3)pa[i+2]=b[i+2]+wave(b[i],r.ph,A);r.geo.attributes.position.needsUpdate=true;
+ for(const l of r.legs){const p=r.ph+(l.front?0:Math.PI)+(l.s>0?Math.PI:0);const sw=Math.sin(p)*.7*mv,lf=Math.max(0,Math.cos(p))*.55*mv;
+  l.pv.rotation.set(-l.s*lf,-l.s*sw*(l.front?1:.9),0);l.pv.position.z=l.z0+wave(l.x0,r.ph,A)}
+ const rise=o.rise||0,bob=o.bob||0;r.bodyG.position.set(o.lunge||0,bob+rise*.008,0);r.bodyG.rotation.z=rise*.32+bob*7}
 const rival={g:new THREE.Group(),x:-2,z:-4,y:0,yaw:0,state:'bask',dom:.5,t:0,bob:0,hx:-2,hz:-4.2};
-{const m=new THREE.Mesh(lizardGeo(true),lizMat);m.castShadow=true;m.receiveShadow=true;m.scale.setScalar(1.35);rival.g.add(m);rival.body=m;scene.add(rival.g)}
+{rival.rig=makeRig(true);rival.rig.root.scale.setScalar(1.35);rival.g.add(rival.rig.root);scene.add(rival.g)}
+const prig=makeRig(false);scene.add(prig.root);
 // player's own body: invisible to the camera, but casts a lizard-shaped shadow
 const selfBody=new THREE.Mesh(lizardGeo(false),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));selfBody.castShadow=true;selfBody.renderOrder=-2;scene.add(selfBody);
 // player's own front feet (visible when looking down)
@@ -613,6 +629,7 @@ const keys={};let locked=false,lockTried=false,dragging=false,dragMoved=0,lastX=
 const touch={jx:0,jy:0,run:false,show:false,rise:false,act:false,stalk:false};
 addEventListener('keydown',e=>{if(!playing)return;keys[e.code]=true;
  if(e.code==='KeyJ'||e.code==='Tab'){e.preventDefault();toggleJournal()}
+ if(e.code==='KeyV')setView(VIEW==='fp'?'chase':'fp');
  if(e.code==='KeyE')act(true);
  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -645,6 +662,7 @@ addEventListener('touchstart',touchMode,{passive:true,once:true});
  btn(more,()=>shut(!tray.classList.contains('shut')));
  btn($('tStalk'),()=>{touch.stalk=!touch.stalk;$('tStalk').classList.toggle('on',touch.stalk);$('tStalkChip').style.display=touch.stalk?'block':'none';shut(true)});
  btn($('tJ'),()=>{shut(true);if(playing)toggleJournal()});
+ btn($('tView'),()=>{shut(true);setView(VIEW==='fp'?'chase':'fp')});
  btn($('tPause'),()=>{shut(true);if(playing&&!paused)setPause(true)});
  let lid=null,lx=0,ly=0;
  cv.addEventListener('touchstart',e=>{if(!tray.classList.contains('shut'))shut(true);for(const t of e.changedTouches)if(lid===null){lid=t.identifier;lx=t.clientX;ly=t.clientY}},{passive:true});
@@ -704,7 +722,7 @@ function drawMap(){const c=$('map'),g=c.getContext('2d'),W=c.width,k=W/40,X=x=>(
 
 // ---------- ACTIONS ----------
 function eye(){return EYE[S.stage]}
-function camPos(){return camera.position}
+const _cp=new THREE.Vector3();function camPos(){return _cp.set(P.x,P.cy,P.z)}
 function snap(){if(!playing||paused||P.snapCd>0)return;audioInit();const tf=tfac();P.snapCd=.42/Math.max(tf,.4);P.lunge=1;sfx.snap();
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);const mx=P.x+fx*.02,mz=P.z+fz*.02,cy=camPos().y;const reach=(.15+S.stage*.03)*(.6+.4*tf);
  let best=null,bd=1e9;for(const p of prey){if(!p.alive||!p.mesh.visible)continue;const dx=p.x-mx,dz=p.z-mz,d=hyp(dx,dz);if(d>reach)continue;
@@ -786,7 +804,7 @@ function rivalUpdate(dt,displaying){const r=rival;if(r.state==='gone'){r.g.visib
   if(d<.09){P.energy=Math.max(0,P.energy-8);sfx.hurt();toast('Nipped! Lose 8 energy. You need to be bigger or warmer to win.','bad');P.vx+=dx/d*2;P.vz+=dz/d*2;r.state='bask';r.dom=.45}
   if(r.t<=0){r.state='bask';r.dom=.45}}
  else if(r.state==='flee'){const dx=r.tx-r.x,dz=r.tz-r.z,q=hyp(dx,dz);r.yaw=Math.atan2(-dz,dx);r.x+=dx/q*1.4*dt;r.z+=dz/q*1.4*dt;if(q<.2)r.state='gone'}
- r.y=groundH(r.x,r.z);r.g.position.set(r.x,r.y+r.bob,r.z);r.g.rotation.set(0,r.yaw,r.bob*6);
+ r.y=groundH(r.x,r.z);const rsp=hyp(r.x-(r.px??r.x),r.z-(r.pz??r.z))/Math.max(dt,1e-4);r.px=r.x;r.pz=r.z;r.g.position.set(r.x,r.y,r.z);r.g.rotation.set(0,r.yaw,0);rigUpdate(r.rig,dt,rsp,{bob:r.bob,idle:1});
  const show=r.state==='display'&&d<1.7;$('duel').style.display=show?'block':'none';if(show)$('duelB').style.width=clamp(r.dom,0,1)*100+'%'}
 
 // ---------- PREY UPDATE ----------
@@ -828,6 +846,15 @@ function preyUpdate(dt){const cy=camPos().y;let nf=null,nfd=3;
 
 // ---------- PLAYER ----------
 let stepT=0,tweetT=4;
+const RIGSC=[1.0,1.15,1.3];
+const camT=new THREE.Vector3(),camL=new THREE.Vector3(),cray=new THREE.Raycaster();let camInit=false;
+function chaseCam(dt,gh,sc){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);const D=(.36+S.stage*.07),el=clamp(.38-P.pitch*.75,.06,1.3);
+ const head=_v.set(P.x+fx*.04*sc,gh+.03*sc,P.z+fz*.04*sc);const dir=new THREE.Vector3(-fx*Math.cos(el),Math.sin(el),-fz*Math.cos(el));
+ cray.set(head,dir);cray.far=D;const hit=cray.intersectObjects(OCC,false)[0];const d=hit?Math.max(.06,hit.distance-.03):D;
+ camT.copy(head).addScaledVector(dir,d);camT.x=clamp(camT.x,-19.85,19.85);camT.z=clamp(camT.z,-19.9,19.85);camT.y=Math.max(camT.y,groundH(camT.x,camT.z)+.02);
+ if(!camInit){camera.position.copy(camT);camInit=true}else camera.position.lerp(camT,Math.min(1,dt*9));
+ camL.set(head.x+fx*.14,head.y+.01-Math.max(0,-P.pitch-.4)*.1,head.z+fz*.14);camera.lookAt(camL)}
+function setView(v){VIEW=v;camInit=false;try{localStorage.setItem('sunback-view',v)}catch(e){}$('cross').style.display=v==='fp'?'':'none';camera.fov=v==='fp'?78:68;resize();toast(v==='fp'?'Lizard-eye view':'Chase camera view','',1800)}
 function playerUpdate(dt){const tf=tfac();const kb=k=>!!keys[k];
  let mz=(kb('KeyW')||kb('ArrowUp')?1:0)-(kb('KeyS')||kb('ArrowDown')?1:0)-touch.jy,mx=(kb('KeyD')?1:0)-(kb('KeyA')?1:0)+touch.jx;
  if(kb('ArrowLeft'))P.yaw+=1.8*dt;if(kb('ArrowRight'))P.yaw-=1.8*dt;
@@ -847,8 +874,11 @@ function playerUpdate(dt){const tf=tfac();const kb=k=>!!keys[k];
  P.phase+=moved*38;
  const gh=groundH(P.x,P.z);const tgt=gh+eye()+(rise?.03+S.stage*.01:0)+(show?Math.max(0,Math.sin(time*9))*.016:0);P.cy=lerp(P.cy,tgt,Math.min(1,dt*(tgt>P.cy?9:14)));
  const sw=Math.min(1,P.spd/.5);
- camera.position.set(P.x,P.cy+Math.abs(Math.sin(P.phase))*.003*sw,P.z);
- camera.rotation.set(P.pitch,P.yaw+Math.sin(P.phase)*.045*sw,Math.sin(P.phase)*.03*sw);
+ const fp=VIEW==='fp';headRoot.visible=fp;hands.forEach(h=>{h.g.visible=h.arm.visible=fp});selfBody.visible=fp;prig.root.visible=!fp;
+ if(fp){camera.position.set(P.x,P.cy+Math.abs(Math.sin(P.phase))*.003*sw,P.z);camera.rotation.set(P.pitch,P.yaw+Math.sin(P.phase)*.045*sw,Math.sin(P.phase)*.03*sw)}
+ {const sc=RIGSC[S.stage];prig.root.position.set(P.x,gh,P.z);prig.root.rotation.y=P.yaw+Math.PI/2;prig.root.scale.setScalar(sc);
+  rigUpdate(prig,dt,P.spd,{rise:rise?1:0,bob:show?Math.max(0,Math.sin(time*9))*.006:0,lunge:Math.sin(P.lunge*Math.PI)*.012,idle:1});
+  if(!fp)chaseCam(dt,gh,sc)}
  {const op=Math.sin(P.lunge*Math.PI)+(P.eatT>0?Math.abs(Math.sin(P.eatT*38))*.35:0);upperJaw.rotation.x=op*.32;lowerJaw.rotation.x=-op*.14;headRoot.position.z=-Math.sin(P.lunge*Math.PI)*.006;headRoot.scale.setScalar([1,1.18,1.36][S.stage])}P.eatT=Math.max(0,P.eatT-dt);
  {const sc=[.62,.85,1.1][S.stage],fx2=-Math.sin(P.yaw),fz2=-Math.cos(P.yaw);selfBody.scale.setScalar(sc);selfBody.position.set(P.x-fx2*.055*sc,gh,P.z-fz2*.055*sc);selfBody.rotation.y=P.yaw+Math.PI/2;
   for(const h of hands){const ph=P.phase+(h.s>0?Math.PI:0),mvg=Math.min(1,P.spd/.3);const fwd=.04*sc+Math.sin(ph)*.012*sc*mvg,lat=h.s*.026*sc,rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
@@ -914,9 +944,11 @@ function hud(){const set=(id,v)=>{$('b'+id).style.width=clamp(v,0,100)+'%';$('n'
  $('prompt').textContent=pr;$('prompt').style.opacity=pr?1:0;
  $('vCold').style.opacity=clamp((24-P.temp)/8,0,.9);$('vHot').style.opacity=clamp((P.temp-38)/4,0,.9);$('vSkin').style.opacity=S.shedPts>=need?.8:0;
  $('vDanger').style.opacity=hawkS.state==='circle'||hawkS.state==='dive'?(.45+.35*Math.sin(time*6)):0}
+const ringTex=canvasTex(64,64,g=>{g.strokeStyle='#ffc93c';g.lineWidth=6;g.beginPath();g.arc(32,32,24,0,TAU);g.stroke()});
+const ring=new THREE.Sprite(new THREE.SpriteMaterial({map:ringTex,depthTest:false,transparent:true}));ring.renderOrder=5;ring.visible=false;scene.add(ring);
 function crossUpdate(){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),cy=camPos().y,reach=(.15+S.stage*.03)*(.6+.4*tfac());let on=false;
- for(const p of prey){if(!p.alive||!p.mesh.visible)continue;const dx=p.x-P.x-fx*.02,dz=p.z-P.z-fz*.02,d=hyp(dx,dz);if(d>reach)continue;let da=Math.atan2(dx,dz)-Math.atan2(fx,fz);da=Math.atan2(Math.sin(da),Math.cos(da));const dy=p.y-cy;if(Math.abs(da)<.55&&dy>-.11&&dy<.07){on=true;break}}
- $('cross').classList.toggle('on',on)}
+ for(const p of prey){if(!p.alive||!p.mesh.visible)continue;const dx=p.x-P.x-fx*.02,dz=p.z-P.z-fz*.02,d=hyp(dx,dz);if(d>reach)continue;let da=Math.atan2(dx,dz)-Math.atan2(fx,fz);da=Math.atan2(Math.sin(da),Math.cos(da));const dy=p.y-cy;if(Math.abs(da)<.55&&dy>-.11&&dy<.07){on=p;break}}
+ $('cross').classList.toggle('on',!!on);ring.visible=!!on&&VIEW!=='fp';if(on){ring.position.set(on.x,on.y+.012,on.z);ring.scale.setScalar(.035)}}
 
 // ---------- LOOP ----------
 let last=performance.now(),rayAcc=0,dewAcc=0;
@@ -931,7 +963,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   for(const f of FINDS)if(f.sp.visible){const d=hyp(f.x-P.x,f.z-P.z);const s=(.025+.015*Math.sin(time*3+f.x))*(d<6?1:0)*clamp(sun.intensity+.3,0,1);f.sp.scale.set(s,s,s)}
   if(windG)windG.gain.setTargetAtTime(.035+.02*Math.sin(time*.3),AC.currentTime,.5);
   listener();hudT-=dt;if(hudT<=0){hudT=.1;hud();crossUpdate()}}
- for(const u of grassU){u.uP.value.set(camera.position.x,camera.position.z);u.uCam.value.copy(camera.position);u.uTime.value=time;u.uFn.value=scene.fog.near;u.uFf.value=scene.fog.far}
+ for(const u of grassU){u.uP.value.set(camera.position.x,camera.position.z);u.uCam.value.set(P.x,P.cy,P.z);u.uTime.value=time;u.uFn.value=scene.fog.near;u.uFf.value=scene.fog.far}
  sky.position.copy(camera.position);
  sun.position.set(P.x+sunDir.x*40,sunDir.y*40,P.z+sunDir.z*40);sun.target.position.set(P.x,0,P.z);
  renderer.render(scene,camera)}
@@ -941,7 +973,7 @@ newDay();skyUpdate();playerUpdate(0);rays();
 if(S.day>1||Object.keys(S.finds).length){$('go').textContent=`Continue: day ${S.day}`;$('reset').style.display='inline-block';$('saveNote').textContent=`Saved lizard: ${STAGES[S.stage].toLowerCase()}, ${Object.keys(S.finds).length} curiosities, ${Object.keys(S.notes).length} field notes.`}
 $('go').onclick=()=>{$('start').classList.add('hide');audioInit();playing=true;paused=false;toast('Dawn. You are cold and slow. Find a sunny rock and bask.','find',6000)};
 $('reset').onclick=()=>{S=fresh();save();P.energy=0;newDay();$('reset').style.display='none';$('go').textContent='Wake up under the shed';$('saveNote').textContent='A fresh hatchling.'};
-$('load').remove();requestAnimationFrame(frame);
+$('cross').style.display=VIEW==='fp'?'':'none';resize();$('load').remove();requestAnimationFrame(frame);
 window.__dbg={P,S,prey,rival,camera,get hour(){return hour},set hour(v){hour=v}};
 }
 </script>
