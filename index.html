@@ -189,7 +189,8 @@ const rooms=[
   {t:'Sunback',g:'☀',a:'#6E8B3D',u:'Home/Nature/sunback.html',d:'Live one backyard day as a fence lizard in 3D: bask in the sun, hunt bugs, hide from hawks and find shelter by dark.',n:1}]},
  {id:'countryballs',name:'Countryballs',blurb:'Little round countries with big adventures.',c:'#D9480F',games:[
   {t:'Countryball Empires',g:'●',a:'#C75D3F',u:'Home/Countryballs/countryball-empires.html',d:'Team up with two allied countryballs, grow through four ages and conquer the continent.'},
-  {t:'Countryball Christmas Tree',g:'★',a:'#2E7D4F',u:'Home/Countryballs/countryball-christmas-tree.html',d:'Decorate a Christmas tree with countryball ornaments, stars, lights and gifts, and fill the festive meter.',n:1}]}
+  {t:'Countryball Christmas Tree',g:'★',a:'#2E7D4F',u:'Home/Countryballs/countryball-christmas-tree.html',d:'Decorate a Christmas tree with countryball ornaments, stars, lights and gifts, and fill the festive meter.',n:1},
+  {t:'Countryball Composer',g:'♬',a:'#3B6FD1',u:'Home/Countryballs/countryball-composer.html',d:'Stamp countryballs on a music staff and press play. Each country is a band member: Poland on piano, Brazil on drums, Russia on bass and nine more.',n:1}]}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
@@ -208,7 +209,7 @@ const all=rooms.flatMap(r=>r.games);
 const tips=[
  "Hi, I'm Fanfan! Pick a game, and I'll keep watch.",
  `There are ${all.length} games in the lab. Can you try them all?`,
- 'New here: Flag Melody, Sunback and the Countryball Christmas Tree.',
+ 'New here: Countryball Composer, Harmonograph and the Countryball Christmas Tree.',
  'The music games sound best with the volume up.',
  'Not sure what to play? Press Surprise me.'];
 let ti=0;
