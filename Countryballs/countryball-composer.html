@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Countryball Composer</title>
-<meta name="claude:search" content="A music composer game where you stamp countryballs onto a music staff, and each country sings with its own instrument, like piano, organ, flute, trumpet, koto, sitar, bass and drums. Press play and the balls bounce as the song rolls by. Includes demo songs, tempo, loop, eraser, undo and share codes. A paint-style music maker or sequencer for kids.">
+<meta name="claude:search" content="A music composer game where you stamp countryballs onto a music staff, and each country sings with its own instrument, like piano, organ, flute, trumpet, koto, sitar, bass and drums. Press play and the balls bounce as the song rolls by. Play and record with a MIDI keyboard. Includes demo songs, tempo, loop, eraser, undo and share codes. A paint-style music maker or sequencer for kids.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -47,6 +47,12 @@ input[type=range]{width:130px;accent-color:var(--btn);height:44px}
 .sheet{background:var(--paper);border:3px solid var(--edge);border-radius:22px;box-shadow:0 6px 0 rgba(22,36,58,.25);overflow:hidden}
 .scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#9fb3cc transparent}
 #cv{display:block;touch-action:pan-x;cursor:crosshair}
+.midi{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:8px 12px;border-radius:18px;background:var(--panel);border:2px solid var(--line)}
+.midi strong{font:800 17px 'Baloo 2',sans-serif}
+.chip{font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--soft) 15%,transparent);color:var(--soft)}
+.chip.ok{background:#2E9D5A;color:#fff}
+.chip.warn{background:#FFD45C;color:#16243A}
+.b.rec[aria-pressed=true]{background:#E03131;color:#fff;border-color:var(--edge)}
 .status{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;padding:8px 16px;border-top:2px dashed #d9dfe8;color:#3E5571;font-weight:700;font-size:14px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .tools .gap{flex:1}
@@ -79,6 +85,13 @@ textarea{width:100%;min-height:64px;font:600 14px/1.35 ui-monospace,monospace;bo
     <div class="scroll" id="scroller"><canvas id="cv" aria-label="Music staff. Tap to place the chosen countryball, tap a ball to remove it."></canvas></div>
     <div class="status"><span id="info">Tap the staff to stamp a countryball. Higher on the staff sings higher.</span><span id="count"></span></div>
   </div>
+  <div class="midi" aria-label="MIDI keyboard">
+    <strong>MIDI keyboard</strong>
+    <span class="chip" id="midiChip" aria-live="polite">Checking…</span>
+    <select id="midiIn" aria-label="MIDI input"><option value="all">All inputs</option></select>
+    <button class="b rec" id="rec" type="button" aria-pressed="false">● Record</button>
+    <span id="lastKey" style="font-weight:700;color:var(--soft);font-size:14px"></span>
+  </div>
   <div class="tools">
     <button class="b" id="sharp" type="button" aria-pressed="false">♯ Sharp</button>
     <button class="b" id="erase" type="button" aria-pressed="false">Eraser</button>
@@ -92,7 +105,7 @@ textarea{width:100%;min-height:64px;font:600 14px/1.35 ui-monospace,monospace;bo
   </div>
   <div class="below">
     <div class="card"><h2>The band</h2><p>Every countryball plays its own instrument. Tap one above to hear it, then stamp it on the staff.</p>
-      <ul><li>Brazil plays drums: low on the staff is the kick, the middle is the snare, high is the hi-hat.</li><li>Russia plays bass an octave lower; Sweden's music box rings an octave higher.</li><li>Each column is an eighth note, and the dark lines mark bars.</li></ul></div>
+      <ul><li>Brazil plays drums: low on the staff is the kick, the middle is the snare, high is the hi-hat.</li><li>Russia plays bass an octave lower; Sweden's music box rings an octave higher.</li><li>Each column is an eighth note, and the dark lines mark bars.</li><li>Plug in a MIDI keyboard to play the chosen countryball live. Turn on Record to stamp what you play: while stopped each chord fills the next column (arrow keys move the red cursor, Backspace steps back); while playing, notes land where the song is.</li></ul></div>
     <div class="card"><h2>Share your song</h2><p>Copy the code to send it to a friend, or paste a code and load it.</p>
       <textarea id="code" aria-label="Song code" spellcheck="false"></textarea>
       <div class="row"><button class="b" id="copy" type="button">Copy code</button><button class="b" id="load" type="button">Load code</button><span id="msg" aria-live="polite"></span></div></div>
@@ -185,6 +198,8 @@ const SYN={
   else noiseHit(t,.06,'highpass',7000,.3)}
 };
 function sound(bi,row,sharp,t,dur){audio();const b=BALLS[bi];SYN[b[3]](freq(midiOf(row,sharp,bi)),t,dur,row)}
+/* a real MIDI note -> staff row and sharp, folded by octaves into C4..A#5 after the ball's own octave shift */
+function rowOf(m,bi){m-=12*BALLS[bi][4];while(m<60)m+=12;while(m>82)m-=12;const st=m-60;let r=SEMI.indexOf(st);if(r>=0)return{r,s:false};return{r:SEMI.indexOf(st-1),s:true}}
 
 /* ---------- state ---------- */
 let S={notes:[],len:64,bpm:120,loop:true,ball:0};
@@ -241,6 +256,7 @@ let playCol=-1,playFrac=0,hover=null;
 function draw(){
   g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#FFFDF7';g.fillRect(0,0,W,H);
   for(let c=0;c<S.len;c+=8){if((c/8)%2){g.fillStyle='rgba(120,170,220,.08)';g.fillRect(LEFT+c*CW,0,8*CW,H)}}
+  if(recOn&&!playing&&stepCol<S.len){g.strokeStyle='#E03131';g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(LEFT+stepCol*CW+1.5,TOP-RH*1.6,CW-3,(ROWS+1.2)*RH);g.setLineDash([])}
   if(playCol>=0){g.fillStyle='rgba(255,212,92,.45)';g.fillRect(LEFT+playCol*CW,TOP-RH*1.6,CW,(ROWS+1.2)*RH)}
   g.lineWidth=1.6;g.strokeStyle='#2A3A55';LINES.forEach(r=>{g.beginPath();g.moveTo(10,yOf(r));g.lineTo(W-14,yOf(r));g.stroke()});
   for(let c=0;c<=S.len;c++){const x=LEFT+c*CW;if(c%8==0){g.lineWidth=c%S.len==0?3:2;g.strokeStyle='#2A3A55';g.beginPath();g.moveTo(x,yOf(10));g.lineTo(x,yOf(2));g.stroke();
@@ -259,7 +275,7 @@ function drawNoteAt(n,bounce,sing){const x=xOf(n.c),y=yOf(n.r),r=RH*.78;
 
 function cell(e){const rect=cv.getBoundingClientRect();const x=e.clientX-rect.left,y=e.clientY-rect.top;
   const c=Math.floor((x-LEFT)/CW),r=Math.round((ROWS-1)-(y-TOP)/RH);if(c<0||c>=S.len||r<0||r>=ROWS)return null;return{c,r}}
-let painting=null,downAt=null;
+let painting=null,downAt=null,recOn=false,stepCol=0;
 cv.addEventListener('pointerdown',e=>{if(e.button!=0)return;downAt={x:e.clientX,y:e.clientY,id:e.pointerId,type:e.pointerType,e}});
 cv.addEventListener('pointermove',e=>{const h=cell(e);if(e.pointerType=='mouse'&&(h?.c!=hover?.c||h?.r!=hover?.r)){hover=h;if(!playing)draw()}
   if(downAt&&e.pointerType=='mouse'&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>6&&!painting){start(downAt.e);}
@@ -273,7 +289,7 @@ function start(e){const k=cell(e);if(!k)return;pushUndo();const exists=S.notes.s
 function apply(k,mode){const i=S.notes.findIndex(n=>n.c==k.c&&n.r==k.r);
   if(mode=='erase'){if(i<0)return;S.notes.splice(i,1)}
   else{if(i>=0&&S.notes[i].b==S.ball&&S.notes[i].s==sharpMode)return;if(i>=0)S.notes.splice(i,1);
-    const n={c:k.c,r:k.r,b:S.ball,s:sharpMode};S.notes.push(n);const t=audio().currentTime+.01;if(AC.state=='suspended')AC.resume();sound(n.b,n.r,n.s,t,.3);
+    const n={c:k.c,r:k.r,b:S.ball,s:sharpMode};S.notes.push(n);stepCol=Math.min(S.len-1,k.c+1);const t=audio().currentTime+.01;if(AC.state=='suspended')AC.resume();sound(n.b,n.r,n.s,t,.3);
     say(`${BALLS[n.b][1]} sings ${BALLS[n.b][3]=='drums'?(n.r<=3?'a kick':n.r<=8?'a snare':'a hi-hat'):NAMES[n.r][0]+(n.s?'♯':'')}.`)}
   save();updCount();if(!playing)draw()}
 
@@ -309,6 +325,8 @@ $('#len').onchange=e=>{S.len=+e.target.value;save();syncUI()};
 $('#song').onchange=e=>{loadSong(e.target.value);e.target.value=''};
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;
   if(e.code=='Space'){e.preventDefault();playing?stop():play()}
+  else if(recOn&&!playing&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();moveStep(e.key=='ArrowRight'?1:-1)}
+  else if(recOn&&!playing&&e.key=='Backspace'){e.preventDefault();moveStep(-1);const had=S.notes.some(n=>n.c==stepCol);if(had){pushUndo();S.notes=S.notes.filter(n=>n.c!=stepCol);save();updCount();draw()}}
   else if((e.ctrlKey||e.metaKey)&&e.key=='z'){e.preventDefault();$('#undo').click()}});
 
 /* ---------- share codes ---------- */
@@ -321,6 +339,35 @@ $('#load').onclick=()=>{try{const v=dec($('#code').value);pushUndo();stop();Obje
 function boot(data){if(data&&Array.isArray(data.notes))S=Object.assign(S,data);
   if(!S.notes.length)loadSong('ode');syncUI();$('#code').value=enc();
   say('Tap the staff to stamp a countryball. Higher on the staff sings higher. Space plays.')}
+/* ---------- MIDI keyboard ---------- */
+const NOTE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function moveStep(d){stepCol=Math.max(0,Math.min(S.len-1,stepCol+d));showStep();draw()}
+function showStep(){const x=LEFT+stepCol*CW,vw=scroller.clientWidth;if(x>scroller.scrollLeft+vw-CW*2||x<scroller.scrollLeft)scroller.scrollLeft=Math.max(0,x-vw*.3)}
+let chordAt=-1,chordCol=0;
+function midiNote(m,vel){audio();if(AC.state=='suspended')AC.resume();const bi=S.ball,now=AC.currentTime;
+  const fr=freq(m),pos=rowOf(m,bi);SYN[BALLS[bi][3]](fr,now+.005,.5*(.4+vel/127*.6)/.5,pos.r);
+  $('#lastKey').textContent=`${BALLS[bi][1]}: ${NOTE[m%12]}${Math.floor(m/12)-1}`;
+  if(!recOn)return;
+  let col;
+  if(playing&&playCol>=0)col=playFrac>.5?(playCol+1)%S.len:playCol;
+  else{const t=performance.now();if(t-chordAt<90)col=chordCol;else{col=stepCol;chordCol=col;stepCol=Math.min(S.len-1,col+1)}chordAt=t}
+  pushUndo();S.notes=S.notes.filter(n=>!(n.c==col&&n.r==pos.r));S.notes.push({c:col,r:pos.r,b:bi,s:pos.s});save();updCount();
+  if(!playing){showStep();draw()}}
+let midiAcc=null;
+function chip(t,c){const el=$('#midiChip');el.textContent=t;el.className='chip '+(c||'')}
+function onMidi(ev){const d=ev.data;if(!d||d.length<3)return;const st=d[0]&0xf0;if(st==0x90&&d[2]>0)midiNote(d[1],d[2])}
+function wireMidi(){if(!midiAcc)return;const sel=$('#midiIn'),cur=sel.value,ins=[...midiAcc.inputs.values()];
+  sel.innerHTML='<option value="all">All inputs</option>';for(const i of ins){const o=document.createElement('option');o.value=i.id;o.textContent=i.name||'MIDI input';sel.appendChild(o)}
+  sel.value=[...sel.options].some(o=>o.value==cur)?cur:'all';
+  for(const i of ins)i.onmidimessage=(sel.value=='all'||sel.value==i.id)?onMidi:null;
+  if(!ins.length)chip('No keyboard found: plug one in','warn');
+  else chip((sel.value=='all'?(ins.length==1?ins[0].name:ins.length+' inputs'):ins.find(i=>i.id==sel.value).name)+' connected','ok')}
+$('#midiIn').onchange=wireMidi;
+if(!navigator.requestMIDIAccess)chip('This browser has no Web MIDI: try Chrome, Edge or Firefox','warn');
+else navigator.requestMIDIAccess({sysex:false}).then(a=>{midiAcc=a;a.onstatechange=wireMidi;wireMidi()}).catch(()=>chip('MIDI is blocked in this view: open the page directly in Chrome or Edge','warn'));
+$('#rec').onclick=()=>{recOn=!recOn;$('#rec').setAttribute('aria-pressed',recOn);
+  say(recOn?(playing?'Recording: play along and your notes land where the song is.':'Recording: each note or chord you play fills the red column, then it moves on.'):'Recording off.');draw()};
+
 let ro=null;ro=new ResizeObserver(()=>layout());ro.observe(scroller);
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
