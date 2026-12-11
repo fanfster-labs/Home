@@ -55,9 +55,25 @@ button{font:800 15px 'Nunito',sans-serif;color:var(--ink)}
 .box{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
 .box h2{font:800 22px/1.1 'Baloo 2',sans-serif;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .box h2 span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--btn);color:#fff;font-size:17px}
-.balls{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.balls{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
 .pick{border:3px solid transparent;background:color-mix(in srgb,var(--line) 22%,transparent);border-radius:16px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;line-height:1.1}
-.pick img{width:44px;height:44px;pointer-events:none}
+.cb{position:relative;display:block;width:44px;height:44px;border-radius:50%;overflow:hidden;border:2.5px solid #141414;background:#d9dee5;flex:none}
+.cb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cb i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.45),rgba(255,255,255,0) 45%,rgba(0,0,0,.28) 100%)}
+.cb::before,.cb::after{content:'';position:absolute;z-index:1;top:31%;width:15%;height:24%;background:#fff;border:1.5px solid #141414;border-radius:50%}
+.cb::before{left:27%}.cb::after{left:62%}
+.find{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#q{flex:1 1 200px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px 'Nunito',sans-serif;padding:0 16px}
+#q:focus-visible,.seg:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.segs{display:flex;gap:4px;background:color-mix(in srgb,var(--line) 25%,transparent);border-radius:999px;padding:3px}
+.seg{min-height:38px;padding:0 12px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:14px}
+.seg[aria-pressed=true]{background:var(--sun);color:#16243A}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:var(--soft);font-weight:800;font-size:14px}
+.cur{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+.cur .cb{width:28px;height:28px;border-width:2px}
+.balls{max-height:430px;overflow-y:auto;padding:2px;overscroll-behavior:contain;scrollbar-width:thin}
+.pick b{text-align:center;padding:0 2px;font-size:12.5px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.empty{grid-column:1/-1;color:var(--soft);font-weight:700;margin:8px}
 .pick[aria-pressed=true]{border-color:var(--edge);background:var(--sun);color:#16243A}
 .lands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .land{border:3px solid transparent;background:color-mix(in srgb,var(--line) 22%,transparent);border-radius:16px;padding:6px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px}
@@ -103,7 +119,11 @@ button{font:800 15px 'Nunito',sans-serif;color:var(--ink)}
   <p class="hint">Space, ↑ or W: jump (hold for a big jump). ↓ or S: duck, or drop fast from the air. P: pause.</p>
 
   <div class="pickers" id="pickers">
-    <section class="box"><h2><span>1</span>Pick your countryball</h2><div class="balls" id="balls" role="group" aria-label="Countryballs"></div></section>
+    <section class="box"><h2><span>1</span>Pick your countryball</h2>
+      <div class="find"><input id="q" type="search" placeholder="Search 245 countries and territories…" aria-label="Search countryballs" autocomplete="off" spellcheck="false">
+      <div class="segs" role="group" aria-label="Show"><button class="seg" type="button" data-g="all" aria-pressed="true">All</button><button class="seg" type="button" data-g="c" aria-pressed="false">Countries</button><button class="seg" type="button" data-g="t" aria-pressed="false">Territories</button></div></div>
+      <div class="meta"><span id="curBall" class="cur"></span><span id="ballCount" aria-live="polite"></span></div>
+      <div class="balls" id="balls" role="group" aria-label="Countryballs"></div></section>
     <section class="box"><h2><span>2</span>Pick a landscape</h2><div class="lands" id="lands" role="group" aria-label="Landscapes"></div></section>
   </div>
   <div class="runrow"><button class="b go" id="runBtn" type="button">▶ Let's run!</button></div>
@@ -124,49 +144,14 @@ function S(g,fill,build,lw=4){g.beginPath();build(g);g.lineJoin='round';g.lineCa
 function L(g,pts,col,lw=2){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.stroke()}
 const dot=(g,x,y,r,c)=>{g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=c;g.fill()};
 
-/* ---------- flags (drawn in a -1..1 square) ---------- */
-const circ=(g,x,y,r,c)=>{g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=c;g.fill()};
-function starP(g,x,y,r,n=5,ir=.45,rot=-PI/2){g.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*PI/n,q=i%2?r*ir:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()}
-const fstar=(g,x,y,r,c,n,ir)=>{starP(g,x,y,r,n,ir);g.fillStyle=c;g.fill()};
-const hs=c=>g=>c.forEach((k,i)=>{g.fillStyle=k;g.fillRect(-1,-1+2*i/c.length,2,2/c.length+.01)});
-const vs=c=>g=>c.forEach((k,i)=>{g.fillStyle=k;g.fillRect(-1+2*i/c.length,-1,2/c.length+.01,2)});
-const both=(...f)=>g=>f.forEach(fn=>fn(g));
-const nord=(bg,a)=>g=>{g.fillStyle=bg;g.fillRect(-1,-1,2,2);g.fillStyle=a;g.fillRect(-.55,-1,.44,2);g.fillRect(-1,-.22,2,.44)};
-function uj(g){g.fillStyle='#012169';g.fillRect(-1,-1,2,2);
-  const X=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(-1,-1);g.lineTo(1,1);g.moveTo(1,-1);g.lineTo(-1,1);g.stroke()};
-  X(.42,'#fff');X(.14,'#c8102e');g.fillStyle='#fff';g.fillRect(-1,-.26,2,.52);g.fillRect(-.26,-1,.52,2);
-  g.fillStyle='#c8102e';g.fillRect(-1,-.15,2,.3);g.fillRect(-.15,-1,.3,2)}
-const MAPLE=[[0,-.52],[.08,-.32],[.2,-.38],[.16,-.12],[.36,-.24],[.3,-.06],[.42,0],[.18,.12],[.22,.24],[.04,.2],[.03,.44],[-.03,.44],[-.04,.2],[-.22,.24],[-.18,.12],[-.42,0],[-.3,-.06],[-.36,-.24],[-.16,-.12],[-.2,-.38],[-.08,-.32]];
-
-const BALLS=[
- ['PL','Poland',hs(['#fff','#dc143c'])],
- ['MX','Mexico',both(vs(['#006847','#fff','#ce1126']),g=>{circ(g,0,0,.2,'#2e7d32');circ(g,0,-.03,.14,'#8b5a2b')})],
- ['FR','France',vs(['#0055a4','#fff','#ef4135'])],
- ['BR','Brazil',g=>{g.fillStyle='#009c3b';g.fillRect(-1,-1,2,2);g.fillStyle='#ffdf00';g.beginPath();g.moveTo(0,-.78);g.lineTo(.9,0);g.lineTo(0,.78);g.lineTo(-.9,0);g.fill();circ(g,0,0,.4,'#002776');g.strokeStyle='#fff';g.lineWidth=.07;g.beginPath();g.arc(-.15,.6,.75,-2.1,-1.0);g.stroke()}],
- ['US','USA',g=>{for(let i=0;i<13;i++){g.fillStyle=i%2?'#fff':'#b22234';g.fillRect(-1,-1+i*2/13,2,2/13+.01)}g.fillStyle='#3c3b6e';g.fillRect(-1,-1,1.05,14/13);for(let r=0;r<5;r++)for(let c=0;c<6;c++)circ(g,-.9+c*.16+(r%2)*.08,-.9+r*.2,.035,'#fff')}],
- ['DE','Germany',hs(['#000','#dd0000','#ffce00'])],
- ['IT','Italy',vs(['#009246','#fff','#ce2b37'])],
- ['UK','UK',uj],
- ['JP','Japan',g=>{g.fillStyle='#fff';g.fillRect(-1,-1,2,2);circ(g,0,0,.5,'#bc002d')}],
- ['IN','India',both(hs(['#ff9933','#fff','#138808']),g=>{g.strokeStyle='#000080';g.lineWidth=.06;g.beginPath();g.arc(0,0,.2,0,TAU);g.stroke();circ(g,0,0,.06,'#000080')})],
- ['CN','China',g=>{g.fillStyle='#de2910';g.fillRect(-1,-1,2,2);fstar(g,-.5,-.45,.3,'#ffde00');[[-.12,-.75],[.02,-.55],[.02,-.28],[-.12,-.1]].forEach(([x,y])=>fstar(g,x,y,.1,'#ffde00'))}],
- ['EG','Egypt',both(hs(['#ce1126','#fff','#000']),g=>circ(g,0,0,.16,'#c09300'))],
- ['NL','Netherlands',hs(['#ae1c28','#fff','#21468b'])],
- ['AU','Australia',g=>{g.fillStyle='#012169';g.fillRect(-1,-1,2,2);g.save();g.beginPath();g.rect(-1,-1,1,1);g.clip();g.translate(-.5,-.5);g.scale(.5,.5);uj(g);g.restore();
-   fstar(g,-.5,.5,.24,'#fff',7,.5);[[.5,-.55],[.78,-.1],[.25,-.05],[.5,.62]].forEach(([x,y])=>fstar(g,x,y,.1,'#fff',7,.5));fstar(g,.64,.15,.05,'#fff',5)}],
- ['CA','Canada',g=>{g.fillStyle='#fff';g.fillRect(-1,-1,2,2);g.fillStyle='#d52b1e';g.fillRect(-1,-1,.5,2);g.fillRect(.5,-1,.5,2);g.beginPath();MAPLE.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.fillRect(-.03,.2,.06,.3)}],
- ['ES','Spain',g=>{g.fillStyle='#aa151b';g.fillRect(-1,-1,2,2);g.fillStyle='#f1bf00';g.fillRect(-1,-.5,2,1)}],
- ['AR','Argentina',both(hs(['#74acdf','#fff','#74acdf']),g=>{fstar(g,0,0,.24,'#f6b40e',16,.6);circ(g,0,0,.13,'#f6b40e')})],
- ['RU','Russia',hs(['#fff','#0039a6','#d52b1e'])],
- ['UA','Ukraine',hs(['#0057b7','#ffd700'])],
- ['SE','Sweden',nord('#006aa7','#fecc00')],
- ['TR','Turkey',g=>{g.fillStyle='#e30a17';g.fillRect(-1,-1,2,2);circ(g,-.18,0,.44,'#fff');circ(g,-.06,0,.36,'#e30a17');fstar(g,.34,0,.17,'#fff',5,.42,PI)}],
- ['NG','Nigeria',vs(['#008751','#fff','#008751'])]
-];
-
+/* ---------- countryballs: every country and territory, flags from ../Music/flags (hata, MIT) ---------- */
+const FLAGS='../Music/flags/';
+const BALLS=[["af","Afghanistan","c"],["ax","Åland Islands","t"],["al","Albania","c"],["dz","Algeria","c"],["as","American Samoa","t"],["ad","Andorra","c"],["ao","Angola","c"],["ai","Anguilla","t"],["ag","Antigua and Barbuda","c"],["ar","Argentina","c"],["am","Armenia","c"],["aw","Aruba","t"],["au","Australia","c"],["at","Austria","c"],["az","Azerbaijan","c"],["bs","Bahamas","c"],["bh","Bahrain","c"],["bd","Bangladesh","c"],["bb","Barbados","c"],["by","Belarus","c"],["be","Belgium","c"],["bz","Belize","c"],["bj","Benin","c"],["bm","Bermuda","t"],["bt","Bhutan","c"],["bo","Bolivia","c"],["ba","Bosnia and Herzegovina","c"],["bw","Botswana","c"],["br","Brazil","c"],["io","British Indian Ocean Territory","t"],["vg","British Virgin Islands","t"],["bn","Brunei","c"],["bg","Bulgaria","c"],["bf","Burkina Faso","c"],["bi","Burundi","c"],["kh","Cambodia","c"],["cm","Cameroon","c"],["ca","Canada","c"],["ic","Canary Islands","t"],["cv","Cape Verde","c"],["ky","Cayman Islands","t"],["cf","Central African Republic","c"],["td","Chad","c"],["cl","Chile","c"],["cn","China","c"],["cx","Christmas Island","t"],["co","Colombia","c"],["km","Comoros","c"],["cg","Congo - Brazzaville","c"],["cd","Congo - Kinshasa","c"],["ck","Cook Islands","t"],["cr","Costa Rica","c"],["ci","Côte d’Ivoire","c"],["hr","Croatia","c"],["cu","Cuba","c"],["cw","Curaçao","t"],["cy","Cyprus","c"],["cz","Czechia","c"],["dk","Denmark","c"],["dj","Djibouti","c"],["dm","Dominica","c"],["do","Dominican Republic","c"],["ec","Ecuador","c"],["eg","Egypt","c"],["sv","El Salvador","c"],["gb-eng","England","c"],["gq","Equatorial Guinea","c"],["er","Eritrea","c"],["ee","Estonia","c"],["sz","Eswatini","c"],["et","Ethiopia","c"],["fk","Falkland Islands","t"],["fo","Faroe Islands","t"],["fj","Fiji","c"],["fi","Finland","c"],["fr","France","c"],["gf","French Guiana","t"],["pf","French Polynesia","t"],["tf","French Southern Territories","t"],["ga","Gabon","c"],["gm","Gambia","c"],["ge","Georgia","c"],["de","Germany","c"],["gh","Ghana","c"],["gi","Gibraltar","t"],["gr","Greece","c"],["gl","Greenland","t"],["gd","Grenada","c"],["gp","Guadeloupe","t"],["gu","Guam","t"],["gt","Guatemala","c"],["gg","Guernsey","t"],["gn","Guinea","c"],["gw","Guinea-Bissau","c"],["gy","Guyana","c"],["ht","Haiti","c"],["hn","Honduras","c"],["hk","Hong Kong","t"],["hu","Hungary","c"],["is","Iceland","c"],["in","India","c"],["id","Indonesia","c"],["ir","Iran","c"],["iq","Iraq","c"],["ie","Ireland","c"],["im","Isle of Man","t"],["il","Israel","c"],["it","Italy","c"],["jm","Jamaica","c"],["jp","Japan","c"],["je","Jersey","t"],["jo","Jordan","c"],["kz","Kazakhstan","c"],["ke","Kenya","c"],["ki","Kiribati","c"],["xk","Kosovo","c"],["kw","Kuwait","c"],["kg","Kyrgyzstan","c"],["la","Laos","c"],["lv","Latvia","c"],["lb","Lebanon","c"],["ls","Lesotho","c"],["lr","Liberia","c"],["ly","Libya","c"],["li","Liechtenstein","c"],["lt","Lithuania","c"],["lu","Luxembourg","c"],["mo","Macao","t"],["mg","Madagascar","c"],["mw","Malawi","c"],["my","Malaysia","c"],["mv","Maldives","c"],["ml","Mali","c"],["mt","Malta","c"],["mh","Marshall Islands","c"],["mq","Martinique","t"],["mr","Mauritania","c"],["mu","Mauritius","c"],["yt","Mayotte","t"],["mx","Mexico","c"],["fm","Micronesia","c"],["md","Moldova","c"],["mc","Monaco","c"],["mn","Mongolia","c"],["me","Montenegro","c"],["ms","Montserrat","t"],["ma","Morocco","c"],["mz","Mozambique","c"],["mm","Myanmar (Burma)","c"],["na","Namibia","c"],["nr","Nauru","c"],["np","Nepal","c"],["nl","Netherlands","c"],["nc","New Caledonia","t"],["nz","New Zealand","c"],["ni","Nicaragua","c"],["ne","Niger","c"],["ng","Nigeria","c"],["nu","Niue","t"],["nf","Norfolk Island","t"],["kp","North Korea","c"],["mk","North Macedonia","c"],["mp","Northern Mariana Islands","t"],["no","Norway","c"],["om","Oman","c"],["pk","Pakistan","c"],["pw","Palau","c"],["ps","Palestinian Territories","c"],["pa","Panama","c"],["pg","Papua New Guinea","c"],["py","Paraguay","c"],["pe","Peru","c"],["ph","Philippines","c"],["pn","Pitcairn Islands","t"],["pl","Poland","c"],["pt","Portugal","c"],["pr","Puerto Rico","t"],["qa","Qatar","c"],["re","Réunion","t"],["ro","Romania","c"],["ru","Russia","c"],["rw","Rwanda","c"],["bl","Saint Barthélemy","t"],["sh","Saint Helena","t"],["kn","Saint Kitts and Nevis","c"],["lc","Saint Lucia","c"],["pm","Saint Pierre and Miquelon","t"],["vc","Saint Vincent and Grenadines","c"],["ws","Samoa","c"],["sm","San Marino","c"],["st","São Tomé and Príncipe","c"],["sa","Saudi Arabia","c"],["gb-sct","Scotland","c"],["sn","Senegal","c"],["rs","Serbia","c"],["sc","Seychelles","c"],["sl","Sierra Leone","c"],["sg","Singapore","c"],["sx","Sint Maarten","t"],["sk","Slovakia","c"],["si","Slovenia","c"],["sb","Solomon Islands","c"],["so","Somalia","c"],["za","South Africa","c"],["gs","South Georgia and South Sandwich Islands","t"],["kr","South Korea","c"],["ss","South Sudan","c"],["es","Spain","c"],["lk","Sri Lanka","c"],["sd","Sudan","c"],["sr","Suriname","c"],["se","Sweden","c"],["ch","Switzerland","c"],["sy","Syria","c"],["tw","Taiwan","c"],["tj","Tajikistan","c"],["tz","Tanzania","c"],["th","Thailand","c"],["tl","Timor-Leste","c"],["tg","Togo","c"],["tk","Tokelau","t"],["to","Tonga","c"],["tt","Trinidad and Tobago","c"],["tn","Tunisia","c"],["tr","Türkiye","c"],["tm","Turkmenistan","c"],["tc","Turks and Caicos Islands","t"],["tv","Tuvalu","c"],["vi","U.S. Virgin Islands","t"],["ug","Uganda","c"],["ua","Ukraine","c"],["ae","United Arab Emirates","c"],["gb","United Kingdom","c"],["us","United States","c"],["uy","Uruguay","c"],["uz","Uzbekistan","c"],["vu","Vanuatu","c"],["va","Vatican City","c"],["ve","Venezuela","c"],["vn","Vietnam","c"],["gb-wls","Wales","c"],["wf","Wallis and Futuna","t"],["ye","Yemen","c"],["zm","Zambia","c"],["zw","Zimbabwe","c"]];
+const IMG={};
+function flagImg(c){if(!IMG[c]){const i=new Image();i.decoding='async';i.src=FLAGS+c+'.svg';IMG[c]=i}return IMG[c]}
 function drawBall(g,bi,r,o={}){
-  const b=BALLS[bi];g.save();g.beginPath();g.arc(0,0,r,0,TAU);g.clip();
-  g.save();g.scale(r,r);b[2](g);g.restore();
+  const b=BALLS[bi],im=flagImg(b[0]);g.save();g.beginPath();g.arc(0,0,r,0,TAU);g.clip();
+  if(im.complete&&im.naturalWidth){const ar=im.naturalWidth/im.naturalHeight,hh=2*r,ww=hh*ar;g.drawImage(im,-ww/2,-r,ww,hh)}else{g.fillStyle='#d9dee5';g.fillRect(-r,-r,2*r,2*r)}
   const sh=g.createRadialGradient(-r*.4,-r*.45,r*.05,0,0,r*1.05);sh.addColorStop(0,'rgba(255,255,255,.45)');sh.addColorStop(.45,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.28)');
   g.fillStyle=sh;g.fillRect(-r,-r,2*r,2*r);g.restore();
   g.lineWidth=Math.max(1.2,r*.08);g.strokeStyle='#141414';g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();
@@ -440,8 +425,9 @@ const H=300,GY=250,BX=86,RR=22;
 const cv=$('#cv'),g=cv.getContext('2d');
 let W=700,DPR=1,SC=1;
 const st={bi:0,li:0,mode:'attract',scroll:0,dist:0,speed:300,obs:[],t:0,y:0,vy:0,hold:false,duck:false,land:0,hurt:false,hit:null,parts:[],flash:0,next:0,paused:false,ai:{hold:false,duck:false},overAt:0,best:0,newBest:false};
-try{const s=JSON.parse(localStorage.getItem('cbrun')||'{}');if(s.bi>=0&&s.bi<BALLS.length)st.bi=s.bi;if(s.li>=0&&s.li<LANDS.length)st.li=s.li}catch(e){}
-const saveSel=()=>{try{localStorage.setItem('cbrun',JSON.stringify({bi:st.bi,li:st.li}))}catch(e){}};
+st.bi=Math.max(0,BALLS.findIndex(b=>b[0]==='pl'));
+try{const s=JSON.parse(localStorage.getItem('cbrun')||'{}');const k=BALLS.findIndex(b=>b[0]===s.ball);if(k>=0)st.bi=k;if(s.li>=0&&s.li<LANDS.length)st.li=s.li}catch(e){}
+const saveSel=()=>{try{localStorage.setItem('cbrun',JSON.stringify({ball:BALLS[st.bi][0],li:st.li}))}catch(e){}};
 const bestKey=()=>'cbrun-best-'+LANDS[st.li].id;
 const getBest=()=>{try{return+localStorage.getItem(bestKey())||0}catch(e){return 0}};
 st.best=getBest();
@@ -570,12 +556,12 @@ function loop(ts){const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!st.pau
 /* ---------- input ---------- */
 const isJump=k=>k===' '||k==='Spacebar'||k==='ArrowUp'||k==='w'||k==='W';
 const isDuck=k=>k==='ArrowDown'||k==='s'||k==='S';
-document.addEventListener('keydown',e=>{const tag=e.target.tagName;
+document.addEventListener('keydown',e=>{const tag=e.target.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;
   if(isJump(e.key)){if(e.key===' '&&(tag==='BUTTON'||tag==='A')&&e.target!==cv)return;if(st.mode==='play'||e.target===cv||e.target===document.body){e.preventDefault();if(!e.repeat)jumpPress()}}
   else if(isDuck(e.key)&&st.mode==='play'){e.preventDefault();st.duck=true}
   else if((e.key==='p'||e.key==='P')&&st.mode==='play')togglePause();
 });
-document.addEventListener('keyup',e=>{if(isJump(e.key))jumpRelease();if(isDuck(e.key))st.duck=false});
+document.addEventListener('keyup',e=>{if(e.target.tagName==='INPUT')return;if(isJump(e.key))jumpRelease();if(isDuck(e.key))st.duck=false});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus({preventScroll:true});jumpPress()});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,jumpRelease));
 const jb=$('#jumpBtn'),db=$('#duckBtn');
@@ -590,7 +576,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.mode===
 $('#snd').addEventListener('click',e=>{muted=!muted;e.currentTarget.setAttribute('aria-pressed',!muted);e.currentTarget.textContent=muted?'Sound off':'Sound on'});
 
 /* ---------- pickers ---------- */
-function ballImg(bi,px=88){const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.translate(px/2,px/2);drawBall(x,bi,px*.44,{look:.6});return c.toDataURL()}
 function landImg(li){const w=360,h=164,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const s=h/H,LW=w/s;x.scale(s,s);
   const Ld=LANDS[li];scene(x,LW,Ld,li*370+200,0,0);const ks=Ld.obs.slice(0,3);let px=LW*.12;
   ks.forEach(k=>{const d=O[k];x.save();x.translate(px,GY-d.h);d.d(x,d.w,d.h,.3);x.restore();px+=d.w+LW*.12});
@@ -598,9 +583,19 @@ function landImg(li){const w=360,h=164,c=document.createElement('canvas');c.widt
 function toAttract(){reset('attract');st.paused=false;$('#pause').setAttribute('aria-pressed','false');$('#pause').textContent='Pause';
   $('#stTitle').textContent=`${BALLS[st.bi][1]} in ${LAND().name}`;show('start')}
 const bwrap=$('#balls'),lwrap=$('#lands');
-bwrap.innerHTML=BALLS.map((b,i)=>`<button class="pick" type="button" data-i="${i}" aria-pressed="${i===st.bi}"><img alt="" src="${ballImg(i)}"><b>${b[1]}</b></button>`).join('');
+const fold=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+bwrap.innerHTML=BALLS.map((b,i)=>`<button class="pick" type="button" data-i="${i}" data-k="${esc(fold(b[1]+' '+b[0]))}" data-g="${b[2]}" aria-pressed="${i===st.bi}"><span class="cb"><img alt="" loading="lazy" src="${FLAGS+b[0]}.svg"><i></i></span><b>${esc(b[1])}</b></button>`).join('')+'<p class="empty hidden" id="noBall">No countryball matches that name.</p>';
+let grp='all';
+function filterBalls(){const q=fold($('#q').value.trim());let n=0;bwrap.querySelectorAll('.pick').forEach(el=>{const ok=(grp==='all'||el.dataset.g===grp)&&(!q||el.dataset.k.includes(q));el.hidden=!ok;if(ok)n++});
+  $('#noBall').classList.toggle('hidden',n>0);$('#ballCount').textContent=`${n} countryball${n===1?'':'s'}`}
+$('#q').addEventListener('input',filterBalls);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=[...bwrap.querySelectorAll('.pick')].find(el=>!el.hidden);if(f)f.click()}else if(e.key==='Escape'){$('#q').value='';filterBalls()}});
+document.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>{grp=b.dataset.g;document.querySelectorAll('.seg').forEach(x=>x.setAttribute('aria-pressed',x===b));filterBalls()}));
+filterBalls();
+const selBall=()=>{const b=BALLS[st.bi];$('#curBall').innerHTML=`<span class="cb"><img alt="" src="${FLAGS+b[0]}.svg"><i></i></span>${esc(b[1])}`};selBall();
 lwrap.innerHTML=LANDS.map((l,i)=>`<button class="land" type="button" data-i="${i}" aria-pressed="${i===st.li}"><img alt="" src="${landImg(i)}"><b>${l.name}</b><small>${l.tag}</small></button>`).join('');
-bwrap.addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;st.bi=+b.dataset.i;bwrap.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));saveSel();toAttract()});
+bwrap.addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;st.bi=+b.dataset.i;flagImg(BALLS[st.bi][0]);bwrap.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b));saveSel();selBall();toAttract()});
 lwrap.addEventListener('click',e=>{const b=e.target.closest('.land');if(!b)return;st.li=+b.dataset.i;lwrap.querySelectorAll('.land').forEach(x=>x.setAttribute('aria-pressed',x===b));saveSel();st.best=getBest();toAttract()});
 
 /* test hook */
