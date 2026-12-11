@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fanfster Labs</title>
-<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, and countryballs, each with a play card. Works like a playful kids' game portal or arcade lobby.">
+<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, and countryballs, each with a play card, including a countryball endless runner. Works like a playful kids' game portal or arcade lobby.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -190,7 +190,8 @@ const rooms=[
  {id:'countryballs',name:'Countryballs',blurb:'Little round countries with big adventures.',c:'#D9480F',games:[
   {t:'Countryball Empires',g:'●',a:'#C75D3F',u:'Home/Countryballs/countryball-empires.html',d:'Team up with two allied countryballs, grow through four ages and conquer the continent.'},
   {t:'Countryball Christmas Tree',g:'★',a:'#2E7D4F',u:'Home/Countryballs/countryball-christmas-tree.html',d:'Decorate a Christmas tree with countryball ornaments, stars, lights and gifts, and fill the festive meter.',n:1},
-  {t:'Countryball Composer',g:'♬',a:'#3B6FD1',u:'Home/Countryballs/countryball-composer.html',d:'Stamp countryballs on a music staff and press play. Each country is a band member: Poland on piano, Brazil on drums, Russia on bass and nine more.',n:1}]}
+  {t:'Countryball Composer',g:'♬',a:'#3B6FD1',u:'Home/Countryballs/countryball-composer.html',d:'Stamp countryballs on a music staff and press play. Each country is a band member: Poland on piano, Brazil on drums, Russia on bass and nine more.',n:1},
+  {t:'Countryball Run',g:'➚',a:'#E8590C',u:'Home/Countryballs/countryball-run.html',d:'Pick a countryball and a country, then run, jump and duck past its landmarks: the Eiffel Tower, Chichén Itzá, the pyramids, Big Ben and more.',n:1}]}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
@@ -209,7 +210,7 @@ const all=rooms.flatMap(r=>r.games);
 const tips=[
  "Hi, I'm Fanfan! Pick a game, and I'll keep watch.",
  `There are ${all.length} games in the lab. Can you try them all?`,
- 'New here: Countryball Composer, Harmonograph and the Countryball Christmas Tree.',
+ 'New here: Countryball Run, Countryball Composer and Harmonograph.',
  'The music games sound best with the volume up.',
  'Not sure what to play? Press Surprise me.'];
 let ti=0;
