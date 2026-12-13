@@ -200,15 +200,22 @@ for(const pk in cubs){const p=pk.split(',').map(Number);const mat=new THREE.Mesh
  for(const si of cubs[pk]){const n=ST[si].n;const sm=new THREE.Mesh(stickerGeo,new THREE.MeshStandardMaterial({roughness:.35,emissive:0xffffff,emissiveIntensity:0}));sm.position.set(n[0]*.49,n[1]*.49,n[2]*.49);sm.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...n));m.add(sm);stickerMesh[si]=sm;}}
 const pivot=new THREE.Group();scene.add(pivot);
 // camera orbit
-let theta=0.52,phi=0.5,dist=9.5,tTheta=null;
-function placeCam(){cam.position.set(dist*Math.cos(phi)*Math.sin(theta),dist*Math.sin(phi),dist*Math.cos(phi)*Math.cos(theta));cam.lookAt(0,0,0);}
+let theta=0.52,phi=0.5,dist=9.5,zoom=1,tTheta=null,lastFit='';
+// keep the cube centred in the area not covered by the panel, header and move pad
+function fit(){const w=innerWidth,h=innerHeight,r=document.getElementById('panel').getBoundingClientRect(),pt=document.getElementById('pad').getBoundingClientRect().top;
+ const hb=document.querySelector('header').getBoundingClientRect().bottom;
+ const f=w>=760?{x0:0,x1:r.left-10,y0:hb,y1:pt-8}:{x0:0,x1:w,y0:hb,y1:r.top-8};
+ const cx=(f.x0+f.x1)/2,cy=(f.y0+f.y1)/2,size=Math.max(120,Math.min(f.x1-f.x0,f.y1-f.y0));
+ dist=zoom*2.6*h/(Math.tan(cam.fov*Math.PI/360)*0.9*size);
+ const key=[w,h,Math.round(cx),Math.round(cy)].join();if(key!==lastFit){lastFit=key;cam.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);cam.updateProjectionMatrix();}}
+function placeCam(){fit();cam.position.set(dist*Math.cos(phi)*Math.sin(theta),dist*Math.sin(phi),dist*Math.cos(phi)*Math.cos(theta));cam.lookAt(0,0,0);}
 const viewK=()=>((Math.round(theta/(Math.PI/2))%4)+4)%4;
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};tTheta=null;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;theta-=(e.clientX-drag.x)*0.008;phi=Math.max(-0.7,Math.min(1.25,phi+(e.clientY-drag.y)*0.008));drag={x:e.clientX,y:e.clientY};});
 canvas.addEventListener('pointerup',()=>{drag=null;canvas.style.cursor='grab';});
-canvas.addEventListener('wheel',e=>{dist=Math.max(6,Math.min(16,dist+e.deltaY*0.01));},{passive:true});
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<760?52:40;cam.updateProjectionMatrix();}
+canvas.addEventListener('wheel',e=>{zoom=Math.max(0.6,Math.min(1.8,zoom+e.deltaY*0.001));},{passive:true});
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<760?52:40;lastFit='';cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 
 // ---------- game state ----------
