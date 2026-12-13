@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Cube Coach 3D</title>
+<style>
+:root{--bg1:#1b2140;--bg2:#2d3a6e;--card:#ffffffee;--ink:#1d2340;--acc:#ff7a1a;--acc2:#3b6fd1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans SC",sans-serif;background:radial-gradient(circle at 30% 20%,var(--bg2),var(--bg1));color:var(--ink)}
+#c{position:fixed;inset:0;touch-action:none;cursor:grab}
+header{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;color:#fff;z-index:2;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font-size:20px;margin:0 10px 0 0;letter-spacing:.3px}
+button,select{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 2px 0 #0003}
+button:active{transform:translateY(1px)}
+.tab.on{background:var(--acc);color:#fff}
+#panel{position:fixed;right:14px;top:64px;width:360px;max-height:calc(100% - 200px);overflow:auto;background:var(--card);border-radius:16px;padding:14px 16px;z-index:2;box-shadow:0 8px 30px #0005}
+#panel h2{margin:4px 0 6px;font-size:19px}
+#panel p{margin:6px 0;line-height:1.4;font-size:14.5px}
+#prog{display:flex;gap:4px}
+#prog i{flex:1;height:7px;border-radius:4px;background:#d8dcea}
+#prog i.done{background:#2fb36b}#prog i.cur{background:var(--acc)}
+.small{font-size:12.5px;color:#556}
+#algo{font-weight:700;margin-top:8px;font-size:14px}
+#tokens{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+#tokens span{font:700 17px ui-monospace,Menlo,Consolas,monospace;padding:4px 8px;border-radius:8px;background:#eef0f7}
+#tokens span.d{opacity:.35}#tokens span.n{background:var(--acc);color:#fff}
+#big{display:flex;align-items:center;gap:12px;background:#fff4e8;border-radius:12px;padding:8px 12px;margin:6px 0}
+#big b{font:800 34px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row button{background:var(--acc2);color:#fff}
+details{margin-top:10px;font-size:13.5px}
+summary{cursor:pointer;font-weight:700}
+#pad{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(6,52px);gap:6px;z-index:2}
+#pad button{padding:9px 0;font:800 17px ui-monospace,Menlo,Consolas,monospace}
+#pad button.hl{background:var(--acc);color:#fff}
+#hint{position:fixed;left:14px;bottom:120px;color:#fffc;font-size:13px;max-width:300px;z-index:1}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1d2340;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .3s;z-index:5;pointer-events:none}
+#win{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0007;z-index:6}
+#win div{background:#fff;border-radius:18px;padding:24px 30px;text-align:center;max-width:90%}
+#win h2{font-size:30px;margin:0 0 8px}
+#stats{font:800 28px ui-monospace,Menlo,monospace;margin:6px 0}
+@media (max-width:760px){
+ #panel{left:8px;right:8px;width:auto;top:auto;bottom:118px;max-height:38%}
+ #hint{display:none}h1{font-size:16px}
+ #pad{grid-template-columns:repeat(6,1fr);left:8px;right:8px;transform:none}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header>
+ <h1 id="t_title"></h1>
+ <button class="tab" data-mode="learn" id="t_learn"></button>
+ <button class="tab" data-mode="challenge" id="t_challenge"></button>
+ <button id="t_scramble"></button>
+ <select id="lang" aria-label="Language"></select>
+</header>
+<aside id="panel"></aside>
+<div id="pad"></div>
+<div id="hint"></div>
+<div id="toast"></div>
+<div id="win"><div><h2 id="winT"></h2><p id="winP"></p><div id="stats"></div><button id="winB">OK</button></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+// SOLVER-START
+// Model: 54 sticker slots. state[slot] = id of the sticker sitting there (id = its home slot).
+const FACES='URFDLB';
+const NORM={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const ST=[];
+for(const f of FACES){const n=NORM[f];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=[x,y,z];if(dot(p,n)===1)ST.push({p,n,f,pk:p.join()});}}
+const KEY=(p,n)=>p.join()+'|'+n.join();
+const IDX={};ST.forEach((s,i)=>IDX[KEY(s.p,s.n)]=i);
+const rot=(v,u)=>{const c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],d=dot(u,v);return[0,1,2].map(i=>-c[i]+u[i]*d+0);};
+const ID=ST.map((_,i)=>i);
+const comp=(P,Q)=>P.map(l=>Q[l]);
+const MV={};
+for(const f of FACES){const u=NORM[f];const P=ST.map((s,i)=>dot(s.p,u)===1?IDX[KEY(rot(s.p,u),rot(s.n,u))]:i);MV[f]=P;MV[f+'2']=comp(P,P);MV[f+"'"]=comp(MV[f+'2'],P);}
+const parse=s=>s.trim().split(/\s+/).filter(Boolean);
+const permOf=seq=>seq.reduce((P,m)=>comp(P,MV[m]),ID);
+const applyMove=(s,m)=>{const P=MV[m],n=new Array(54);for(let i=0;i<54;i++)n[P[i]]=s[i];return n;};
+const isSolved=s=>s.every((id,l)=>ST[id].f===ST[l].f);
+const cubs={};ST.forEach((s,i)=>(cubs[s.pk]=cubs[s.pk]||[]).push(i));
+const PIECES=Object.values(cubs).filter(a=>a.length>1).map(a=>({st:a,home:a.find(i=>ST[i].n[1]!==0)??a.find(i=>ST[i].n[2]!==0),corner:a.length===3,faces:a.map(i=>ST[i].f)}));
+const has=(p,f)=>p.faces.includes(f);
+const sel=fn=>PIECES.map((_,i)=>i).filter(i=>fn(PIECES[i]));
+const CROSS=sel(p=>!p.corner&&has(p,'D')),WC=sel(p=>p.corner&&has(p,'D')),MID=sel(p=>!p.corner&&!has(p,'U')&&!has(p,'D')),YE=sel(p=>!p.corner&&has(p,'U')),YC=sel(p=>p.corner&&has(p,'U'));
+// y-rotation frames: k = which side face is "front" (0 F,1 R,2 B,3 L)
+const CYC='FRBL';
+const fmap=(k,f)=>CYC.includes(f)?CYC[(CYC.indexOf(f)+k)%4]:f;
+const toGlobal=(m,k)=>fmap(k,m[0])+m.slice(1);
+const toLocal=(m,k)=>CYC.includes(m[0])?CYC[(CYC.indexOf(m[0])-k+4)%4]+m.slice(1):m;
+const ALG={sexy:"R U R' U'",right:"U R U' R' U' F' U F",left:"U' L' U L U F U' F'",oll:"F R U R' U' F'",sune:"R U R' U R U2 R' U",niklas:"U R U' L' U R' U' L",twist:"R' D' R D"};
+function mk(alg,k,rep=1){const moves=[];for(let r=0;r<rep;r++)moves.push(...parse(alg).map(m=>toGlobal(m,k)));return{alg,k,rep,moves,perm:permOf(moves)};}
+const single=m=>({alg:m,k:-1,rep:1,moves:[m],perm:MV[m]});
+const UM=['U',"U'",'U2'].map(single);
+const framed=(algs,reps=[1])=>{const r=[];for(const a of algs)for(let k=0;k<4;k++)for(const n of reps)r.push(mk(a,k,n));return r;};
+const STAGES=[
+ {goal:CROSS.map(i=>[i,'s']),macros:[...FACES].flatMap(f=>[f,f+"'",f+'2']).map(single),depth:8},
+ {goal:WC.map(i=>[i,'s']),macros:[...UM,...framed([ALG.sexy],[1,2,3,4,5])],depth:3},
+ {goal:MID.map(i=>[i,'s']),macros:[...UM,...framed([ALG.right,ALG.left])],depth:4},
+ {goal:YE.map(i=>[i,'o']),macros:[...UM,...framed([ALG.oll])],depth:4},
+ {goal:YE.map(i=>[i,'s']),macros:[...UM,...framed([ALG.sune])],depth:4},
+ {goal:YC.map(i=>[i,'p']),macros:framed([ALG.niklas],[1,2]),depth:2},
+];
+const FINAL={goal:YC.map(i=>[i,'s']),macros:UM,depth:1};
+function search(state,stage,keep){
+ const tracked=[...new Set([...keep,...stage.goal].map(c=>c[0]))],pos=new Map(tracked.map((p,i)=>[p,i]));
+ const inv=[];state.forEach((id,l)=>inv[id]=l);
+ const start=tracked.map(p=>inv[PIECES[p].home]);
+ const ok=(L,c)=>{const l=L[pos.get(c[0])],h=PIECES[c[0]].home;return c[1]==='s'?l===h:c[1]==='o'?ST[l].f==='U':ST[l].pk===ST[h].pk;};
+ const cnt=L=>stage.goal.reduce((a,c)=>a+ok(L,c),0);
+ const c0=cnt(start);if(c0===stage.goal.length)return null;
+ const seen=new Set([start.join()]);let fr=[{L:start,path:[]}];
+ for(let d=0;d<stage.depth;d++){const nx=[];
+  for(const nd of fr)for(let mi=0;mi<stage.macros.length;mi++){const P=stage.macros[mi].perm,L=nd.L.map(l=>P[l]),key=L.join();
+   if(seen.has(key))continue;seen.add(key);const path=[...nd.path,mi];
+   if(cnt(L)>c0&&keep.every(c=>ok(L,c))){const newly=stage.goal.filter(c=>!ok(start,c)&&ok(L,c)).map(c=>c[0]);return{macros:path.map(i=>stage.macros[i]),pieces:newly};}
+   nx.push({L,path});}
+  fr=nx;}
+ throw new Error('search failed');
+}
+function solvePlan(state){
+ const groups=[];let s=state.slice();const keep=[];
+ const run=(stage,si)=>{for(let g=0;g<30;g++){const r=search(s,stage,keep);if(!r)return;groups.push({stage:si,...r});for(const M of r.macros)for(const m of M.moves)s=applyMove(s,m);}throw new Error('loop');};
+ STAGES.forEach((st,si)=>{run(st,si);keep.push(...st.goal);});
+ const ufr=IDX[KEY([1,1,1],[0,1,0])];
+ for(let g=0;g<4;g++){
+  const bad=YC.filter(p=>{const l=s.indexOf(PIECES[p].home);return ST[l].f!=='U';});if(!bad.length)break;
+  const macros=[];let u=0;
+  while(ST[s[ufr]].f==='U'){s=applyMove(s,'U');u++;}
+  if(u)macros.push(u===1?single('U'):u===2?single('U2'):single("U'"));
+  let n=0;const tw=mk(ALG.twist,0);while(ST[s[ufr]].f!=='U'){for(const m of tw.moves)s=applyMove(s,m);n++;}
+  macros.push(mk(ALG.twist,0,n));
+  const piece=PIECES.findIndex(p=>p.st.includes(s[ufr]));
+  groups.push({stage:6,macros,pieces:[piece]});
+ }
+ const r=search(s,FINAL,[...keep]);if(r){groups.push({stage:6,...r});for(const M of r.macros)for(const m of M.moves)s=applyMove(s,m);}
+ for(const g of groups){g.moves=g.macros.flatMap(M=>M.moves).flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m]);g.k=(g.macros.find(M=>M.k>=0)||{k:-1}).k;}
+ return{groups,end:s};
+}
+// SOLVER-END
+if(typeof window==='undefined'){globalThis.__solver={ID,MV,applyMove,isSolved,solvePlan,FACES};}
+else{
+
+// ---------- i18n ----------
+const L={
+en:{name:"English",title:"Cube Coach 3D",learn:"Learn",challenge:"Challenge",scramble:"Scramble",next:"Next move",play:"Play this step",notation:"How to read the moves",notationText:"Each letter is a face, as you see the cube now: U up, D down, R right, L left, F front, B back. A letter alone = turn that face clockwise (as if you were looking straight at it). ' = counter-clockwise. 2 = turn it twice. Drag to look around: the letters follow your view.",stage:"Stage",cw:"clockwise ↻",ccw:"counter-clockwise ↺",moveDesc:"Turn the {face} face {dir}",faces:"Up,Down,Right,Left,Front,Back",offPlan:"You left the plan — recalculating from here.",solved:"Solved! 🎉",solvedLearn:"You solved the cube with the layer-by-layer method. Now try it on a real cube!",solvedChal:"No hints, all you!",time:"Time",moves:"Moves",hint:"Drag to look around · wheel to zoom · keys U R F D L B (Shift = ')",algo:"Algorithm",setup:"Setup: turn the top layer",chalInfo:"No hints here. Scramble, then solve it on your own. The timer starts with your first move.",ready:"Press Scramble to get a mixed cube. I'll guide you, one move at a time.",glow:"The glowing piece is the one being solved. Gold edges show the layer to turn next.",
+s:["White cross","White corners","Middle layer","Yellow cross","Yellow edges","Place yellow corners","Twist yellow corners"],
+e:["Build a white plus on the bottom. Each white edge must also match the center color of its side. We place one edge at a time.","Bring a white corner to the top layer, right above the spot where it belongs. Then repeat R U R' U' until it drops in the right way. The cross stays safe.","Find a top edge with no yellow on it. Line it up with its center, then send it to the right (U R U' R' U' F' U F) or to the left (U' L' U L U F U' F').","Make a yellow plus on top with F R U R' U' F'. It goes dot → L shape → line → plus. Only yellow on top matters now.","Make the top edges match their side centers. R U R' U R U2 R' U swaps edges until all four match.","Move each yellow corner to its right spot (ignore the twist for now) with U R U' L' U R' U' L.","Hold the cube still. Repeat R' D' R D until the top-front-right corner shows yellow on top, then turn U to bring the next corner there. The bottom looks broken halfway — keep going, it fixes itself!"]},
+pt:{name:"Português",title:"Cubo Mágico 3D",learn:"Aprender",challenge:"Desafio",scramble:"Embaralhar",next:"Próximo movimento",play:"Executar esta etapa",notation:"Como ler os movimentos",notationText:"Cada letra é uma face, do jeito que você vê o cubo agora: U cima, D baixo, R direita, L esquerda, F frente, B trás. Letra sozinha = girar a face no sentido horário (olhando de frente para ela). ' = anti-horário. 2 = girar duas vezes. Arraste para olhar em volta: as letras acompanham sua visão.",stage:"Etapa",cw:"no sentido horário ↻",ccw:"no sentido anti-horário ↺",moveDesc:"Gire a face {face} {dir}",faces:"de cima,de baixo,direita,esquerda,da frente,de trás",offPlan:"Você saiu do plano — recalculando daqui.",solved:"Resolvido! 🎉",solvedLearn:"Você resolveu o cubo pelo método camada por camada. Agora tente num cubo de verdade!",solvedChal:"Sem dicas, só você!",time:"Tempo",moves:"Movimentos",hint:"Arraste para olhar · roda para zoom · teclas U R F D L B (Shift = ')",algo:"Algoritmo",setup:"Ajuste: gire a camada de cima",chalInfo:"Sem dicas. Embaralhe e resolva sozinho. O cronômetro começa no primeiro movimento.",ready:"Aperte Embaralhar para misturar o cubo. Eu te guio, um movimento por vez.",glow:"A peça brilhando é a que está sendo resolvida. As bordas douradas mostram a camada a girar.",
+s:["Cruz branca","Cantos brancos","Camada do meio","Cruz amarela","Arestas amarelas","Posicionar cantos amarelos","Girar cantos amarelos"],
+e:["Monte um sinal de + branco embaixo. Cada aresta branca também precisa combinar com o centro do seu lado. Uma aresta por vez.","Leve um canto branco para a camada de cima, logo acima do lugar dele. Depois repita R U R' U' até ele descer do jeito certo. A cruz fica protegida.","Ache uma aresta de cima sem amarelo. Alinhe com o centro da cor dela e mande para a direita (U R U' R' U' F' U F) ou para a esquerda (U' L' U L U F U' F').","Faça um + amarelo em cima com F R U R' U' F'. Vai de ponto → L → linha → cruz. Agora só importa o amarelo em cima.","Faça as arestas de cima combinarem com os centros laterais. R U R' U R U2 R' U troca arestas até as quatro combinarem.","Leve cada canto amarelo ao lugar certo (ignore a torção por enquanto) com U R U' L' U R' U' L.","Segure o cubo parado. Repita R' D' R D até o canto de cima-frente-direita mostrar amarelo em cima, depois gire U para trazer o próximo canto. Embaixo parece bagunçado no meio — continue, ele se arruma sozinho!"]},
+es:{name:"Español",title:"Cubo de Rubik 3D",learn:"Aprender",challenge:"Desafío",scramble:"Mezclar",next:"Siguiente movimiento",play:"Ejecutar este paso",notation:"Cómo leer los movimientos",notationText:"Cada letra es una cara, tal como ves el cubo ahora: U arriba, D abajo, R derecha, L izquierda, F frente, B atrás. Letra sola = girar esa cara en sentido horario (mirándola de frente). ' = antihorario. 2 = girar dos veces. Arrastra para mirar alrededor: las letras siguen tu vista.",stage:"Fase",cw:"en sentido horario ↻",ccw:"en sentido antihorario ↺",moveDesc:"Gira la cara {face} {dir}",faces:"de arriba,de abajo,derecha,izquierda,frontal,trasera",offPlan:"Te saliste del plan — recalculando desde aquí.",solved:"¡Resuelto! 🎉",solvedLearn:"Resolviste el cubo con el método capa por capa. ¡Ahora prueba con un cubo real!",solvedChal:"¡Sin pistas, todo tú!",time:"Tiempo",moves:"Movimientos",hint:"Arrastra para mirar · rueda para zoom · teclas U R F D L B (Mayús = ')",algo:"Algoritmo",setup:"Preparación: gira la capa de arriba",chalInfo:"Sin pistas. Mezcla y resuélvelo tú solo. El cronómetro empieza con tu primer movimiento.",ready:"Pulsa Mezclar para desordenar el cubo. Te guío movimiento a movimiento.",glow:"La pieza que brilla es la que se está resolviendo. Los bordes dorados marcan la capa a girar.",
+s:["Cruz blanca","Esquinas blancas","Capa del medio","Cruz amarilla","Aristas amarillas","Colocar esquinas amarillas","Orientar esquinas amarillas"],
+e:["Forma un + blanco abajo. Cada arista blanca también debe coincidir con el centro de su lado. Una arista a la vez.","Lleva una esquina blanca a la capa de arriba, justo encima de su lugar. Repite R U R' U' hasta que baje bien colocada. La cruz no se rompe.","Busca una arista de arriba sin amarillo. Alinéala con su centro y envíala a la derecha (U R U' R' U' F' U F) o a la izquierda (U' L' U L U F U' F').","Haz un + amarillo arriba con F R U R' U' F'. Va de punto → L → línea → cruz. Ahora solo importa el amarillo de arriba.","Haz que las aristas de arriba coincidan con los centros laterales. R U R' U R U2 R' U intercambia aristas hasta que coincidan las cuatro.","Lleva cada esquina amarilla a su sitio (ignora el giro por ahora) con U R U' L' U R' U' L.","No muevas el cubo. Repite R' D' R D hasta que la esquina arriba-frente-derecha muestre amarillo arriba, luego gira U para traer la siguiente. Abajo parece roto a mitad — ¡sigue, se arregla solo!"]},
+fr:{name:"Français",title:"Rubik's Cube 3D",learn:"Apprendre",challenge:"Défi",scramble:"Mélanger",next:"Mouvement suivant",play:"Jouer cette étape",notation:"Lire les mouvements",notationText:"Chaque lettre est une face, telle que tu vois le cube : U haut, D bas, R droite, L gauche, F avant, B arrière. Lettre seule = tourner la face dans le sens horaire (en la regardant en face). ' = sens antihoraire. 2 = deux fois. Fais glisser pour regarder autour : les lettres suivent ta vue.",stage:"Étape",cw:"dans le sens horaire ↻",ccw:"dans le sens antihoraire ↺",moveDesc:"Tourne la face {face} {dir}",faces:"du haut,du bas,de droite,de gauche,avant,arrière",offPlan:"Tu as quitté le plan — nouveau calcul à partir d'ici.",solved:"Résolu ! 🎉",solvedLearn:"Tu as résolu le cube avec la méthode couche par couche. Essaie maintenant sur un vrai cube !",solvedChal:"Sans aide, bravo !",time:"Temps",moves:"Coups",hint:"Glisse pour regarder · molette pour zoomer · touches U R F D L B (Maj = ')",algo:"Algorithme",setup:"Préparation : tourne la couche du haut",chalInfo:"Aucune aide. Mélange puis résous seul. Le chrono démarre au premier mouvement.",ready:"Appuie sur Mélanger. Je te guide, un mouvement à la fois.",glow:"La pièce qui brille est celle qu'on résout. Les bords dorés montrent la couche à tourner.",
+s:["Croix blanche","Coins blancs","Couche du milieu","Croix jaune","Arêtes jaunes","Placer les coins jaunes","Orienter les coins jaunes"],
+e:["Fais un + blanc en bas. Chaque arête blanche doit aussi correspondre au centre de son côté. Une arête à la fois.","Amène un coin blanc dans la couche du haut, juste au-dessus de sa place. Répète R U R' U' jusqu'à ce qu'il descende bien orienté. La croix reste intacte.","Trouve une arête du haut sans jaune. Aligne-la avec son centre puis envoie-la à droite (U R U' R' U' F' U F) ou à gauche (U' L' U L U F U' F').","Fais un + jaune en haut avec F R U R' U' F'. Ça va de point → L → ligne → croix. Seul le jaune du haut compte.","Fais correspondre les arêtes du haut avec les centres. R U R' U R U2 R' U échange les arêtes jusqu'à ce que les quatre correspondent.","Place chaque coin jaune au bon endroit (ignore l'orientation) avec U R U' L' U R' U' L.","Ne bouge pas le cube. Répète R' D' R D jusqu'à ce que le coin haut-avant-droit montre le jaune en haut, puis tourne U pour amener le suivant. Le bas semble cassé en route — continue, il se répare !"]},
+de:{name:"Deutsch",title:"Zauberwürfel 3D",learn:"Lernen",challenge:"Herausforderung",scramble:"Verdrehen",next:"Nächster Zug",play:"Schritt abspielen",notation:"Züge lesen",notationText:"Jeder Buchstabe ist eine Seite, so wie du den Würfel jetzt siehst: U oben, D unten, R rechts, L links, F vorne, B hinten. Buchstabe allein = Seite im Uhrzeigersinn drehen (direkt draufgeschaut). ' = gegen den Uhrzeigersinn. 2 = zweimal. Ziehen zum Umschauen: die Buchstaben folgen deiner Ansicht.",stage:"Stufe",cw:"im Uhrzeigersinn ↻",ccw:"gegen den Uhrzeigersinn ↺",moveDesc:"Drehe die Seite {face} {dir}",faces:"oben,unten,rechts,links,vorne,hinten",offPlan:"Du hast den Plan verlassen — neue Berechnung ab hier.",solved:"Gelöst! 🎉",solvedLearn:"Du hast den Würfel Schicht für Schicht gelöst. Probier es jetzt mit einem echten Würfel!",solvedChal:"Ganz ohne Hilfe!",time:"Zeit",moves:"Züge",hint:"Ziehen zum Umschauen · Mausrad zoomt · Tasten U R F D L B (Umschalt = ')",algo:"Algorithmus",setup:"Vorbereitung: obere Schicht drehen",chalInfo:"Keine Hilfe. Verdrehen und selbst lösen. Die Uhr startet mit dem ersten Zug.",ready:"Drücke Verdrehen. Ich führe dich Zug für Zug.",glow:"Der leuchtende Stein wird gerade gelöst. Goldene Ränder zeigen die nächste Schicht.",
+s:["Weißes Kreuz","Weiße Ecken","Mittlere Schicht","Gelbes Kreuz","Gelbe Kanten","Gelbe Ecken platzieren","Gelbe Ecken drehen"],
+e:["Baue unten ein weißes Plus. Jede weiße Kante muss auch zur Mittelfarbe ihrer Seite passen. Eine Kante nach der anderen.","Bring eine weiße Ecke in die obere Schicht, genau über ihren Platz. Wiederhole R U R' U', bis sie richtig einrastet. Das Kreuz bleibt heil.","Such eine obere Kante ohne Gelb. Richte sie an ihrer Mitte aus und schick sie nach rechts (U R U' R' U' F' U F) oder links (U' L' U L U F U' F').","Mach oben ein gelbes Plus mit F R U R' U' F'. Punkt → L → Linie → Plus. Jetzt zählt nur Gelb oben.","Lass die oberen Kanten zu den Seitenmitten passen. R U R' U R U2 R' U tauscht Kanten, bis alle vier passen.","Bring jede gelbe Ecke an ihren Platz (Drehung erst mal egal) mit U R U' L' U R' U' L.","Würfel still halten. Wiederhole R' D' R D, bis die Ecke oben-vorne-rechts Gelb oben zeigt, dann U drehen für die nächste Ecke. Unten sieht es zwischendurch kaputt aus — weitermachen, es repariert sich!"]},
+it:{name:"Italiano",title:"Cubo di Rubik 3D",learn:"Impara",challenge:"Sfida",scramble:"Mescola",next:"Mossa successiva",play:"Esegui questo passo",notation:"Come leggere le mosse",notationText:"Ogni lettera è una faccia, come vedi il cubo ora: U sopra, D sotto, R destra, L sinistra, F davanti, B dietro. Lettera sola = gira la faccia in senso orario (guardandola di fronte). ' = antiorario. 2 = due volte. Trascina per guardarti intorno: le lettere seguono la tua vista.",stage:"Fase",cw:"in senso orario ↻",ccw:"in senso antiorario ↺",moveDesc:"Gira la faccia {face} {dir}",faces:"sopra,sotto,destra,sinistra,davanti,dietro",offPlan:"Sei uscito dal piano — ricalcolo da qui.",solved:"Risolto! 🎉",solvedLearn:"Hai risolto il cubo con il metodo a strati. Ora prova con un cubo vero!",solvedChal:"Senza aiuti!",time:"Tempo",moves:"Mosse",hint:"Trascina per guardare · rotella per lo zoom · tasti U R F D L B (Maiusc = ')",algo:"Algoritmo",setup:"Preparazione: gira lo strato superiore",chalInfo:"Nessun aiuto. Mescola e risolvi da solo. Il tempo parte alla prima mossa.",ready:"Premi Mescola. Ti guido una mossa alla volta.",glow:"Il pezzo che brilla è quello da risolvere. I bordi dorati indicano lo strato da girare.",
+s:["Croce bianca","Angoli bianchi","Strato centrale","Croce gialla","Spigoli gialli","Posiziona angoli gialli","Orienta angoli gialli"],
+e:["Forma un + bianco sotto. Ogni spigolo bianco deve anche combaciare con il centro del suo lato. Uno spigolo alla volta.","Porta un angolo bianco nello strato superiore, sopra il suo posto. Ripeti R U R' U' finché scende nel modo giusto. La croce resta intatta.","Trova uno spigolo in alto senza giallo. Allinealo al suo centro e mandalo a destra (U R U' R' U' F' U F) o a sinistra (U' L' U L U F U' F').","Fai un + giallo sopra con F R U R' U' F'. Punto → L → linea → croce. Ora conta solo il giallo sopra.","Fai combaciare gli spigoli in alto con i centri laterali. R U R' U R U2 R' U scambia gli spigoli finché tutti e quattro combaciano.","Porta ogni angolo giallo al suo posto (ignora la rotazione per ora) con U R U' L' U R' U' L.","Tieni fermo il cubo. Ripeti R' D' R D finché l'angolo sopra-davanti-destra mostra il giallo sopra, poi gira U per il prossimo. Sotto sembra rotto a metà — continua, si sistema da solo!"]},
+zh:{name:"中文",title:"3D 魔方教练",learn:"学习",challenge:"挑战",scramble:"打乱",next:"下一步",play:"播放本步骤",notation:"如何看懂转动记号",notationText:"每个字母代表一个面（按你现在看到的方向）：U 上、D 下、R 右、L 左、F 前、B 后。单独字母 = 正对该面顺时针转。' = 逆时针。2 = 转两次。拖动可以环视魔方，字母会跟随你的视角。",stage:"阶段",cw:"顺时针 ↻",ccw:"逆时针 ↺",moveDesc:"把{face}面{dir}转动",faces:"上,下,右,左,前,后",offPlan:"你偏离了计划——从这里重新计算。",solved:"还原成功！🎉",solvedLearn:"你用层先法还原了魔方。现在去试试真正的魔方吧！",solvedChal:"全靠自己，太棒了！",time:"时间",moves:"步数",hint:"拖动环视 · 滚轮缩放 · 按键 U R F D L B（Shift = '）",algo:"公式",setup:"准备：转动顶层",chalInfo:"没有提示。打乱后自己还原。第一步开始计时。",ready:"点击“打乱”开始，我会一步一步指导你。",glow:"发光的块就是正在还原的块。金色边框表示下一步要转的层。",
+s:["白色十字","白色角块","中间层","黄色十字","黄色棱块","黄色角块归位","翻转黄色角块"],
+e:["在底面拼出白色十字。每个白色棱块的侧面颜色也要和该侧中心块一致。一次放一个棱块。","把白色角块转到顶层，正好位于它目标位置的上方。然后重复 R U R' U'，直到它正确落下。十字不会被破坏。","找一个不含黄色的顶层棱块。把它和同色中心对齐，然后送到右边（U R U' R' U' F' U F）或左边（U' L' U L U F U' F'）。","用 F R U R' U' F' 在顶面拼出黄色十字：点 → L 形 → 一字 → 十字。现在只看顶面的黄色。","让顶层棱块和侧面中心对齐。R U R' U R U2 R' U 会交换棱块，直到四个都对齐。","用 U R U' L' U R' U' L 把每个黄色角块移到正确位置（暂时不管朝向）。","保持魔方不动。重复 R' D' R D，直到右前上角的黄色朝上，然后转 U 换下一个角块。中途底部看起来乱了——继续，它会自己恢复！"]},
+ja:{name:"日本語",title:"3D ルービックキューブ教室",learn:"学ぶ",challenge:"チャレンジ",scramble:"シャッフル",next:"次の手",play:"このステップを再生",notation:"回転記号の読み方",notationText:"文字は今見えている向きの面です：U 上、D 下、R 右、L 左、F 前、B 後ろ。文字だけ = その面を正面から見て時計回り。' = 反時計回り。2 = 2回。ドラッグで見回すと、記号も視点に合わせて変わります。",stage:"ステージ",cw:"時計回り ↻",ccw:"反時計回り ↺",moveDesc:"{face}の面を{dir}に回す",faces:"上,下,右,左,前,後ろ",offPlan:"手順から外れました — ここから再計算します。",solved:"完成！🎉",solvedLearn:"層ごとの解法でキューブを揃えました。本物のキューブでも試してみよう！",solvedChal:"ヒントなしで完成！",time:"タイム",moves:"手数",hint:"ドラッグで見回す · ホイールで拡大 · キー U R F D L B（Shift = '）",algo:"手順",setup:"準備：上の段を回す",chalInfo:"ヒントなし。シャッフルして自力で揃えよう。最初の一手でタイマー開始。",ready:"シャッフルを押してね。一手ずつ案内します。",glow:"光っているのが今揃えるピース。金色の縁は次に回す層です。",
+s:["白い十字","白い角","中段","黄色い十字","黄色い辺","黄色い角の位置","黄色い角の向き"],
+e:["底面に白い十字を作ります。白い辺は側面の色もセンターと合わせます。1つずつ入れよう。","白い角を上の段の、入れたい場所の真上に持ってきて、正しく入るまで R U R' U' を繰り返します。十字は崩れません。","黄色を含まない上の辺を探し、センターに合わせて、右へ（U R U' R' U' F' U F）または左へ（U' L' U L U F U' F'）入れます。","F R U R' U' F' で上面に黄色い十字を作ります。点 → L字 → 一直線 → 十字。今は上面の黄色だけ見ればOK。","上の辺を側面のセンターに合わせます。R U R' U R U2 R' U で辺を入れ替え、4つとも合うまで続けます。","U R U' L' U R' U' L で黄色い角を正しい位置へ（向きはまだ気にしない）。","キューブを持ち替えずに、右前上の角の黄色が上を向くまで R' D' R D を繰り返し、U で次の角へ。途中で下が崩れて見えても大丈夫、最後に戻ります！"]},
+hi:{name:"हिन्दी",title:"3D रूबिक क्यूब कोच",learn:"सीखें",challenge:"चुनौती",scramble:"मिलाएँ",next:"अगली चाल",play:"यह चरण चलाएँ",notation:"चालें कैसे पढ़ें",notationText:"हर अक्षर एक फलक है, जैसा आप अभी क्यूब देख रहे हैं: U ऊपर, D नीचे, R दायाँ, L बायाँ, F सामने, B पीछे। अकेला अक्षर = उस फलक को (सीधे उसकी ओर देखते हुए) घड़ी की दिशा में घुमाएँ। ' = उलटी दिशा। 2 = दो बार। चारों ओर देखने के लिए खींचें: अक्षर आपके दृश्य के साथ बदलते हैं।",stage:"चरण",cw:"घड़ी की दिशा में ↻",ccw:"घड़ी की उलटी दिशा में ↺",moveDesc:"{face} फलक को {dir} घुमाएँ",faces:"ऊपरी,निचले,दाएँ,बाएँ,सामने वाले,पिछले",offPlan:"आप योजना से हट गए — यहीं से फिर गणना कर रहे हैं।",solved:"हल हो गया! 🎉",solvedLearn:"आपने परत-दर-परत विधि से क्यूब हल किया। अब असली क्यूब पर आज़माइए!",solvedChal:"बिना किसी मदद के!",time:"समय",moves:"चालें",hint:"देखने के लिए खींचें · ज़ूम के लिए व्हील · कुंजियाँ U R F D L B (Shift = ')",algo:"एल्गोरिदम",setup:"तैयारी: ऊपरी परत घुमाएँ",chalInfo:"कोई संकेत नहीं। मिलाएँ और खुद हल करें। पहली चाल से समय शुरू।",ready:"मिलाएँ दबाएँ। मैं एक-एक चाल में आपका मार्गदर्शन करूँगा।",glow:"चमकता टुकड़ा वही है जिसे अभी हल किया जा रहा है। सुनहरे किनारे अगली घुमाने वाली परत दिखाते हैं।",
+s:["सफ़ेद क्रॉस","सफ़ेद कोने","बीच की परत","पीला क्रॉस","पीले किनारे","पीले कोने जगह पर","पीले कोने घुमाएँ"],
+e:["नीचे सफ़ेद प्लस बनाएँ। हर सफ़ेद किनारे का दूसरा रंग भी उस ओर के केंद्र से मिलना चाहिए। एक बार में एक किनारा।","सफ़ेद कोने को ऊपरी परत में, उसकी सही जगह के ठीक ऊपर लाएँ। फिर R U R' U' दोहराएँ जब तक वह सही तरह नीचे न बैठ जाए। क्रॉस सुरक्षित रहता है।","ऊपर ऐसा किनारा ढूँढें जिसमें पीला न हो। उसे उसके केंद्र से मिलाएँ, फिर दाएँ (U R U' R' U' F' U F) या बाएँ (U' L' U L U F U' F') भेजें।","F R U R' U' F' से ऊपर पीला प्लस बनाएँ: बिंदु → L → रेखा → प्लस। अभी सिर्फ़ ऊपर का पीला मायने रखता है।","ऊपरी किनारों को बगल के केंद्रों से मिलाएँ। R U R' U R U2 R' U किनारों की अदला-बदली करता है जब तक चारों न मिल जाएँ।","U R U' L' U R' U' L से हर पीले कोने को उसकी सही जगह पर लाएँ (घुमाव की अभी चिंता नहीं)।","क्यूब को स्थिर रखें। R' D' R D दोहराएँ जब तक ऊपर-सामने-दाएँ कोने पर पीला ऊपर न आ जाए, फिर अगले कोने के लिए U घुमाएँ। बीच में नीचे की परत बिगड़ी लगेगी — चलते रहें, वह खुद ठीक हो जाएगी!"]},
+ru:{name:"Русский",title:"Кубик Рубика 3D",learn:"Учиться",challenge:"Испытание",scramble:"Перемешать",next:"Следующий ход",play:"Выполнить шаг",notation:"Как читать ходы",notationText:"Каждая буква — грань, как вы видите кубик сейчас: U верх, D низ, R право, L лево, F перед, B зад. Одна буква = повернуть грань по часовой стрелке (глядя прямо на неё). ' = против часовой. 2 = дважды. Перетаскивайте, чтобы осмотреться: буквы следуют за вашим видом.",stage:"Этап",cw:"по часовой стрелке ↻",ccw:"против часовой стрелки ↺",moveDesc:"Поверните {face} грань {dir}",faces:"верхнюю,нижнюю,правую,левую,переднюю,заднюю",offPlan:"Вы отошли от плана — пересчитываю отсюда.",solved:"Собрано! 🎉",solvedLearn:"Вы собрали кубик послойным методом. Теперь попробуйте настоящий!",solvedChal:"Без подсказок!",time:"Время",moves:"Ходы",hint:"Тяните, чтобы осмотреться · колесо — масштаб · клавиши U R F D L B (Shift = ')",algo:"Алгоритм",setup:"Подготовка: поверните верхний слой",chalInfo:"Без подсказок. Перемешайте и соберите сами. Таймер стартует с первого хода.",ready:"Нажмите «Перемешать». Я поведу вас ход за ходом.",glow:"Светящаяся деталь — та, что собирается сейчас. Золотые края показывают слой для поворота.",
+s:["Белый крест","Белые углы","Средний слой","Жёлтый крест","Жёлтые рёбра","Расставить жёлтые углы","Развернуть жёлтые углы"],
+e:["Соберите белый крест внизу. Второй цвет каждого белого ребра должен совпадать с центром своей стороны. По одному ребру.","Поднимите белый угол в верхний слой прямо над его местом. Повторяйте R U R' U', пока он не встанет правильно. Крест не ломается.","Найдите верхнее ребро без жёлтого. Совместите его с центром и отправьте вправо (U R U' R' U' F' U F) или влево (U' L' U L U F U' F').","Соберите жёлтый крест сверху с помощью F R U R' U' F': точка → L → линия → крест. Важен только жёлтый сверху.","Совместите верхние рёбра с центрами сторон. R U R' U R U2 R' U меняет рёбра, пока все четыре не совпадут.","Поставьте каждый жёлтый угол на своё место (поворот пока не важен) с помощью U R U' L' U R' U' L.","Не поворачивайте кубик целиком. Повторяйте R' D' R D, пока у верхнего переднего правого угла жёлтый не окажется сверху, затем U к следующему углу. Низ посередине выглядит сломанным — продолжайте, он восстановится!"]}
+};
+let lang=localStorage.getItem('cubeLang')||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
+const T=k=>L[lang][k]??L.en[k];
+
+// ---------- 3D ----------
+const COL={U:0xffd500,D:0xffffff,F:0x009b48,B:0x0046ad,R:0xff5800,L:0xb71234};
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.1,100);
+scene.add(new THREE.AmbientLight(0xffffff,1.6));
+const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(4,8,6);scene.add(dl);
+function rr(w,r){const s=new THREE.Shape(),h=w/2;s.moveTo(-h+r,-h);s.lineTo(h-r,-h);s.quadraticCurveTo(h,-h,h,-h+r);s.lineTo(h,h-r);s.quadraticCurveTo(h,h,h-r,h);s.lineTo(-h+r,h);s.quadraticCurveTo(-h,h,-h,h-r);s.lineTo(-h,-h+r);s.quadraticCurveTo(-h,-h,-h+r,-h);return new THREE.ShapeGeometry(s);}
+const stickerGeo=rr(0.84,0.12),boxGeo=new THREE.BoxGeometry(0.97,0.97,0.97);
+const cubies=[];const stickerMesh=[];
+for(const pk in cubs){const p=pk.split(',').map(Number);const mat=new THREE.MeshStandardMaterial({color:0x14161f,roughness:.6});const m=new THREE.Mesh(boxGeo,mat);m.position.set(...p);scene.add(m);cubies.push({p,mesh:m,mat});
+ for(const si of cubs[pk]){const n=ST[si].n;const sm=new THREE.Mesh(stickerGeo,new THREE.MeshStandardMaterial({roughness:.35,emissive:0xffffff,emissiveIntensity:0}));sm.position.set(n[0]*.49,n[1]*.49,n[2]*.49);sm.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...n));m.add(sm);stickerMesh[si]=sm;}}
+const pivot=new THREE.Group();scene.add(pivot);
+// camera orbit
+let theta=0.52,phi=0.5,dist=9.5,tTheta=null;
+function placeCam(){cam.position.set(dist*Math.cos(phi)*Math.sin(theta),dist*Math.sin(phi),dist*Math.cos(phi)*Math.cos(theta));cam.lookAt(0,0,0);}
+const viewK=()=>((Math.round(theta/(Math.PI/2))%4)+4)%4;
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};tTheta=null;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;theta-=(e.clientX-drag.x)*0.008;phi=Math.max(-0.7,Math.min(1.25,phi+(e.clientY-drag.y)*0.008));drag={x:e.clientX,y:e.clientY};});
+canvas.addEventListener('pointerup',()=>{drag=null;canvas.style.cursor='grab';});
+canvas.addEventListener('wheel',e=>{dist=Math.max(6,Math.min(16,dist+e.deltaY*0.01));},{passive:true});
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<760?52:40;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+// ---------- game state ----------
+let state=ID.slice(),queue=[],anim=null,mode='learn',plan=null,gi=0,mi=0,hlIds=new Set(),scrambling=false;
+let chal={start:0,moves:0,running:false},lastK=-1;
+function recolor(s){for(let l=0;l<54;l++){const m=stickerMesh[l].material;m.color.setHex(COL[ST[s[l]].f]);m.userData.hl=hlIds.has(s[l]);}}
+recolor(state);
+function doMove(m,opts={}){
+ state=applyMove(state,m);queue.push({m,after:state,fast:opts.fast});
+ if(opts.scramble)return;
+ if(mode==='challenge'){if(!chal.running){chal.running=true;chal.start=performance.now();}chal.moves++;}
+ if(mode==='learn'&&plan){const exp=expected();if(exp===m)advance();else replan(true);}
+ if(isSolved(state)&&(mode==='challenge'?chal.running:plan)){plan=null;chal.running=false;const t=performance.now()-chal.start;queue[queue.length-1].win=mode==='challenge'?{t,n:chal.moves}:{};}
+ render();
+}
+const expected=()=>plan&&plan.groups[gi]?plan.groups[gi].moves[mi]:null;
+function advance(){mi++;if(mi>=plan.groups[gi].moves.length){gi++;mi=0;onGroup();}}
+function onGroup(){const g=plan&&plan.groups[gi];hlIds=new Set(g?g.pieces.flatMap(p=>PIECES[p].st):[]);
+ if(g&&g.k>=0&&g.k!==viewK()){let target=g.k*Math.PI/2+0.52;while(target-theta>Math.PI)target-=2*Math.PI;while(theta-target>Math.PI)target+=2*Math.PI;tTheta=target;}}
+function replan(off){try{plan=solvePlan(state);gi=0;mi=0;onGroup();if(off)toast(T('offPlan'));}catch(e){console.error(e);plan=null;}}
+function startAnim(){if(anim||!queue.length)return;const it=queue.shift();const f=it.m[0],u=NORM[f];
+ const ang=(it.m[1]==="'"?1:-1)*(it.m[1]==='2'?Math.PI:Math.PI/2);
+ pivot.quaternion.identity();for(const c of cubies)if(dot(c.p,u)===1)pivot.add(c.mesh);
+ anim={it,axis:new THREE.Vector3(...u),ang,t:0,dur:it.fast?0.07:(queue.length>2?0.12:0.28)};}
+function endAnim(){for(const c of [...pivot.children]){scene.add(c);}pivot.quaternion.identity();recolor(anim.it.after);const w=anim.it.win;anim=null;if(w)showWin(w);}
+function scramble(){if(queue.length||anim)return;let last='',ms=[];while(ms.length<22){const f=FACES[Math.random()*6|0];if(f===last)continue;last=f;ms.push(f+['',"'",'2'][Math.random()*3|0]);}
+ scrambling=true;plan=null;hlIds=new Set();ms.forEach(m=>doMove(m,{scramble:true,fast:true}));scrambling=false;
+ chal={start:0,moves:0,running:false};if(mode==='learn')replan(false);render();}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const langSel=$('lang');for(const k in L){const o=document.createElement('option');o.value=k;o.textContent=L[k].name;langSel.appendChild(o);}
+langSel.value=lang;langSel.onchange=()=>{lang=langSel.value;localStorage.setItem('cubeLang',lang);render();};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;plan=null;hlIds=new Set();chal={start:0,moves:0,running:false};if(mode==='learn'&&!isSolved(state))replan(false);recolor(state);render();});
+$('t_scramble').onclick=scramble;
+$('winB').onclick=()=>{$('win').style.display='none';};
+const pad=$('pad');const PADM=['U',"U'",'R',"R'",'F',"F'",'D',"D'",'L',"L'",'B',"B'"];
+// grid 6 cols: row1 U U' R R' F F' / row2 D D' L L' B B'
+PADM.forEach(m=>{const b=document.createElement('button');b.textContent=m;b.dataset.m=m;b.onclick=()=>doMove(toGlobal(m,viewK()));pad.appendChild(b);});
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;const k=e.key.toUpperCase();if('URFDLB'.includes(k)&&k.length===1){doMove(toGlobal(k+(e.shiftKey?"'":''),viewK()));e.preventDefault();}
+ else if(e.key==='ArrowLeft')theta-=Math.PI/2*0.5;else if(e.key==='ArrowRight')theta+=Math.PI/2*0.5;else if(e.key===' '&&expected()){doMove(expected());e.preventDefault();}});
+let toastT;function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2200);}
+function fmt(ms){const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');}
+function showWin(w){$('winT').textContent=T('solved');$('winP').textContent=mode==='challenge'?T('solvedChal'):T('solvedLearn');$('stats').textContent=w.t!=null?`${fmt(w.t)} · ${w.n} ${T('moves')}`:'';$('win').style.display='flex';render();}
+function moveText(m){const fi='UDRLFB'.indexOf(m[0]);const face=T('faces').split(',')[fi];return T('moveDesc').replace('{face}',face).replace('{dir}',m[1]==="'"?T('ccw'):T('cw'));}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+function render(){
+ document.documentElement.lang=lang;document.title=T('title');
+ for(const k of ['title','learn','challenge','scramble'])$('t_'+k).textContent=T(k);
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+ $('hint').textContent=T('hint');
+ const k=viewK();lastK=k;const p=$('panel');let h='';
+ const exp=mode==='learn'?expected():null;
+ if(mode==='challenge'){h=`<h2>${T('challenge')}</h2><p>${T('chalInfo')}</p><div id="stats2" style="font:800 26px ui-monospace,monospace">${fmt(chal.running?performance.now()-chal.start:0)} · ${chal.moves} ${T('moves')}</div>`;}
+ else if(!plan){h=`<h2>${T('learn')}</h2><p>${T('ready')}</p>`;}
+ else{const g=plan.groups[gi],si=g.stage;
+  h=`<div class="small">${T('stage')} ${si+1}/7</div><div id="prog">${[0,1,2,3,4,5,6].map(i=>`<i class="${i<si?'done':i===si?'cur':''}"></i>`).join('')}</div>
+  <h2>${esc(T('s')[si])}</h2><p>${esc(T('e')[si])}</p>`;
+  const mac=g.macros.map(M=>M.k<0?(M.alg[0]==='U'&&si>0?`${T('setup')}: ${M.alg}`:''):`${T('algo')}: ${parse(M.alg).join(' ')}${M.rep>1?` ×${M.rep}`:''}`).filter(Boolean);
+  if(mac.length)h+=`<div id="algo">${esc(mac.join(' → '))}</div>`;
+  h+=`<div id="tokens">${g.moves.map((m,i)=>`<span class="${i<mi?'d':i===mi?'n':''}">${esc(toLocal(m,k))}</span>`).join('')}</div>`;
+  if(exp)h+=`<div id="big"><b>${esc(toLocal(exp,k))}</b><span>${esc(moveText(toLocal(exp,k)))}</span></div>`;
+  h+=`<div class="row"><button id="bNext">${T('next')} ▶</button><button id="bPlay">${T('play')} ⏩</button></div><p class="small">${T('glow')}</p>`;}
+ h+=`<details><summary>${T('notation')}</summary><p>${esc(T('notationText'))}</p></details>`;
+ p.innerHTML=h;
+ if($('bNext'))$('bNext').onclick=()=>{const e=expected();if(e)doMove(e);};
+ if($('bPlay'))$('bPlay').onclick=()=>{const g0=gi;while(plan&&gi===g0&&expected())doMove(expected());};
+ const el=exp?toLocal(exp,k):null;
+ pad.querySelectorAll('button').forEach(b=>b.classList.toggle('hl',b.dataset.m===el));
+ const lf=exp?NORM[exp[0]]:null;for(const c of cubies)c.mat.color.setHex(lf&&dot(c.p,lf)===1?0x8a6d12:0x14161f);
+}
+render();
+let prev=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-prev)/1000);prev=now;
+ if(tTheta!=null){theta+=(tTheta-theta)*Math.min(1,dt*5);if(Math.abs(tTheta-theta)<0.002)tTheta=null;}
+ if(!anim)startAnim();
+ if(anim){anim.t+=dt/anim.dur;const t=Math.min(1,anim.t),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;pivot.quaternion.setFromAxisAngle(anim.axis,anim.ang*e);if(t>=1)endAnim();}
+ const pulse=0.25+0.25*Math.sin(now/220);for(const s of stickerMesh)s.material.emissiveIntensity=s.material.userData.hl?pulse:0;
+ if(viewK()!==lastK)render();
+ if(mode==='challenge'&&chal.running&&$('stats2'))$('stats2').textContent=`${fmt(performance.now()-chal.start)} · ${chal.moves} ${T('moves')}`;
+ placeCam();renderer.render(scene,cam);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
