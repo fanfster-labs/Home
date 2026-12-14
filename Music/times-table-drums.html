@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241d40">
+<meta name="claude:search" content="Times Table Drums is a kids' music and maths game. A 12-beat drum circle laid out like a clock lights up every 3rd, 4th or 7th step when you pick a number, then plays the loop as a drum beat. Up to three drums (boom, clap and tick) each count by their own number, draw shapes inside the circle and show where times tables meet as common multiples. A guess mode plays a hidden rhythm to name the number. Teaches multiples, skip counting and polyrhythm.">
+<title>Times Table Drums</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --stage:#241d40; --panel:#2f2754; --raise:#3b3168; --raise-hi:#473c7d; --well:#1c1633;
+  --line:#4a3f7c; --text:#f7f2ff; --muted:#b8acdd; --pick:#ffcf4a; --ink:#2b1f00;
+  --boom:#ff8a3d; --clap:#ff5fa2; --tick:#4cc9f0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--stage);color:var(--text);min-height:100vh;
+  font:400 15px/1.45 'Fredoka',ui-rounded,'SF Pro Rounded','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  -webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{max-width:1120px;margin:0 auto;padding:14px clamp(10px,2.4vw,28px) 36px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:clamp(22px,4vw,30px);font-weight:700;margin:0;line-height:1.1}
+h1 small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+.spacer{flex:1}
+.btn{appearance:none;border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:9px 16px;min-height:44px;
+  cursor:pointer;font-weight:500;font-size:15px;line-height:1.2;white-space:nowrap;transition:background .12s,transform .08s}
+.btn:hover{background:var(--raise-hi)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--pick);color:var(--ink);border-color:transparent;font-weight:600}
+.btn[aria-pressed="true"]{background:var(--pick);color:var(--ink);border-color:transparent}
+.btn:disabled{opacity:.35;cursor:default}
+
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:1fr}}
+.stagebox{background:var(--panel);border-radius:22px;padding:12px;position:relative}
+#circle{display:block;width:100%;max-width:520px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.transport{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.play{width:64px;height:64px;border-radius:50%;border:0;background:var(--pick);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none;box-shadow:0 4px 0 #c99a1c}
+.play:active{transform:translateY(2px);box-shadow:0 2px 0 #c99a1c}
+.play svg{width:28px;height:28px}
+.play .s{display:none}.play.on .p{display:none}.play.on .s{display:block}
+.speed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.speed input{accent-color:var(--pick);width:130px}
+.check{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted);cursor:pointer;min-height:44px}
+.check input{accent-color:var(--pick);width:18px;height:18px}
+
+.panel{background:var(--panel);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:17px;font-weight:600;margin:0}
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.layer{appearance:none;border:2px solid transparent;background:var(--well);border-radius:16px;padding:8px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px}
+.layer .nm{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.layer .nm i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.layer .v{font-size:24px;font-weight:700;color:var(--c);line-height:1.1}
+.layer .v.off{color:var(--muted);font-size:17px;font-weight:500;padding-top:4px}
+.layer[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--well))}
+.nums{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+@media (max-width:420px){.nums{grid-template-columns:repeat(5,1fr)}}
+.num{appearance:none;border:1px solid var(--line);background:var(--raise);border-radius:14px;min-height:46px;font-size:19px;font-weight:600;cursor:pointer}
+.num:hover{background:var(--raise-hi)}
+.num[aria-pressed="true"]{background:var(--c,var(--pick));color:#1b1430;border-color:transparent}
+.num.off{font-size:14px;font-weight:500}
+.num.wrong{opacity:.3;text-decoration:line-through}
+.num.right{background:#5be38a;color:#0f2b18;border-color:transparent}
+.lesson{background:var(--well);border-radius:16px;padding:12px 14px;font-size:15.5px;line-height:1.5}
+.lesson b{font-weight:600}
+.lesson p{margin:0 0 6px}.lesson p:last-child{margin:0}
+.strips{display:flex;flex-direction:column;gap:8px}
+.strip{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.strip .lab{font-size:13px;color:var(--muted);width:100%}
+.eq{border-radius:10px;padding:3px 9px;font-size:14px;background:color-mix(in srgb,var(--c) 18%,var(--well));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);transition:transform .1s,background .1s}
+.eq.hit{background:var(--c);color:#1b1430;transform:scale(1.12)}
+.eq.none{background:none;border-style:dashed;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.guessbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.streak{font-size:14px;color:var(--muted)}
+.streak b{color:var(--pick);font-size:18px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+kbd{font:inherit;font-size:12px;background:var(--raise);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+
+/* SVG */
+.ring{fill:none;stroke:#3a3166;stroke-width:1.5}
+.dot{stroke-width:2.5;transition:r .12s}
+.dot.unlit{fill:var(--well);stroke:#4f4585}
+.lbl{fill:var(--muted);font-size:17px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lbl.now{fill:var(--pick)}
+.shape{stroke-width:3;stroke-linejoin:round;fill-opacity:.12}
+.hand{stroke:var(--pick);stroke-width:4;stroke-linecap:round}
+.meet{fill:none;stroke:var(--pick);stroke-width:3;stroke-dasharray:4 4}
+.ctext{text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.flash{animation:fl .35s ease-out}
+@keyframes fl{0%{transform:scale(1.7)}100%{transform:scale(1)}}
+.hitdot{transform-box:fill-box;transform-origin:center}
+.tap{fill:transparent;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}.eq{transition:none}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;width:10px;height:14px;border-radius:3px;top:-20px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Times Table Drums<small>Pick a number. Every time you count to it, the drum hits.</small></h1>
+    <span class="spacer"></span>
+    <div class="row" role="group" aria-label="Mode">
+      <button class="btn" id="modeMake" aria-pressed="true">Make a beat</button>
+      <button class="btn" id="modeGuess" aria-pressed="false">Guess the number</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="stagebox">
+      <svg id="circle" viewBox="0 0 400 400" aria-label="12-beat drum circle"></svg>
+      <div class="transport">
+        <button class="play" id="play" aria-label="Play"><svg class="p" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><svg class="s" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
+        <label class="speed">Slow <input type="range" id="speed" min="60" max="240" step="10" value="140" aria-label="Speed"> Fast</label>
+        <label class="check"><input type="checkbox" id="clicks" checked> Count clicks</label>
+        <label class="check" id="keepWrap"><input type="checkbox" id="keep"> Keep counting past 12</label>
+      </div>
+    </div>
+
+    <div class="panel" id="makePanel">
+      <h2>Drums</h2>
+      <div class="layers" id="layers"></div>
+      <div>
+        <h2 id="numsTitle" style="margin-bottom:8px">Count by…</h2>
+        <div class="nums" id="nums"></div>
+      </div>
+      <div class="lesson" id="lesson" aria-live="polite"></div>
+      <div class="strips" id="strips"></div>
+      <p class="hint">Tap a beat on the circle to hear it. Keys: <kbd>Space</kbd> play, <kbd>1</kbd>–<kbd>9</kbd> pick a number.</p>
+    </div>
+
+    <div class="panel" id="guessPanel" hidden>
+      <div class="guessbar">
+        <h2>Which number is the drum counting by?</h2>
+        <span class="spacer"></span>
+        <span class="streak">Streak <b id="streak">0</b></span>
+      </div>
+      <div class="lesson" id="glesson" aria-live="polite"></div>
+      <div class="nums" id="gnums"></div>
+      <div class="row">
+        <button class="btn primary" id="gnext">New rhythm</button>
+        <label class="check"><input type="checkbox" id="ghard"> Harder: two drums</label>
+      </div>
+      <p class="hint">Listen, watch where the boom lands, and count along from 1.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const N = 12;
+const CX = 200, CY = 200;
+const RADII = [150, 113, 76];
+const LAYERS = [
+  {key:'boom', name:'Boom', color:'#ff8a3d'},
+  {key:'clap', name:'Clap', color:'#ff5fa2'},
+  {key:'tick', name:'Tick', color:'#4cc9f0'}
+];
+const SHAPES = {1:'one dot',2:'line',3:'triangle',4:'square',6:'hexagon',12:'12-sided shape'};
+const STORE = 'ttdrums-v1';
+
+const st = {
+  nums: [3, 0, 0],      // 0 = off
+  active: 0,
+  speed: 140,
+  clicks: true,
+  keep: false,
+  mode: 'make',
+  // guess mode
+  secret: [0, 0], guessed: false, wrong: new Set(), streak: 0, hard: false
+};
+try { Object.assign(st, JSON.parse(localStorage.getItem(STORE)) || {}); } catch (e) {}
+st.mode = 'make'; st.wrong = new Set(); st.guessed = false;
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify({nums:st.nums,active:st.active,speed:st.speed,clicks:st.clicks,keep:st.keep,streak:st.streak,hard:st.hard})); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+const gcd = (a,b) => b ? gcd(b, a % b) : a;
+const lcm = (a,b) => a / gcd(a,b) * b;
+const svgNS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const pos = (i, r) => { const a = (i + 1) / N * Math.PI * 2 - Math.PI / 2; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };  // beat i (0-based) sits at clock position i+1
+
+/* ---------- Which numbers are playing ---------- */
+function playingNums(){ return st.mode === 'guess' ? (st.hard ? st.secret : [st.secret[0], 0, 0]) : st.nums; }
+let loopIndex = 0, stage = 0;                         // which loop we are on (for keep counting)
+function counting(){ return st.keep && st.mode === 'make'; }
+function countAt(i){ return counting() ? loopIndex * N + i + 1 : i + 1; }
+function litBeats(n){ const r = []; if (!n) return r; for (let i = 0; i < N; i++) if (countAt(i) % n === 0) r.push(i); return r; }
+
+/* ---------- Circle drawing ---------- */
+const svg = $('circle');
+const g = {};
+function buildCircle(){
+  svg.innerHTML = '';
+  el('circle', {cx:CX, cy:CY, r:190, fill:'#1c1633'}, svg);
+  RADII.forEach(r => el('circle', {cx:CX, cy:CY, r, class:'ring'}, svg));
+  g.shapes = el('g', {}, svg);
+  g.hand = el('line', {x1:CX, y1:CY-56, x2:CX, y2:CY-168, class:'hand', opacity:0}, svg);
+  g.meets = el('g', {}, svg);
+  g.dots = el('g', {}, svg);
+  g.labels = [];
+  for (let i = 0; i < N; i++){
+    const [x, y] = pos(i, 178);
+    const t = el('text', {x, y, class:'lbl'}, svg); t.textContent = i + 1; g.labels.push(t);
+  }
+  g.dotEls = LAYERS.map((L, li) => {
+    const arr = [];
+    for (let i = 0; i < N; i++){
+      const [x, y] = pos(i, RADII[li]);
+      arr.push(el('circle', {cx:x, cy:y, r: li === 0 ? 13 : li === 1 ? 11 : 9.5, class:'dot unlit hitdot'}, g.dots));
+    }
+    return arr;
+  });
+  // center readout
+  g.cBig = el('text', {x:CX, y:CY-8, class:'ctext', 'font-size':46, 'font-weight':700, fill:'#f7f2ff'}, svg);
+  g.cSmall = el('text', {x:CX, y:CY+30, class:'ctext', 'font-size':16, fill:'#b8acdd'}, svg);
+  // tap targets per beat (wedges)
+  for (let i = 0; i < N; i++){
+    const a0 = (i + .5) / N * Math.PI * 2 - Math.PI / 2, a1 = (i + 1.5) / N * Math.PI * 2 - Math.PI / 2;
+    const p = `M${CX+60*Math.cos(a0)},${CY+60*Math.sin(a0)} L${CX+195*Math.cos(a0)},${CY+195*Math.sin(a0)} A195,195 0 0 1 ${CX+195*Math.cos(a1)},${CY+195*Math.sin(a1)} L${CX+60*Math.cos(a1)},${CY+60*Math.sin(a1)} A60,60 0 0 0 ${CX+60*Math.cos(a0)},${CY+60*Math.sin(a0)}Z`;
+    const w = el('path', {d:p, class:'tap', 'aria-label':'Beat ' + (i + 1)}, svg);
+    w.addEventListener('pointerdown', ev => { ev.preventDefault(); tapBeat(i); });
+  }
+}
+
+function drawCircle(){
+  const nums = playingNums();
+  const hide = st.mode === 'guess' && !st.guessed;
+  g.shapes.innerHTML = ''; g.meets.innerHTML = '';
+  const lits = nums.map(n => litBeats(n));
+  LAYERS.forEach((L, li) => {
+    const set = new Set(lits[li]);
+    g.dotEls[li].forEach((d, i) => {
+      if (set.has(i) && !hide){ d.setAttribute('class', 'dot hitdot'); d.style.fill = L.color; d.style.stroke = '#fff3'; }
+      else { d.setAttribute('class', 'dot unlit hitdot'); d.style.fill = ''; d.style.stroke = nums[li] || li === 0 ? '' : '#3a3166'; }
+    });
+    if (!hide && lits[li].length >= 2){
+      const pts = lits[li].map(i => pos(i, RADII[li]).map(v => v.toFixed(1)).join(',')).join(' ');
+      el(lits[li].length === 2 ? 'polyline' : 'polygon', {points:pts, class:'shape', stroke:L.color, fill:L.color}, g.shapes);
+    }
+  });
+  // meeting points: beats where every playing drum lands
+  const on = nums.map((n, li) => n ? li : -1).filter(li => li >= 0);
+  if (on.length >= 2 && !hide){
+    for (let i = 0; i < N; i++) if (on.every(li => lits[li].includes(i))){
+      const [x, y] = pos(i, 178); el('circle', {cx:x, cy:y, r:15, class:'meet'}, g.meets);
+    }
+  }
+  if (!playing){ g.cBig.textContent = hide ? '?' : (nums[0] || nums[1] || nums[2] || '·'); g.cSmall.textContent = hide ? 'listen and count' : 'count by'; }
+}
+
+function flashDot(li, i){
+  const d = g.dotEls[li][i];
+  if (st.mode === 'guess' && !st.guessed){ d.style.fill = LAYERS[li].color; setTimeout(() => { if (st.mode === 'guess' && !st.guessed) d.style.fill = ''; }, 180); }
+  d.classList.remove('flash'); void d.getBBox(); d.classList.add('flash');
+}
+
+/* ---------- Audio ---------- */
+let ac = null, master = null, noiseBuf = null;
+function audio(){
+  if (!ac){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ac = new AC();
+    master = ac.createDynamicsCompressor(); master.threshold.value = -10; master.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ac.state !== 'running') ac.resume();
+  return ac;
+}
+function env(gain, t, peak, decay){ gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(peak, t + 0.004); gain.gain.exponentialRampToValueAtTime(0.0001, t + decay); }
+function noise(t, dur){ const s = ac.createBufferSource(); s.buffer = noiseBuf; s.start(t, Math.random() * 0.5, dur + 0.05); return s; }
+const SOUNDS = {
+  boom(t){
+    const o = ac.createOscillator(), gn = ac.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+    env(gn, t, 1, 0.42); o.connect(gn).connect(master); o.start(t); o.stop(t + 0.45);
+    const c = noise(t, 0.02), f = ac.createBiquadFilter(), g2 = ac.createGain();
+    f.type = 'lowpass'; f.frequency.value = 1200; env(g2, t, 0.25, 0.02); c.connect(f).connect(g2).connect(master);
+  },
+  clap(t){
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.9;
+    const gn = ac.createGain(); f.connect(gn).connect(master);
+    gn.gain.setValueAtTime(0.0001, t);
+    [0, 0.011, 0.022].forEach(o => { gn.gain.setValueAtTime(0.8, t + o); gn.gain.exponentialRampToValueAtTime(0.08, t + o + 0.01); });
+    gn.gain.setValueAtTime(0.6, t + 0.033); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    noise(t, 0.25).connect(f);
+  },
+  tick(t){
+    const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000;
+    const gn = ac.createGain(); env(gn, t, 0.45, 0.07);
+    noise(t, 0.08).connect(f).connect(gn).connect(master);
+    const o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'square'; o.frequency.value = 5200;
+    env(g2, t, 0.04, 0.03); o.connect(g2).connect(master); o.start(t); o.stop(t + 0.05);
+  },
+  count(t, first){
+    const o = ac.createOscillator(), gn = ac.createGain(); o.type = 'sine'; o.frequency.value = first ? 1320 : 880;
+    env(gn, t, first ? 0.13 : 0.07, 0.05); o.connect(gn).connect(master); o.start(t); o.stop(t + 0.07);
+  }
+};
+
+/* ---------- Scheduler ---------- */
+let playing = false, step = 0, nextTime = 0, timer = null, visQ = [], raf = 0, loopsPlayed = 0;
+const stepDur = () => 60 / st.speed;
+function schedule(){
+  while (nextTime < ac.currentTime + 0.12){
+    if (step === 0 && loopsPlayed > 0) { if (counting()) loopIndex++; }
+    const nums = playingNums(), c = countAt(step), hits = [];
+    nums.forEach((n, li) => { if (n && c % n === 0){ SOUNDS[LAYERS[li].key](nextTime); hits.push(li); } });
+    if (st.clicks && !hits.length) SOUNDS.count(nextTime, step === 0);
+    visQ.push({t: nextTime, i: step, c, hits, loop: loopIndex, newLoop: step === 0});
+    step++; if (step === N){ step = 0; loopsPlayed++; }
+    nextTime += stepDur();
+  }
+}
+function frame(){
+  if (!playing) return;
+  const now = ac.currentTime;
+  while (visQ.length && visQ[0].t <= now){
+    const v = visQ.shift();
+    if (v.newLoop) drawCircle();
+    showBeat(v);
+  }
+  // hand sweeps smoothly between beats
+  raf = requestAnimationFrame(frame);
+}
+let lastBeat = null;
+function showBeat(v){
+  lastBeat = v;
+  g.hand.setAttribute('opacity', 1);
+  g.hand.setAttribute('transform', `rotate(${(v.i + 1) / N * 360} ${CX} ${CY})`);
+  g.labels.forEach((l, i) => l.classList.toggle('now', i === v.i));
+  v.hits.forEach(li => flashDot(li, v.i));
+  const hide = st.mode === 'guess' && !st.guessed;
+  g.cBig.textContent = v.c;
+  if (v.hits.length && !hide){
+    const nums = playingNums();
+    g.cSmall.textContent = v.hits.map(li => `${nums[li]} × ${v.c / nums[li]}`).join('  ·  ');
+  } else g.cSmall.textContent = counting() ? `loop ${v.loop + 1}` : '';
+  document.querySelectorAll('.eq.hit').forEach(e => e.classList.remove('hit'));
+  if (st.mode === 'make') v.hits.forEach(li => { const e = document.querySelector(`.eq[data-v="${v.c}"][data-l="${li}"]`); if (e) e.classList.add('hit'); });
+}
+function start(){
+  audio();
+  if (playing) return;
+  playing = true; step = 0; loopsPlayed = 0; loopIndex = 0; visQ = []; lastBeat = null;
+  nextTime = ac.currentTime + 0.08;
+  drawCircle(); renderStrips();
+  schedule(); timer = setInterval(schedule, 25);
+  raf = requestAnimationFrame(frame);
+  $('play').classList.add('on'); $('play').setAttribute('aria-label', 'Stop');
+}
+function stop(){
+  if (!playing) return;
+  playing = false; clearInterval(timer); cancelAnimationFrame(raf); visQ = [];
+  loopIndex = 0;
+  g.hand.setAttribute('opacity', 0); g.labels.forEach(l => l.classList.remove('now'));
+  document.querySelectorAll('.eq.hit').forEach(e => e.classList.remove('hit'));
+  $('play').classList.remove('on'); $('play').setAttribute('aria-label', 'Play');
+  drawCircle(); renderStrips();
+}
+function restartIfPlaying(){ if (playing){ stop(); start(); } else { drawCircle(); } }
+
+function tapBeat(i){
+  audio();
+  const t = ac.currentTime + 0.01, nums = playingNums(), c = countAt(i);
+  const hits = [];
+  nums.forEach((n, li) => { if (n && c % n === 0){ SOUNDS[LAYERS[li].key](t); hits.push(li); } });
+  if (!hits.length) SOUNDS.count(t, i === 0);
+  hits.forEach(li => flashDot(li, i));
+  if (!playing){
+    const hide = st.mode === 'guess' && !st.guessed;
+    g.cBig.textContent = c;
+    g.cSmall.textContent = hide ? '' : hits.length ? hits.map(li => `${nums[li]} × ${c / nums[li]}`).join('  ·  ') : `not in ${nums.filter(Boolean).length > 1 ? 'these tables' : 'the ' + (nums.find(Boolean) || '') + ' table'}`;
+  }
+}
+
+/* ---------- Make mode UI ---------- */
+function renderLayers(){
+  $('layers').innerHTML = LAYERS.map((L, li) => {
+    const n = st.nums[li];
+    return `<button class="layer" data-li="${li}" style="--c:${L.color}" aria-pressed="${li === st.active}"><span class="nm"><i></i>${L.name}</span><span class="v${n ? '' : ' off'}">${n ? '× ' + n : 'off'}</span></button>`;
+  }).join('');
+  const L = LAYERS[st.active];
+  $('numsTitle').textContent = `${L.name} counts by…`;
+  let h = '';
+  for (let n = 1; n <= 12; n++) h += `<button class="num" data-n="${n}" style="--c:${L.color}" aria-pressed="${st.nums[st.active] === n}">${n}</button>`;
+  h += `<button class="num off" data-n="0" style="--c:${L.color}" aria-pressed="${!st.nums[st.active]}">Off</button>`;
+  $('nums').innerHTML = h;
+}
+$('layers').addEventListener('click', e => {
+  const b = e.target.closest('.layer'); if (!b) return;
+  st.active = +b.dataset.li; save(); renderLayers();
+});
+$('nums').addEventListener('click', e => {
+  const b = e.target.closest('.num'); if (!b) return;
+  setNum(+b.dataset.n);
+});
+function setNum(n){
+  st.nums[st.active] = n; save();
+  renderLayers(); renderLesson(); renderStrips();
+  drawCircle();
+  if (n && !playing){ audio(); SOUNDS[LAYERS[st.active].key](ac.currentTime + 0.01); }
+}
+
+function shapeName(k){ return SHAPES[k] || `${k}-sided shape`; }
+function renderLesson(){
+  const nums = st.nums, on = nums.map((n, li) => ({n, li})).filter(o => o.n);
+  const L = i => `<b style="color:${LAYERS[i].color}">${LAYERS[i].name}</b>`;
+  let h = '';
+  if (!on.length){ $('lesson').innerHTML = '<p>All the drums are off. Pick a drum, then pick a number to count by.</p>'; return; }
+  if (st.keep){
+    for (const {n, li} of on){
+      const loops = lcm(n, N) / N;
+      h += loops === 1
+        ? `<p>${L(li)} counts by ${n}. ${n} fits evenly into 12, so every loop looks the same.</p>`
+        : `<p>${L(li)} counts by ${n}. We keep counting past 12, so the hits move each loop. The pattern starts over after <b>${lcm(n, N)}</b> beats: that's ${loops} loops, because ${lcm(n, N)} is the first number in both the ${n} and 12 tables.</p>`;
+    }
+  } else {
+    for (const {n, li} of on){
+      const m = []; for (let k = n; k <= N; k += n) m.push(k);
+      const left = N - m[m.length - 1];
+      let s = `<p>${L(li)} counts by ${n}: <b>${m.join(', ')}</b>. `;
+      if (left === 0) s += `That's ${m.length} hit${m.length > 1 ? 's' : ''}, because ${n} × ${m.length} = 12${m.length >= 2 ? `. Join the dots and you get a <b>${shapeName(m.length)}</b>` : ''}.`;
+      else s += `${n} × ${m.length} = ${m[m.length - 1]}, then ${left} beat${left > 1 ? 's are' : ' is'} left over, so ${n} doesn't fit evenly into 12. Try <b>Keep counting past 12</b> to see where ${m[m.length - 1] + n} lands.`;
+      h += s + '</p>';
+    }
+  }
+  if (on.length >= 2){
+    const ns = [...new Set(on.map(o => o.n))];
+    const both = ns.reduce(lcm);
+    const names = on.map(o => L(o.li)).join(' and ').replace(/ and (?=.* and )/g, ', ');
+    const within = []; for (let k = both; k <= N; k += both) within.push(k);
+    if (ns.length === 1) h += `<p>${names} all count by ${ns[0]}, so they always hit together.</p>`;
+    else if (!st.keep && within.length) h += `<p>${names} land together on <b>${within.join(' and ')}</b> (the dashed rings). ${within.length > 1 ? 'Those numbers are' : 'That number is'} in every table: a <b>common multiple</b>. The smallest one is ${both}.</p>`;
+    else h += `<p>${names} first land together on <b>${both}</b>${both > N ? ', past the end of the circle' : ''}. ${both} is the smallest number in all of their tables: the <b>least common multiple</b>.</p>`;
+  }
+  $('lesson').innerHTML = h;
+}
+function renderStrips(){
+  if (st.mode !== 'make'){ $('strips').innerHTML = ''; return; }
+  const lo = counting() ? loopIndex * N + 1 : 1, hi = lo + N - 1;
+  $('strips').innerHTML = st.nums.map((n, li) => {
+    if (!n) return '';
+    const L = LAYERS[li]; let h = '';
+    for (let k = Math.ceil(lo / n); k * n <= hi; k++) h += `<span class="eq" data-v="${k * n}" data-l="${li}" style="--c:${L.color}">${n} × ${k} = ${k * n}</span>`;
+    if (!h) h = `<span class="eq none" style="--c:${L.color}">no hits this loop</span>`;
+    return `<div class="strip"><span class="lab">${L.name}: the ${n} times table${counting() ? `, counts ${lo} to ${hi}` : ''}</span>${h}</div>`;
+  }).join('');
+}
+// keep strips in step with loops while playing
+const _draw = drawCircle;
+drawCircle = function(){ _draw(); if (playing && counting()) { renderStrips(); } };
+
+/* ---------- Guess mode ---------- */
+function newRiddle(){
+  const pick = (not) => { let n; do { n = 2 + Math.floor(Math.random() * 11); } while (n === not || n === st.secret[0] && !not); return n; };
+  const a = pick(0);
+  st.secret = [a, st.hard ? pick(a) : 0];
+  st.guessed = false; st.wrong = new Set();
+  renderGuess(); drawCircle();
+  if (playing){ stop(); }
+  start();
+}
+function renderGuess(){
+  let h = '';
+  for (let n = 2; n <= 12; n++){
+    const right = (st.guessed && st.secret.includes(n)) || (stage === 1 && n === st.secret[0]);
+    const cls = st.wrong.has(n) ? ' wrong' : right ? ' right' : '';
+    h += `<button class="num${cls}" data-n="${n}" ${st.wrong.has(n) || st.guessed || right ? 'disabled' : ''}>${n}</button>`;
+  }
+  $('gnums').innerHTML = h;
+  $('streak').textContent = st.streak;
+  const L = i => `<b style="color:${LAYERS[i].color}">${LAYERS[i].name}</b>`;
+  const ms = n => { const m = []; for (let k = n; k <= N; k += n) m.push(k); return m.join(', '); };
+  if (st.guessed){
+    $('glesson').innerHTML = st.secret.filter(Boolean).map((n, li) => `<p>${st.wrong.size ? 'Got it' : 'Yes!'} ${L(li)} counts by <b>${n}</b>: it hits on ${ms(n)}.</p>`).join('') + '<p>Press <b>New rhythm</b> for another one.</p>';
+  } else if (st.hard){
+    $('glesson').innerHTML = stage === 0
+      ? `<p>Two drums are hiding. First: what does the ${L(0)} count by?</p>`
+      : `<p>${st.wrong.size ? `Not ${[...st.wrong].pop()}. ` : ''}Right, ${L(0)} counts by <b>${st.secret[0]}</b>. Now: what does the ${L(1)} count by?</p>`;
+  } else {
+    $('glesson').innerHTML = st.wrong.size
+      ? `<p>Not ${[...st.wrong].pop()}. Count along from 1 and say the numbers where the ${L(0)} lands.</p>`
+      : `<p>The ${L(0)} is hiding a times table. Listen and count the beats from 1.</p>`;
+  }
+}
+$('gnums').addEventListener('click', e => {
+  const b = e.target.closest('.num'); if (!b || b.disabled) return;
+  const n = +b.dataset.n;
+  const want = st.secret[stage];
+  if (n === want){
+    if (st.hard && stage === 0){ stage = 1; st.wrong = new Set(); renderGuess(); return; }
+    st.guessed = true; stage = 0;
+    if (!st.wrongEver) st.streak++;
+    save(); renderGuess(); drawCircle(); confetti();
+  } else {
+    st.wrong.add(n); st.wrongEver = true; st.streak = 0; save(); renderGuess();
+  }
+});
+$('gnext').addEventListener('click', () => { stage = 0; st.wrongEver = false; newRiddle(); });
+$('ghard').addEventListener('change', e => { st.hard = e.target.checked; save(); stage = 0; st.wrongEver = false; newRiddle(); });
+
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti';
+  const cols = ['#ffcf4a', '#ff8a3d', '#ff5fa2', '#4cc9f0', '#5be38a'];
+  box.innerHTML = Array.from({length: 40}, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .4}s"></i>`).join('');
+  document.body.appendChild(box); setTimeout(() => box.remove(), 2000);
+}
+
+/* ---------- Modes ---------- */
+function setMode(m){
+  if (st.mode === m) return;
+  stop();
+  st.mode = m;
+  $('modeMake').setAttribute('aria-pressed', m === 'make');
+  $('modeGuess').setAttribute('aria-pressed', m === 'guess');
+  $('makePanel').hidden = m !== 'make';
+  $('guessPanel').hidden = m !== 'guess';
+  $('keepWrap').style.visibility = m === 'make' ? '' : 'hidden';
+  if (m === 'guess'){ stage = 0; st.wrongEver = false; newRiddle(); }
+  else { renderLayers(); renderLesson(); renderStrips(); drawCircle(); }
+}
+$('modeMake').addEventListener('click', () => setMode('make'));
+$('modeGuess').addEventListener('click', () => setMode('guess'));
+
+/* ---------- Transport ---------- */
+$('play').addEventListener('click', () => playing ? stop() : start());
+$('speed').value = st.speed;
+$('speed').addEventListener('input', e => { st.speed = +e.target.value; save(); });
+$('clicks').checked = st.clicks;
+$('clicks').addEventListener('change', e => { st.clicks = e.target.checked; save(); });
+$('keep').checked = st.keep;
+$('keep').addEventListener('change', e => { st.keep = e.target.checked; save(); loopIndex = 0; renderLesson(); restartIfPlaying(); renderStrips(); });
+$('ghard').checked = st.hard;
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target.tagName;
+  if (e.code === 'Space' && tag !== 'BUTTON' && tag !== 'INPUT'){ e.preventDefault(); playing ? stop() : start(); return; }
+  if (/^[1-9]$/.test(e.key) && tag !== 'INPUT'){
+    if (st.mode === 'make') setNum(+e.key);
+    else { const b = document.querySelector(`#gnums .num[data-n="${e.key}"]`); if (b) b.click(); }
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+
+buildCircle();
+renderLayers(); renderLesson(); renderStrips(); drawCircle();
+})();
+</script>
+</body>
+</html>
