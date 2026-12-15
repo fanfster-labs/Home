@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fanfster Labs</title>
-<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, and countryballs, each with a play card, including a times-table drum circle that turns multiples into rhythms, a 3D catapult physics game, a countryball endless runner countryball chess against the computer and a countryball map puzzle about neighbouring countries. Works like a playful kids' game portal or arcade lobby.">
+<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, and countryballs, each with a play card, including a countryball postman game where you fly letters to capital cities, a times-table drum circle that turns multiples into rhythms, a 3D catapult physics game, a countryball endless runner countryball chess against the computer and a countryball map puzzle about neighbouring countries. Works like a playful kids' game portal or arcade lobby.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -196,7 +196,8 @@ const rooms=[
   {t:'Countryball Composer',g:'♬',a:'#3B6FD1',u:'Home/Countryballs/countryball-composer.html',d:'Stamp countryballs on a music staff and press play. Each country is a band member: Poland on piano, Brazil on drums, Russia on bass and nine more.',n:1},
   {t:'Countryball Run',g:'➚',a:'#E8590C',u:'Home/Countryballs/countryball-run.html',d:'Pick any of 245 countryballs and a country, then run, jump and duck past its landmarks: the Eiffel Tower, Chichén Itzá, the pyramids, Big Ben and more.',n:1},
   {t:'Countryball Chess',g:'♞',a:'#5F3DC4',u:'Home/Countryballs/countryball-chess.html',d:'Play chess against the computer, where every piece is a countryball: tower rooks, horse-head knights, crowned kings. Beginner shows every square a piece can go.',n:1},
-  {t:'Countryball Neighbours',g:'⌖',a:'#1C7ED6',u:'Home/Countryballs/countryball-neighbours.html',d:'Drag countryballs onto a blank map so each one sits next to its real neighbours. Seven regions, from Europe to South America, plus an expert coastline-only mode.',n:1}]}
+  {t:'Countryball Neighbours',g:'⌖',a:'#1C7ED6',u:'Home/Countryballs/countryball-neighbours.html',d:'Drag countryballs onto a blank map so each one sits next to its real neighbours. Seven regions, from Europe to South America, plus an expert coastline-only mode.',n:1},
+  {t:'Countryball Postman',g:'✉',a:'#E03131',u:'Home/Countryballs/countryball-postman.html',d:'Fly a countryball mail carrier across the map and drop each letter in the right capital city. 167 capitals on nine routes, from Europe to Oceania and round the world.',n:1}]}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
@@ -217,6 +218,7 @@ const tips=[
  `There are ${all.length} games in the lab. Can you try them all?`,
  'New here: Countryball Chess! Every chess piece is a countryball. Can you checkmate the computer?',
  'Also new: Countryball Neighbours! Can you put every country back next to its neighbours?',
+ 'Brand new: Countryball Postman! Fly the mail to the right capital city. Is it Sydney or Canberra?',
  'Catapult Lab is new too: fling pumpkins at a castle, by day or by night.',
  'New in the Music room: Times Table Drums! Count by 3 and the drum makes a square.',
  'The music games sound best with the volume up.',
