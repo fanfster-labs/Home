@@ -1,7 +1,7 @@
 {
   "name": "Cutroom",
   "short_name": "Cutroom",
-  "description": "Private video editor. Projects live in your file system or Google Drive.",
+  "description": "Private video editor. Projects are saved as files on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

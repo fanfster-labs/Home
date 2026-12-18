@@ -1,7 +1,7 @@
-// Offline support. App shell and hashed build assets are cached; everything else
-// (Google sign-in and the Drive API) always goes to the network.
+// Offline support. App shell and hashed build assets are cached; requests outside
+// the app's folder are left to the network.
 // All paths are relative to this file, so the app works from any folder of a site.
-const CACHE = 'cutroom-v2';
+const CACHE = 'cutroom-v3';
 const BASE = new URL('./', self.location).href;
 const INDEX = BASE + 'index.html';
 const SHELL = [BASE, INDEX, BASE + 'manifest.webmanifest', BASE + 'icon.svg'];
