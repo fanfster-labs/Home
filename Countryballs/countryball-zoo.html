@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Countryball Zoo</title>
+<meta name="claude:search" content="A zoo-building game for kids where countryballs arrive at the zoo gate and you bring each one its national animal, from Australia's kangaroo and Brazil's jaguar to China's giant panda and Algeria's fennec fox. Pick the right animal, build its habitat by choosing the land (rainforest, grassland, desert, polar ice, wetland, mountains or forest) and its food, then find where it lives in the wild on a world map. 22 countries and animals, stars for first tries, a zoo that fills up with habitats, and a zoo guide with facts. Teaches animals, habitats, diets and continents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a cheerful zookeeper who is also a countryball: short, warm, curious about every animal
+   IDEA a zoo where each country is a visitor and each animal needs the right home
+   PICTURE the zoo itself: a grass lawn of fenced habitats, a gate with countryballs queuing, wooden signs
+   COLOUR fresh lawn green, sandy paths, wooden sign brown, sunny yellow for stars; night lawn in dark
+   TYPE Baloo 2 titles + Nunito controls
+   LAYOUT header, gate with waiting visitors, grid of habitats; the visit opens as a full-screen panel in three steps */
+:root{color-scheme:light dark;--bg:light-dark(#BFE5A8,#12261A);--lawn:light-dark(#A8D88C,#1B3524);--ink:light-dark(#17301E,#EEF5EA);--soft:light-dark(#3D5A44,#A9C2AE);
+--panel:light-dark(#FFFDF6,#1D3326);--line:light-dark(#8DBE78,#33553E);--path:light-dark(#EBD9A9,#3C3A2A);--wood:#9A6332;--wood2:#7A4A22;--sun:#FFD45C;--go:#F26B3A;--edge:#17301E;--ok:#2E9D5A;--bad:#E03131}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.band{padding:14px max(3vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+h1{font:800 clamp(32px,4.6vw,48px)/1.05 'Baloo 2',sans-serif;margin:0;letter-spacing:-.02em}
+h2{font:800 24px/1.1 'Baloo 2',sans-serif;margin:0}
+.back{color:var(--soft);font-weight:800;text-decoration:none;font-size:15px}
+.back:hover{text-decoration:underline}
+.lede{margin:2px 0 0;color:var(--soft);font-weight:700;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
+.pill{font-weight:800;padding:6px 14px;border-radius:999px;background:var(--panel);border:2px solid var(--line);white-space:nowrap}
+.pill b{font-size:18px}
+button{font:800 16px 'Nunito',sans-serif;color:var(--ink)}
+.b{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+.b:hover{border-color:var(--soft)}
+.b.go{background:var(--go);color:#fff;border:3px solid var(--edge);box-shadow:0 3px 0 var(--edge);font-size:18px}
+.b.go:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.b.go:disabled{background:#B9B9B9;cursor:not-allowed;box-shadow:none;transform:none}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+/* gate */
+.gate{background:var(--path);border:3px solid var(--edge);border-radius:24px;padding:14px 18px 16px;position:relative;box-shadow:0 5px 0 rgba(23,48,30,.25)}
+.gate .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.gate p{margin:2px 0 0;color:light-dark(#5B4A26,#CFC39A);font-weight:700}
+.queue{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.visitor{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:3px solid var(--edge);border-radius:20px;padding:10px 14px 8px;cursor:pointer;width:132px;box-shadow:0 4px 0 var(--edge);transition:transform .15s}
+.visitor:hover{transform:translateY(-3px)}
+.visitor svg{width:78px;height:78px;animation:bob 2.2s ease-in-out infinite}
+.visitor:nth-child(2) svg{animation-delay:-.7s}.visitor:nth-child(3) svg{animation-delay:-1.4s}
+.visitor span{font-size:15px;line-height:1.15;text-align:center}
+.visitor small{color:var(--soft);font-weight:700;font-size:13px}
+.visitor.first{background:var(--sun);color:#17301E}.visitor.first small{color:#5B4A26}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.allDone{font:800 22px 'Baloo 2',sans-serif;margin:10px 0 0}
+/* zoo */
+.zhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin:6px 0 10px}
+.zhead p{margin:0;color:var(--soft);font-weight:700}
+.pens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.pen{background:var(--panel);border:3px solid var(--edge);border-radius:20px;overflow:hidden;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;box-shadow:0 4px 0 rgba(23,48,30,.3);transition:transform .15s}
+.pen:hover{transform:translateY(-3px)}
+.pen svg.scene{display:block;width:100%;height:auto;border-bottom:3px solid var(--edge)}
+.pen .sign{display:flex;align-items:center;gap:8px;padding:8px 10px 10px}
+.pen .sign svg{width:34px;height:34px;flex:none}
+.pen .sign b{display:block;font-size:15px;line-height:1.15}
+.pen .sign small{color:var(--soft);font-weight:700;font-size:13px}
+.pen .sign>span:nth-child(2){flex:1}
+.pen .stars{margin-left:auto;flex:none;color:#E0A200;font-size:16px;letter-spacing:1px;white-space:nowrap}
+.more{grid-column:1/-1;margin:0;font-weight:800;color:var(--soft);text-align:center}
+.pen.empty{cursor:default;opacity:.85;box-shadow:none;border-style:dashed}
+.pen.empty:hover{transform:none}
+.pen.empty .sign b{color:var(--soft)}
+footer{color:var(--soft);font-weight:700;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+/* visit panel */
+.visit{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none}
+.visit.on{display:block}
+.vbar{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:10px max(3vw,16px);display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--line)}
+.steps{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.step{font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--panel);border:2px solid var(--line);color:var(--soft)}
+.step.now{background:var(--sun);border-color:var(--edge);color:#17301E}
+.step.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.vbar .x{margin-left:auto;white-space:nowrap}
+@media(max-width:600px){.vbar{flex-wrap:wrap;gap:6px 10px}.vbar .steps{order:3;width:100%}.step{font-size:13px;padding:3px 10px}}
+.vbody{max-width:1000px;margin:0 auto;padding:14px max(3vw,16px) 40px}
+.talk{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.talk .me{width:104px;height:104px;flex:none;animation:bob 2.4s ease-in-out infinite}
+.bubble{position:relative;background:var(--panel);border:3px solid var(--edge);border-radius:22px;padding:10px 16px;font-weight:800;font-size:18px;line-height:1.35;box-shadow:0 4px 0 rgba(23,48,30,.25)}
+.bubble::before{content:'';position:absolute;left:-14px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid var(--edge);border-left:0}
+.bubble::after{content:'';position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:10px solid var(--panel);border-left:0}
+.bubble .hint{display:block;font-weight:700;font-size:16px;color:var(--soft);margin-top:4px}
+.bubble.bad{border-color:var(--bad)}.bubble.good{border-color:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,190px),1fr));gap:14px}
+.acard{background:var(--panel);border:3px solid var(--edge);border-radius:20px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 var(--edge);transition:transform .15s}
+.acard:hover{transform:translateY(-3px)}
+.acard svg{width:100%;max-width:170px;height:auto;background:light-dark(#EAF6E0,#24402E);border-radius:14px}
+.acard span{font-size:18px}
+.acard.no{border-color:var(--bad);animation:shake .4s;opacity:.55}
+.acard.yes{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel))}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.build{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.preview{background:var(--panel);border:3px solid var(--edge);border-radius:20px;overflow:hidden}
+.preview svg{display:block;width:100%;height:auto}
+.preview .cap{padding:8px 12px;font-weight:800;color:var(--soft);font-size:15px;border-top:3px solid var(--edge)}
+.group h3{font:800 20px 'Baloo 2',sans-serif;margin:0 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-bottom:14px}
+.tile{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;line-height:1.1;text-align:center}
+.tile svg{width:52px;height:40px;border-radius:8px}
+.tile[aria-pressed=true]{border-color:var(--edge);background:var(--sun);color:#17301E}
+.tile.no{border-color:var(--bad);animation:shake .4s}
+.tile small{font-weight:700;font-size:11.5px;color:var(--soft)}
+.tile[aria-pressed=true] small{color:#5B4A26}
+.mapbox{background:var(--panel);border:3px solid var(--edge);border-radius:20px;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto;background:#8FCDEE}
+.mapbox path.land{stroke:#17301E;stroke-width:.8;stroke-linejoin:round;cursor:pointer;transition:filter .15s}
+.mapbox path.land:hover{filter:brightness(1.12)}
+.mapbox g.no path{fill:#F59A9A!important;animation:flash .5s}
+.mapbox g.yes path{fill:#6CCB7E!important}
+@keyframes flash{50%{fill:#E03131}}
+.conts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.conts .b.no{border-color:var(--bad);animation:shake .4s}
+.conts .b.yes{background:var(--ok);color:#fff;border-color:var(--edge)}
+.fin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.fact{background:var(--panel);border:3px solid var(--edge);border-radius:20px;padding:14px 18px}
+.fact h3{font:800 26px/1.1 'Baloo 2',sans-serif;margin:0}
+.fact .big{font-size:30px;color:#E0A200;letter-spacing:3px}
+.fact dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-weight:700}
+.fact dt{color:var(--soft)}
+.fact dd{margin:0}
+.fact p{margin:8px 0 0;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* guide */
+dialog{border:3px solid var(--edge);border-radius:24px;padding:0;max-width:min(560px,94vw);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(10,25,15,.55)}
+dialog .gsc svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--edge)}
+dialog .fact{border:0;border-radius:0}
+@media(max-width:760px){.build,.fin{grid-template-columns:1fr}.talk .me{width:80px;height:80px}.bubble{font-size:16px}.visitor{width:112px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="circ"><circle r="46"/></clipPath>
+<radialGradient id="shine" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+</defs></svg>
+
+<header class="band"><div class="wrap">
+  <div><a class="back" href="https://fanfster-labs.github.io/Home/">← Fanfster Labs</a>
+  <h1>Countryball Zoo</h1>
+  <p class="lede">Countryballs are visiting! Bring each one its national animal, build the right habitat and find where it lives in the wild.</p></div>
+  <div class="stats"><span class="pill">★ <b id="sStars">0</b> / <span id="sMax">0</span></span><span class="pill">🐾 <b id="sAnimals">0</b> / <span id="sTotal">0</span></span>
+  <button class="b" id="snd" type="button" aria-pressed="true">Sound on</button></div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <div class="gate">
+    <div class="top"><h2>Visitors at the gate</h2><p id="gateMsg">Tap a countryball to welcome it.</p></div>
+    <div class="queue" id="queue"></div>
+  </div>
+</div></section>
+<section class="band"><div class="wrap">
+  <div class="zhead"><h2>Your zoo</h2><p>Tap a habitat to read its zoo guide card.</p></div>
+  <div class="pens" id="pens"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap"><span>National animals are the ones each country chose as its symbol. Some countries have more than one!</span><button class="b" id="reset" type="button">Start a new zoo</button></div></footer>
+
+<div class="visit" id="visit" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="vbar"><h2 id="vTitle" style="font-size:20px">Visit</h2><div class="steps" id="steps"></div><button class="b x" id="close" type="button">Back to zoo</button></div>
+  <div class="vbody">
+    <div class="talk"><div class="me" id="me"></div><div class="bubble" id="say" aria-live="polite"></div></div>
+    <div id="stage"></div>
+  </div>
+</div>
+
+<dialog id="guide"><div class="gsc" id="gScene"></div><div class="fact" id="gFact"></div><div style="padding:0 18px 16px"><button class="b" id="gClose" type="button">Close</button></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),FLAGS='../Music/flags/',K='#141414';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- countryballs: flag clipped to a circle, shine, outline, eyes (same art as the other Countryballs games) ---------- */
+function eyes(m){
+  const E=[[-14,-6],[13,-6]];
+  if(m==='h')return E.map(([x,y])=>`<path d="M${x-8} ${y+4}q8-11 16 0" fill="none" stroke="${K}" stroke-width="4.4" stroke-linecap="round"/>`).join('');
+  const h=m==='w'?13:11.5;
+  let s=E.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7.4" ry="${h}" fill="#fff" stroke="${K}" stroke-width="3.2"/>`).join('');
+  if(m==='w')s+='<path d="M33 -30q6 9 0 13q-6-4 0-13z" fill="#7CC7F2" stroke="#141414" stroke-width="2"/>';
+  return s;
+}
+const ball=(c,m='n')=>`<image href="${FLAGS}${c}.svg" x="-46" y="-46" width="92" height="92" preserveAspectRatio="xMidYMid slice" clip-path="url(#circ)"/><circle r="46" fill="url(#shine)"/><circle r="46" fill="none" stroke="${K}" stroke-width="4"/>`+eyes(m);
+const ballSvg=(c,m)=>`<svg viewBox="-52 -52 104 104" aria-hidden="true">${ball(c,m)}</svg>`;
+
+/* ---------- drawing helpers for animals (viewBox 0 0 120 100, ground at y 94) ---------- */
+const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+const E=(x,y,rx,ry,f,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${r?` transform="rotate(${r} ${x} ${y})"`:''}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const N=s=>`<g stroke="none">${s}</g>`;
+const eye=(x,y,r=2.3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}" stroke="none"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.35}" fill="#fff" stroke="none"/>`;
+const L=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const G=s=>`<g stroke="${K}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+const legs4=(col,dark,y0=60,xs=[28,42,70,84],w=11)=>xs.map((x,i)=>P(`M${x} ${y0} L${x-1} 94 L${x+w-1} 94 L${x+w} ${y0}Z`,i%2?col:dark)).join('');
+
+function bigCat(col,dark,belly,extra,head){
+  return G(P('M26 50 Q8 50 8 32 Q10 26 15 30 Q14 43 28 45Z',col)+legs4(col,dark,58,[28,40,74,86],10)+E(58,55,36,16,col)+N(E(60,64,24,6,belly))+extra+head)}
+const CATHEAD=(col,belly)=>C(90,32,4.6,col)+C(105,31,4.6,col)+C(98,44,14,col)+E(105,50,7.5,5.4,belly)+P('M106 44.5 l6 0 l-3 3.4z',K)+eye(99,40);
+
+const ANIMALS_ART={
+ kangaroo:()=>G(P('M46 80 Q22 84 6 94 Q28 95 50 88Z','#B8642F')+P('M44 94 L82 94 Q82 88 72 87 L54 84Z','#B8642F')+P('M42 84 Q34 56 52 38 Q62 30 69 40 Q75 58 64 88Z','#C97A44')+N(E(63,64,6,15,'#EBC197',8))+E(50,76,13,14,'#C97A44')+P('M64 54 Q75 58 76 67 Q72 67 70 61 Q65 61 62 58Z','#B8642F')+P('M66 26 L60 7 L71 21Z','#B8642F')+P('M72 23 L73 4 L79 21Z','#C97A44')+E(72,31,11,9,'#C97A44')+E(82,34,8,5.5,'#C97A44')+C(89.5,32.5,2.1,K)+eye(74,28)),
+ jaguar:()=>{const sp=[[40,50],[52,46],[64,48],[77,51],[46,59],[58,57],[70,59],[34,56],[86,55]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#C9852B" stroke="${K}" stroke-width="1.8"/>`).join('')+N(C(93,38,1.3,K)+C(96,52,1.2,K)+C(20,36,1.6,K)+C(13,40,1.6,K));
+   return bigCat('#E7A63C','#D18F2A','#F7E3B5',sp,CATHEAD('#E7A63C','#F7E3B5'))},
+ tiger:()=>{const st=['M40 41 q5 8 0 16','M52 39 q5 9 0 18','M64 39 q5 9 0 18','M76 42 q4 8 0 15','M34 52 q4 5 2 10','M86 45 q3 6 0 11','M30 62 l4 20','M78 62 l4 20','M16 32 l5 -1','M12 40 l5 -3'].map(d=>L(d,K,3)).join('');
+   return bigCat('#F0862A','#D9711B','#FFFFFF',st,CATHEAD('#F0862A','#FFFFFF')+N(E(93,50,5,4,'#fff'))+L('M96 33 l1 4 M100 32 l0 4',K,2))},
+ lion:()=>{let m='';for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?17:23;m+=(i?'L':'M')+(97+Math.cos(a)*r).toFixed(1)+' '+(44+Math.sin(a)*r).toFixed(1)}
+   return bigCat('#E2A84B','#CF9137','#F7E3B5',N(C(9,31,5.5,'#8A4A15')),P(m+'Z','#B5651D')+C(98,44,13,'#E2A84B')+C(90,34,3.8,'#E2A84B')+E(105,50,7.5,5.4,'#F7E3B5')+P('M106 44.5 l6 0 l-3 3.4z',K)+eye(99,40))},
+ panda:()=>G(E(42,86,12,8,K)+E(78,86,12,8,K)+E(60,64,28,25,'#fff')+L('M88 24 L84 90','#4C9A2A',6)+L('M86.5 46 l4 0 M85 68 l4 0','#2F6B1A',2)+P('M88 30 q10 -8 16 -4 q-8 6 -16 4Z','#6BBE45')+E(38,62,8,16,K,25)+E(82,62,8,16,K,-25)+C(44,17,8,K)+C(76,17,8,K)+E(60,34,22,19,'#fff')+E(51,33,6,8.5,K,35)+E(69,33,6,8.5,K,-35)+N(C(52,32,2.2,'#fff')+C(68,32,2.2,'#fff'))+E(60,41,3.6,2.5,K)+L('M56 45 q4 3 8 0',K,2)),
+ eagle:()=>G(P('M4 88 L116 82 L116 89 L4 95Z','#8B5A2B')+P('M42 68 L32 90 L52 90 L54 70Z','#fff')+E(56,56,19,26,'#5A3A22')+P('M44 38 Q30 60 40 84 Q56 76 60 48Z','#45301E')+L('M52 80 l-3 7 M60 80 l2 7','#F2B705',4)+E(66,28,13,12,'#fff')+P('M76 24 Q90 24 88 36 Q84 32 77 34Z','#F2B705')+eye(70,25)),
+ beaver:()=>G(P('M32 78 Q4 72 4 84 Q6 94 34 88Z','#4A3526')+L('M10 80 l14 4 M10 86 l14 -2',K,1.2)+E(44,90,8,4,'#5C3A26')+E(78,90,8,4,'#5C3A26')+E(58,72,30,19,'#8B5A3C')+C(82,50,4.4,'#8B5A3C')+C(88,62,14,'#8B5A3C')+E(98,68,7.5,5.5,'#B08262')+E(103,64,3,2,K)+P('M95 72 h6 v7 h-6z','#F08A24')+L('M98 72 v7',K,1.2)+eye(91,58)),
+ polarbear:()=>bear('#F6F3EA','#E1DACB',0),
+ brownbear:()=>bear('#8B5A2B','#744A22',1),
+ flamingo:()=>G(L('M56 66 L57 95','#E86A8A',3)+L('M60 66 L72 78 L60 82','#E86A8A',3)+P('M34 54 L24 60 L36 62Z',K)+E(52,56,21,12,'#F58FAA',-10)+P('M40 52 Q54 44 70 54 Q56 62 40 58Z','#EE6F91')+L('M68 52 Q82 40 74 28 Q66 16 78 11',K,9)+L('M68 52 Q82 40 74 28 Q66 16 78 11','#F58FAA',5.5)+C(80,11,6.5,'#F58FAA')+P('M85 8 Q96 9 93 21 Q89 16 84 15Z','#fff')+P('M90.5 14 Q94 16 93 21 Q89.5 18 88.5 16Z',K)+eye(80,9.5,1.7)),
+ giraffe:()=>{const pt=[[34,44,8,6],[46,40,9,7],[58,38,8,7],[40,52,9,6],[54,49,9,6],[68,44,6,7],[77,22,6,6],[75,33,6,7],[73,44,5,6],[82,16,4,4]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#B5651D" stroke="none"/>`).join('');
+   return G(L('M25 48 L18 72',K,2)+C(18,74,3,'#6B3A12')+legs4('#F2C14E','#E3AE3A',58,[30,40,64,74],7)+E(52,50,28,13,'#F2C14E',-10)+P('M66 46 L80 12 L92 14 L82 54Z','#F2C14E')+L('M80 14 L68 46','#B5651D',3)+pt+L('M89 8 L88 1 M94 8 L94 1',K,2.4)+C(88,1,2,'#6B3A12')+C(94,1,2,'#6B3A12')+P('M84 9 L78 5 L82 12Z','#F2C14E')+E(95,12,12,6.5,'#F2C14E',15)+E(104,16,4.5,4,'#E3AE3A')+eye(92,10))},
+ crane:()=>G(L('M54 68 L52 95 M60 68 L64 95',K,2.6)+P('M36 54 L22 70 L40 66Z','#2B2B2B')+E(55,57,22,13,'#9AA3AD')+P('M38 54 Q50 64 72 60 Q62 70 40 68Z','#fff')+P('M70 52 Q80 40 76 25 L84 25 Q88 42 76 58Z','#6F7A86')+L('M78 14 L70 3 M79 13 L75 1 M80 13 L80 0 M81 13 L85 1 M82 14 L89 4','#E8B520',2)+C(80,20,7,K)+N(E(83,21,3.6,2.8,'#fff')+E(83,28.5,2,3.2,'#E03131'))+P('M86 18 L96 22 L86 23Z','#555')+eye(81,17.5,1.5)),
+ fennec:()=>G(P('M30 70 Q6 66 8 82 Q16 92 34 82Z','#F0D9A8')+N(E(11,80,4.5,5,'#7A5230'))+legs4('#F0D9A8','#E2C48C',74,[38,46,62,70],6)+E(53,73,22,12,'#F0D9A8')+P('M74 52 L63 16 L86 46Z','#F0D9A8')+N(P('M74 46 L67 24 L81 44Z','#F5B5A8'))+P('M86 48 L97 14 L95 52Z','#E9CD95')+C(82,57,11.5,'#F0D9A8')+P('M90 54 L105 60 L90 65Z','#F0D9A8')+C(105,60,2,K)+eye(85,54)),
+ elephant:()=>G(L('M18 50 L14 66',K,2)+legs4('#9AA0A8','#868C94',62,[26,42,70,84],13)+E(56,52,38,24,'#9AA0A8')+C(92,42,16,'#9AA0A8')+P('M100 48 Q112 62 107 84 Q105 90 100 88 Q102 74 93 58Z','#9AA0A8')+L('M101 62 l5 -1 M102 70 l5 0 M102 78 l4 1',K,1.2)+P('M99 58 L108 64 L99 62Z','#fff')+P('M80 30 Q66 38 70 58 Q78 66 88 54 Q86 40 80 30Z','#868C94')+eye(96,38)),
+ komodo:()=>G(P('M32 70 Q10 74 2 86 Q16 84 34 80Z','#7F7558')+P('M36 76 L28 88 L40 90 L44 80Z','#6E654A')+P('M50 78 L46 90 L58 90 L58 80Z','#7F7558')+P('M64 76 L62 90 L74 90 L72 78Z','#6E654A')+P('M72 74 L80 88 L90 88 L80 74Z','#7F7558')+E(54,73,24,9,'#7F7558')+P('M72 66 Q96 60 108 68 Q102 78 76 80Z','#7F7558')+N(C(44,70,1.3,'#5A523C')+C(54,68,1.3,'#5A523C')+C(62,72,1.3,'#5A523C')+C(48,76,1.3,'#5A523C'))+L('M108 71 L116 71 M113 71 L118 68 M113 71 L118 74','#F2C94C',2)+eye(96,66)),
+ takhi:()=>G(P('M24 50 Q10 60 16 82 Q22 80 26 58Z','#3C2A1A')+legs4('#C9A26A','#B48C55',58,[30,42,68,80],8)+[30,42,68,80].map(x=>P(`M${x-.6} 80 L${x-1} 94 L${x+7} 94 L${x+7.4} 80Z`,'#3C2A1A')).join('')+E(54,52,30,14,'#C9A26A')+N(E(56,60,20,5,'#E7D3AE'))+P('M74 46 L86 18 L98 22 L86 56Z','#C9A26A')+P('M77 40 L85 15 L91 17 L82 43Z','#3C2A1A')+P('M88 16 L88 7 L94 14Z','#C9A26A')+P('M86 18 Q96 12 108 30 Q110 38 102 38 Q94 32 86 28Z','#C9A26A')+E(104,35,6.5,4.2,'#EDE0C8')+eye(94,23)),
+ oryx:()=>G(L('M88 28 L76 1 M93 28 L84 1',K,3)+L('M26 48 L22 66',K,2)+legs4('#F3F0E6','#E4DFD0',58,[30,42,66,78],8)+L('M30 74 l8 0 M42 74 l8 0 M66 74 l8 0 M78 74 l8 0','#3A2E26',4)+E(54,52,28,13,'#F3F0E6')+L('M30 58 Q54 66 80 58','#8A7A66',4)+P('M72 46 L84 26 L94 30 L84 58Z','#F3F0E6')+P('M84 27 Q92 23 104 38 Q106 44 100 44 Q92 38 86 35Z','#F3F0E6')+N(P('M87 28 Q95 28 102 41 l-3 1.5 Q93 33 87 32Z','#3A2E26'))+`<circle cx="92" cy="29" r="2.6" fill="#fff" stroke="none"/>`+eye(92,29,1.6)),
+ bison:()=>G(L('M24 50 L20 66',K,2)+legs4('#5C3D24','#4A2F1A',62,[30,42,70,82],9)+E(46,56,24,14,'#7A5535')+P('M56 72 Q50 30 78 30 Q96 32 98 50 Q96 70 84 74Z','#4A2F1A')+P('M90 66 Q95 84 101 70Z','#33200F')+P('M88 46 Q104 44 108 64 Q104 74 96 72 Q90 66 86 60Z','#4A2F1A')+P('M90 45 Q84 36 92 33 Q90 38 95 42Z','#E8DDC8')+`<circle cx="98" cy="53" r="2.6" fill="#fff" stroke="none"/>`+eye(98,53,1.6)),
+ wolf:()=>G(P('M26 50 Q8 56 6 74 Q16 72 28 58Z','#8E9AA6')+legs4('#8E9AA6','#7C8894',58,[30,42,68,80],8)+E(54,54,28,13,'#8E9AA6')+N(E(56,62,18,5,'#D8DEE4'))+P('M84 38 L86 23 L93 36Z','#7C8894')+P('M76 46 Q84 34 96 38 L112 45 Q112 52 104 54 L90 56 Q80 58 76 54Z','#8E9AA6')+N(P('M96 48 L110 48 Q108 53 100 54Z','#D8DEE4'))+C(112,46.5,2,K)+eye(94,42)),
+ kiwi:()=>G(L('M46 82 L44 95 M58 84 L60 95',  '#C8A06A',4)+L('M38 95 l12 0 M55 95 l12 0','#C8A06A',3)+E(52,64,30,22,'#8A6A44')+L('M34 60 l4 4 M44 54 l4 4 M56 56 l4 4 M40 72 l4 4 M52 70 l4 4 M64 66 l4 4',  '#6B5133',1.5)+P('M84 54 Q100 60 113 82 Q102 72 84 59Z','#E6CFA0')+C(78,52,9.5,'#8A6A44')+eye(80,49,1.8)),
+ paradise:()=>G(P('M10 46 L112 41 L112 47 L10 52Z','#8B5A2B')+L('M50 38 Q38 70 28 98 M54 38 Q52 70 46 98',K,1.4)+P('M44 32 Q22 52 12 92 Q30 70 52 40Z','#E8572A')+P('M48 34 Q34 62 32 96 Q44 70 56 40Z','#F08A3A')+L('M54 42 l-1 4 M62 42 l1 4',K,2)+E(57,31,15,12,'#7A4A26')+C(71,20,8.5,'#F5D33B')+N(E(71,28,6,4,'#1E8F5A'))+P('M78 17 L88 21 L78 23Z','#9FB4C8')+eye(72,18,1.7)),
+ vicuna:()=>G(L('M24 48 L20 56',K,2.4)+legs4('#C68B4E','#B37A40',58,[30,40,62,72],6)+E(48,52,25,12,'#C68B4E')+N(E(50,60,16,4,'#F6F0E6'))+P('M64 48 L78 15 L88 18 L76 56Z','#C68B4E')+N(P('M76 44 Q82 54 75 58 L70 50Z','#F6F0E6'))+P('M80 12 L80 3 L86 10Z','#C68B4E')+P('M78 15 Q86 9 98 19 Q98 25 92 25 Q84 23 80 21Z','#C68B4E')+eye(86,15))
+};
+function bear(col,shade,hump){
+  return G(P('M30 70 L28 94 L42 94 L44 72Z',shade)+P('M46 72 L48 94 L60 94 L58 72Z',col)+P('M74 70 L74 94 L86 94 L88 70Z',shade)+P('M86 68 L90 94 L102 94 L98 66Z',col)+P(hump?'M24 66 Q22 42 50 40 Q66 30 80 36 Q94 40 96 50 Q100 62 96 70 Q60 80 24 66Z':'M24 66 Q22 42 50 40 Q74 36 92 46 Q100 56 96 70 Q60 80 24 66Z',col)+C(94,41,4.5,col)+P('M88 46 Q100 38 112 50 Q116 56 110 58 Q100 60 92 58Z',col)+C(112,52,2.5,K)+eye(102,47))}
+const art=id=>`<svg viewBox="0 0 120 100" aria-hidden="true">${ANIMALS_ART[id]()}</svg>`;
+
+/* ---------- data: lands, foods, continents ---------- */
+const BIOMES={
+ rain:{n:'Rainforest',s:'hot and wet',c:'#3E8E41'},
+ grass:{n:'Grassland',s:'savanna, steppe, outback',c:'#D8B84F'},
+ desert:{n:'Desert',s:'sand and dunes',c:'#F2C47A'},
+ polar:{n:'Polar ice',s:'snow and sea ice',c:'#EAF4FB'},
+ wet:{n:'Wetland',s:'lakes, rivers, marshes',c:'#6EC1E4'},
+ mount:{n:'Mountains',s:'high and rocky',c:'#9AA7B4'},
+ forest:{n:'Forest',s:'woods and taiga',c:'#4F8F3A'}};
+const FOODS={grass:'Grass',leaves:'Leaves',bamboo:'Bamboo',bark:'Bark and twigs',fruit:'Fruit and berries',bugs:'Bugs and worms',fish:'Fish',meat:'Meat',shrimp:'Shrimp and algae'};
+const CONTS={na:'North America',sa:'South America',eu:'Europe',af:'Africa',as:'Asia',oc:'Oceania'};
+
+/* id, flag, country, animal, lands, foods, continents, [lon,lat], clue, land hint, food hint, fact */
+const Z=[
+ ['kangaroo','au','Australia','Red kangaroo',['grass','desert'],['grass'],['oc'],[134,-25],'My animal hops on huge back legs and carries its baby in a pouch.','Kangaroos live in the dry, open outback: wide grassy plains with only a few trees.','Kangaroos are grazers, like cows. They nibble plants close to the ground.','A red kangaroo can hop 8 metres in one jump and reach 60 km/h. A baby kangaroo is called a joey.'],
+ ['jaguar','br','Brazil','Jaguar',['rain','wet'],['meat','fish'],['sa','na'],[-52,-10],'My animal is a big spotted cat that loves to swim.','Jaguars need thick forest with rivers, like the Amazon rainforest.','Jaguars are hunters. They catch capybaras, caimans and even fish.','The jaguar has the strongest bite of any big cat and, unlike most cats, it loves water. Its spots are called rosettes.'],
+ ['panda','cn','China','Giant panda',['mount','forest'],['bamboo'],['as'],[104,33],'My animal is black and white and munches all day long.','Giant pandas live in cool, misty forests high in the mountains of China.','Pandas eat almost only one plant: a tall green one with hollow stems.','A giant panda spends about 12 hours a day eating, and can munch up to 38 kg of bamboo.'],
+ ['tiger','in','India','Bengal tiger',['rain','grass','wet'],['meat'],['as'],[79,22],'My animal is a huge orange cat with black stripes.','Bengal tigers hide in thick jungle, tall grass and even mangrove swamps.','Tigers are hunters that catch deer and wild pigs.','No two tigers have the same stripes. Tigers are strong swimmers and love to cool off in water.'],
+ ['eagle','us','United States','Bald eagle',['forest','wet'],['fish'],['na'],[-100,40],'My animal is a big bird with a white head and a yellow beak.','Bald eagles nest in tall trees near lakes, rivers and coasts.','Bald eagles swoop down to snatch their favourite food out of the water.','A bald eagle nest can weigh as much as a small car. It is not really bald: long ago "bald" meant white.'],
+ ['beaver','ca','Canada','North American beaver',['wet','forest'],['bark'],['na'],[-100,56],'My animal has big orange teeth and a flat tail, and it builds dams.','Beavers live in ponds and streams next to the woods, where they build dams and lodges.','Beavers gnaw on trees: they eat the soft bark and twigs.','A beaver\'s front teeth never stop growing, and they are orange because they contain iron. The beaver is on Canada\'s 5-cent coin.'],
+ ['polarbear','gl','Greenland','Polar bear',['polar'],['meat','fish'],['na','eu','as'],[-42,72],'My animal is a big white bear that walks on sea ice.','Polar bears live on frozen Arctic sea ice, next to icy water.','Polar bears hunt seals at breathing holes in the ice.','A polar bear\'s fur looks white, but its skin is black to soak up the sun\'s warmth. It can swim for days.'],
+ ['flamingo','bs','Bahamas','American flamingo',['wet'],['shrimp'],['na','sa'],[-77,24],'My animal is a pink bird that likes to stand on one leg.','Flamingos wade in shallow, salty lagoons and lakes.','Flamingos sieve tiny shrimp and algae out of the water with their upside-down beaks.','Flamingos are pink because of the food they eat! Baby flamingos are grey.'],
+ ['lion','ke','Kenya','Lion',['grass'],['meat'],['af','as'],[38,0],'My animal is the king of the savanna, with a big shaggy mane.','Lions live on the open savanna: wide grassland with a few trees.','Lions hunt zebras, wildebeest and buffalo as a team.','Lions live in families called prides, and a lion\'s roar can be heard 8 km away. A few wild lions also live in India.'],
+ ['giraffe','tz','Tanzania','Giraffe',['grass'],['leaves'],['af'],[35,-6],'My animal is the tallest animal in the world.','Giraffes roam the savanna, where tall acacia trees grow.','Giraffes stretch up high to eat from the tops of trees.','A giraffe\'s tongue is about 50 cm long and dark purple. Its long neck has just 7 bones, the same number as yours.'],
+ ['crane','ug','Uganda','Grey crowned crane',['wet'],['bugs'],['af'],[32,1],'My animal is a tall bird with a golden crown of feathers.','Crowned cranes live in marshes and wet grassland near lakes.','Crowned cranes stamp their feet to stir up insects, frogs and worms.','The grey crowned crane is on Uganda\'s flag! Cranes dance, bow and jump to make friends.'],
+ ['fennec','dz','Algeria','Fennec fox',['desert'],['bugs','fruit'],['af'],[3,28],'My animal is a tiny fox with gigantic ears.','Fennec foxes live in the sandy Sahara and dig dens in the dunes.','Fennec foxes hunt insects, worms and lizards at night.','A fennec fox\'s huge ears let heat escape to keep it cool, and they can hear bugs moving under the sand.'],
+ ['elephant','th','Thailand','Asian elephant',['rain','forest','grass'],['grass','leaves','fruit','bark'],['as'],[101,15],'My animal is very big and grey, with a long trunk.','Asian elephants live in tropical forests with rivers to bathe in.','Elephants are plant eaters: grass, leaves, bark and fruit.','Asian elephants have smaller ears than African elephants. A trunk has about 40,000 muscles!'],
+ ['komodo','id','Indonesia','Komodo dragon',['grass','forest'],['meat'],['as'],[120,-8.5],'My animal is the biggest lizard in the world.','Komodo dragons live on a few hot islands with dry grassland and open forest.','Komodo dragons are hunters that eat deer and wild pigs.','A Komodo dragon can grow 3 metres long and smells its food with its forked yellow tongue.'],
+ ['takhi','mn','Mongolia','Przewalski\'s horse (takhi)',['grass'],['grass'],['as'],[104,47],'My animal is a short, sturdy wild horse with a spiky mane.','Takhi roam the wide, windy steppe: grassland as far as you can see.','Horses graze on grass for most of the day.','The takhi is the last truly wild horse. It vanished from the wild, and zoos helped bring it back to Mongolia!'],
+ ['oryx','ae','United Arab Emirates','Arabian oryx',['desert'],['grass','leaves'],['as'],[54,24],'My animal is a white antelope with very long, straight horns.','Arabian oryx live in the hot, sandy deserts of Arabia.','Oryx eat desert grasses and plants, and lick dew off the leaves to drink.','Arabian oryx can sense rain far away and walk to where fresh plants will grow. Zoos helped save them too.'],
+ ['brownbear','ru','Russia','Eurasian brown bear',['forest','mount'],['fish','fruit'],['eu','as','na'],[90,60],'My animal is a big, strong brown bear.','Brown bears roam the huge taiga forests, full of pine and spruce trees.','Brown bears eat almost anything, but they love berries and salmon.','Brown bears eat so much in autumn that they can sleep all winter in their dens.'],
+ ['bison','by','Belarus','European bison',['forest'],['grass','leaves','bark'],['eu'],[28,53],'My animal is a huge, shaggy, dark brown beast with small horns.','European bison live in old, deep forests with open meadows.','Bison are plant eaters that munch grass, leaves and bark.','The European bison is the heaviest land animal in Europe. Białowieża Forest, on the border of Belarus and Poland, is its home.'],
+ ['wolf','it','Italy','Italian wolf',['mount','forest'],['meat'],['eu','as','na'],[12,43],'My animal howls at night and lives in a pack.','Italian wolves live in the forests of the Apennine mountains.','Wolves are hunters that chase deer and wild boar.','In the legend of Rome, a she-wolf looked after the twins Romulus and Remus. Wolves can hear sounds 10 km away.'],
+ ['kiwi','nz','New Zealand','Kiwi',['forest'],['bugs'],['oc'],[172,-41],'My animal is a fluffy bird that cannot fly and has a long beak.','Kiwi live in New Zealand\'s forests and dig burrows in the ground.','Kiwi sniff out worms and grubs in the soil with nostrils at the tip of their beaks.','The kiwi is the only bird with nostrils at the end of its beak. People from New Zealand are nicknamed Kiwis!'],
+ ['paradise','pg','Papua New Guinea','Raggiana bird-of-paradise',['rain'],['fruit'],['oc'],[145,-6],'My animal is a bird with long, fluffy orange-red feathers.','Birds-of-paradise live high in the trees of hot, wet rainforest.','Birds-of-paradise mostly eat fruit and berries from rainforest trees.','Male birds-of-paradise dance and show off their feathers. A bird-of-paradise is on Papua New Guinea\'s flag.'],
+ ['vicuna','pe','Peru','Vicuña',['mount'],['grass'],['sa'],[-75,-12],'My animal is a small, woolly cousin of the llama.','Vicuñas live high in the Andes mountains, where it is cold and windy.','Vicuñas graze on short mountain grasses.','Vicuña wool is one of the softest in the world. The vicuña is on Peru\'s coat of arms.']
+].map(a=>({id:a[0],c:a[1],country:a[2],name:a[3],lands:a[4],foods:a[5],conts:a[6],ll:a[7],clue:a[8],landHint:a[9],foodHint:a[10],fact:a[11]}));
+const byId=Object.fromEntries(Z.map(a=>[a.id,a]));
+const SHORT={polarbear:'polar bear',fennec:'fennec fox',komodo:'Komodo dragon',brownbear:'brown bear',paradise:'bird-of-paradise',vicuna:'vicuña',panda:'panda',crane:'crane'};
+const PLURAL={fennec:'fennec foxes',komodo:'Komodo dragons',wolf:'wolves',paradise:'birds-of-paradise',bison:'bison',kiwi:'kiwi',oryx:'oryx',takhi:'takhi',vicuna:'vicuñas',polarbear:'polar bears',brownbear:'brown bears'};
+const short=a=>SHORT[a.id]||a.id;
+const plural=a=>PLURAL[a.id]||short(a)+'s';
+const lcName=a=>/^(Przewalski|Komodo|Raggiana|Eurasian|European|Italian|North American|American|Asian|Arabian|Bengal)/.test(a.name)?a.name:a.name[0].toLowerCase()+a.name.slice(1);
+
+/* ---------- food icons (0 0 40 40) ---------- */
+const FOOD_ART={
+ grass:()=>G(P('M8 34 L12 12 L16 34Z M15 34 L20 6 L25 34Z M23 34 L29 14 L32 34Z','#6BBE45')),
+ leaves:()=>G(L('M10 34 Q20 22 30 8','#6B3A12',2.4)+P('M14 26 Q6 20 10 12 Q18 18 14 26Z','#4CAF50')+P('M22 18 Q30 20 32 28 Q24 28 22 18Z','#66BB6A')+P('M26 12 Q24 4 32 4 Q32 12 26 12Z','#43A047')),
+ bamboo:()=>G(L('M14 36 L16 4 M24 36 L25 6',K,6)+L('M14 36 L16 4 M24 36 L25 6','#7CB342',3.6)+L('M13 22 h5 M23 18 h5',K,1.4)+P('M25 10 Q34 6 36 12 Q30 13 25 10Z','#6BBE45')),
+ bark:()=>G(P('M6 24 L30 18 L33 24 L9 30Z','#8B5A2B')+L('M14 22 l3 4 M22 20 l3 4',K,1.2)+L('M18 18 L24 8 M26 16 L34 10',K,2.4)+L('M18 18 L24 8 M26 16 L34 10','#A0703C',1.2)),
+ fruit:()=>G(C(14,26,8,'#E53935')+C(26,25,7,'#8E44AD')+C(22,14,5,'#E53935')+L('M22 9 l2 -5',K,1.6)+P('M24 5 q6 -2 7 3 q-5 1 -7 -3Z','#4CAF50')),
+ bugs:()=>G(L('M6 30 q6 -8 12 0 q6 8 12 0','#E98A9A',5)+E(26,14,7,5,'#3B7D2E')+L('M22 10 l-3 -4 M30 10 l3 -4',K,1.4)+L('M26 9 v10',K,1.2)),
+ fish:()=>G(P('M6 20 Q18 8 30 20 Q18 32 6 20Z','#5DA9E9')+P('M30 20 L38 12 L38 28Z','#4A90D9')+eye(12,18,1.6)),
+ meat:()=>G(L('M26 26 L34 34',K,6)+L('M26 26 L34 34','#F5EBD7',3.5)+C(35,35,3,'#F5EBD7')+P('M8 16 Q10 4 22 8 Q32 14 28 24 Q20 32 12 26 Q6 22 8 16Z','#B5452B')+N(E(16,15,4,2.5,'#D9725A'))),
+ shrimp:()=>G(P('M10 28 Q6 14 20 10 Q32 8 32 18 Q26 14 20 18 Q14 22 18 30Z','#F48FB1')+L('M18 30 l-6 4 M18 30 l0 6',K,1.4)+L('M30 12 l6 -6 M31 14 l7 -2',K,1.2)+eye(28,14,1.2)+N(C(8,34,2,'#7CB342')+C(13,36,1.6,'#7CB342')))};
+const foodSvg=f=>`<svg viewBox="0 0 40 40" aria-hidden="true">${FOOD_ART[f]()}</svg>`;
+
+/* ---------- habitat scenes (0 0 240 150) ---------- */
+const tree=(x,y,s,c='#3E8E41')=>G(`<rect x="${x-3*s}" y="${y-18*s}" width="${6*s}" height="${18*s}" fill="#7A4A22"/>`+C(x,y-26*s,14*s,c));
+const pine=(x,y,s,c='#2F6B3A')=>G(`<rect x="${x-2.5*s}" y="${y-8*s}" width="${5*s}" height="${8*s}" fill="#7A4A22"/>`+P(`M${x} ${y-44*s} L${x+15*s} ${y-8*s} L${x-15*s} ${y-8*s}Z`,c));
+const acacia=(x,y)=>G(L(`M${x} ${y} L${x} ${y-28} M${x} ${y-20} L${x-10} ${y-32} M${x} ${y-22} L${x+12} ${y-34}`,'#7A4A22',4)+E(x,y-36,30,7,'#7CA33A'));
+const tuft=(x,y,c)=>`<path d="M${x-5} ${y} L${x-3} ${y-9} L${x} ${y} L${x+2} ${y-11} L${x+4} ${y} L${x+7} ${y-8} L${x+8} ${y}Z" fill="${c}" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>`;
+const SCENES={
+ rain:()=>`<rect width="240" height="150" fill="#BFE8D0"/>`+G(C(20,40,26,'#2E7D32')+C(70,30,28,'#388E3C')+C(130,36,26,'#2E7D32')+C(190,28,30,'#388E3C')+C(235,44,22,'#2E7D32'))+`<rect y="80" width="240" height="70" fill="#4E9A3E"/>`+G(P('M150 150 Q170 120 240 112 L240 150Z','#5DB4DE'))+tree(24,122,1.5,'#2E7D32')+tree(214,118,1.3,'#43A047')+L('M40 66 q4 20 -2 34 M200 70 q-4 18 2 30','#2E7D32',2.5)+G(P('M0 150 Q20 120 40 150Z M220 150 Q236 126 240 150Z','#66BB6A')),
+ grass:()=>`<rect width="240" height="150" fill="#FFE7A8"/>`+C(200,26,14,'#FFC93C')+`<rect y="78" width="240" height="72" fill="#D8B84F"/>`+G(P('M0 80 Q60 70 120 80 Q180 72 240 80 L240 86 L0 86Z','#C9A63E'))+acacia(196,98)+acacia(36,92)+[[20,130],[60,120],[110,140],[150,124],[210,138],[180,112],[90,110]].map(([x,y])=>tuft(x,y,'#B39432')).join(''),
+ desert:()=>`<rect width="240" height="150" fill="#FFE2B0"/>`+C(40,28,15,'#FFB300')+G(P('M0 90 Q50 60 110 88 Q160 64 240 86 L240 150 L0 150Z','#F2C47A')+P('M0 120 Q70 96 150 118 Q200 104 240 116 L240 150 L0 150Z','#E8B25E'))+G(P('M206 128 L214 116 L226 118 L232 130Z','#C9864A')+P('M16 140 L22 132 L30 134 L34 142Z','#C9864A')),
+ polar:()=>`<rect width="240" height="150" fill="#CFE8FA"/>`+`<rect y="80" width="240" height="70" fill="#5AA8D8"/>`+G(P('M0 84 L90 80 L120 96 L100 150 L0 150Z','#F4FAFF')+P('M150 112 L210 106 L232 120 L196 132 L156 128Z','#F4FAFF')+P('M180 80 L196 52 L214 80Z','#E3F1FB'))+L('M110 120 q10 -4 20 0 M200 140 q10 -4 20 0','#fff',2)+N(C(30,20,2,'#fff')+C(80,34,2,'#fff')+C(150,18,2,'#fff')+C(210,30,2,'#fff')),
+ wet:()=>`<rect width="240" height="150" fill="#CDEBF2"/>`+`<rect y="76" width="240" height="74" fill="#8CC46A"/>`+G(P('M30 150 Q20 104 100 98 Q190 94 230 118 Q240 140 220 150Z','#6EC1E4'))+L('M80 118 q12 -4 24 0 M150 126 q12 -4 24 0',  '#fff',2)+[10,18,26,206,214,222].map((x,i)=>L(`M${x} 150 L${x+(i%2?3:-2)} ${108+i%3*6}`,'#4F7F2F',3)+E(x+(i%2?3:-2),108+i%3*6,2.4,6,'#7A4A22')).join('')+tree(200,84,.9,'#5DAA43'),
+ mount:()=>`<rect width="240" height="150" fill="#CFE3F7"/>`+G(P('M-10 100 L60 20 L120 100Z','#9AA7B4')+P('M80 100 L160 10 L250 100Z','#8796A5')+P('M44 38 L60 20 L74 36 L66 32 L58 40Z','#fff')+P('M140 32 L160 10 L178 30 L168 28 L158 36Z','#fff'))+`<rect y="96" width="240" height="54" fill="#8DBA5B"/>`+G(P('M0 98 Q120 84 240 98 L240 106 L0 106Z','#7FA84F'))+G(P('M190 138 L198 124 L214 126 L220 140Z','#9AA7B4')+P('M14 132 L22 122 L34 124 L36 136Z','#9AA7B4')),
+ forest:()=>`<rect width="240" height="150" fill="#D6EEF7"/>`+`<rect y="80" width="240" height="70" fill="#6FAE4C"/>`+pine(20,96,1.1,'#2F6B3A')+pine(48,90,.9,'#3B7D44')+pine(196,92,1.1,'#2F6B3A')+pine(224,98,.9,'#3B7D44')+tree(168,90,.9,'#4F8F3A')+tree(78,86,.8,'#5DA443')+G(P('M30 140 L60 132 L64 138 L34 146Z','#8B5A2B'))+N(C(120,132,2,'#fff')+C(150,140,2,'#FFD45C')+C(100,142,2,'#fff')),
+ none:()=>`<rect width="240" height="150" fill="#DCEFF7"/><rect y="78" width="240" height="72" fill="#C9A47A"/>`+N(C(40,110,3,'#B08A60')+C(120,130,3,'#B08A60')+C(190,104,3,'#B08A60')+C(80,96,2,'#B08A60')+C(170,140,2,'#B08A60'))
+};
+const fence=()=>{let s='';for(let x=4;x<240;x+=16)s+=`<rect x="${x}" y="134" width="6" height="16" rx="2" fill="#9A6332" stroke="${K}" stroke-width="1.2"/>`;return s+`<rect x="0" y="139" width="240" height="4" fill="#7A4A22" stroke="${K}" stroke-width="1"/>`};
+function scene(b,a,f,o={}){
+  let s=(SCENES[b||'none'])();
+  if(f)s+=`<g transform="translate(12 92)">`+G(P('M0 20 L44 20 L40 34 L4 34Z','#A0703C'))+`<svg x="6" y="0" width="32" height="32" viewBox="0 0 40 40">${FOOD_ART[f]()}</svg></g>`;
+  if(a)s+=`<svg x="${o.ax??58}" y="${o.ay??22}" width="${o.aw??130}" height="${(o.aw??130)/1.2}" viewBox="0 0 120 100" class="ani">${ANIMALS_ART[a]()}</svg>`;
+  if(o.ball)s+=`<svg x="192" y="86" width="42" height="42" viewBox="-52 -52 104 104">${ball(o.ball,'h')}</svg>`;
+  if(!b&&!a)s+=`<g transform="translate(120 104)">`+G(`<rect x="-2" y="0" width="4" height="24" fill="#7A4A22"/><rect x="-32" y="-18" width="64" height="22" rx="4" fill="#9A6332"/>`)+`<text x="0" y="-3" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="#FFF6DD">Empty plot</text></g>`;
+  return `<svg class="scene" viewBox="0 0 240 150" aria-hidden="true">${s}${fence()}</svg>`;
+}
+
+/* ---------- world map (equirectangular, 360 x 180; x = lon + 180, y = 90 - lat) ---------- */
+const MAP={
+ na:['M15 25 L25 19 L55 20 L85 18 L100 22 L118 32 L125 40 L110 47 L104 55 L99 65 L90 60 L83 64 L93 69 L97 80 L102 82 L99 84 L88 75 L75 70 L63 58 L56 50 L55 41 L45 32 L30 30 L15 35Z','M107 12 L160 8 L160 20 L137 30 L125 22Z','M96 66 L106 67 L104 69 L95 68Z'],
+ sa:['M102 82 L120 80 L130 90 L145 96 L140 112 L122 128 L112 145 L106 140 L108 110 L99 95 L100 88Z'],
+ eu:['M170 54 L171 47 L178 42 L185 28 L195 20 L210 19 L220 24 L240 22 L240 35 L230 45 L220 48 L208 49 L204 54 L198 50 L195 52 L188 46 L183 48 L179 53Z','M175 40 L181 39 L178 32 L174 34Z','M156 24 L166 22 L167 27 L158 28Z'],
+ af:['M163 69 L170 55 L190 53 L212 59 L223 78 L231 78 L220 95 L220 105 L213 115 L200 125 L192 107 L189 86 L172 85 L163 76Z','M224 103 L230 105 L226 115 L223 112Z'],
+ as:['M240 22 L260 17 L290 13 L320 18 L360 22 L350 30 L340 38 L320 40 L310 48 L302 60 L290 70 L285 80 L280 88 L278 75 L272 68 L260 80 L253 70 L246 65 L239 68 L232 73 L223 78 L215 62 L216 54 L208 49 L220 48 L230 45 L240 35Z','M310 59 L322 50 L325 46 L320 54Z','M275 85 L286 96 L284 98 L273 88Z','M290 88 L300 86 L299 95 L290 94Z','M300 85 L306 86 L305 95Z'],
+ oc:['M294 112 L302 107 L310 102 L317 102 L322 101 L326 109 L333 117 L330 127 L321 128 L315 124 L295 124Z','M353 125 L358 128 L354 131 L347 136 L350 130Z','M311 91 L321 93 L330 100 L321 99Z']
+};
+const MAPCOL={na:'#F4B860',sa:'#9BD46A',eu:'#B79BE0',af:'#F7D66B',as:'#F49A8A',oc:'#7FD3C8'};
+function mapSvg(){
+  return `<svg viewBox="0 4 360 150" role="img" aria-label="World map with six continents">`+
+   Object.entries(MAP).map(([k,ps])=>`<g data-c="${k}">${ps.map(d=>`<path class="land" d="${d}" fill="${MAPCOL[k]}"/>`).join('')}</g>`).join('')+
+   `<g id="pin"></g></svg>`;
+}
+
+/* ---------- sound ---------- */
+let ac=null,sound=store.get('cbz-sound',true);
+function tone(f,t,d,type='sine',v=.16,f2){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+const sfx={pick(){tone(520,0,.08,'triangle',.12,700)},ok(){tone(660,0,.12,'triangle');tone(880,.09,.12,'triangle');tone(1320,.18,.2,'sine',.12)},
+ no(){tone(300,0,.18,'square',.07,200)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.11,.2,'triangle',.13))}};
+const sndBtn=$('#snd');const setSnd=()=>{sndBtn.setAttribute('aria-pressed',sound);sndBtn.textContent=sound?'Sound on':'Sound off'};setSnd();
+sndBtn.onclick=()=>{sound=!sound;store.set('cbz-sound',sound);setSnd();sfx.pick()};
+
+/* ---------- state ---------- */
+let done=store.get('cbz-done',{});      /* id -> stars */
+let order=store.get('cbz-order',[]);    /* ids in the order they were finished */
+const save=()=>{store.set('cbz-done',done);store.set('cbz-order',order)};
+const QUEUE_ORDER=['kangaroo','jaguar','panda','lion','polarbear','eagle','giraffe','tiger','kiwi','beaver','fennec','takhi','flamingo','brownbear','elephant','vicuna','crane','wolf','komodo','oryx','bison','paradise'];
+const waiting=()=>QUEUE_ORDER.filter(id=>!(id in done));
+
+function renderZoo(){
+  const tot=Z.length,stars=Object.values(done).reduce((a,b)=>a+b,0);
+  $('#sStars').textContent=stars;$('#sMax').textContent=tot*3;$('#sAnimals').textContent=Object.keys(done).length;$('#sTotal').textContent=tot;
+  const w=waiting();
+  $('#queue').innerHTML=w.slice(0,3).map((id,i)=>{const a=byId[id];return `<button class="visitor${i?'':' first'}" type="button" data-id="${id}">${ballSvg(a.c,i?'n':'h')}<span>${esc(a.country)}</span><small>${i?'waiting':'next in line'}</small></button>`}).join('')||`<p class="allDone">Every countryball has its animal. Your zoo is complete! 🎉</p>`;
+  $('#gateMsg').textContent=w.length?`${w.length} countryball${w.length>1?'s':''} still waiting. Tap one to welcome it.`:'Tap any habitat to read about it.';
+  const ids=order.filter(id=>id in done);
+  $('#pens').innerHTML=ids.map(id=>{const a=byId[id];return `<button class="pen" type="button" data-id="${id}" aria-label="${esc(a.name)} from ${esc(a.country)}, ${done[id]} stars">${scene(a.lands[0],id,a.foods[0],{ball:a.c})}<span class="sign">${ballSvg(a.c,'h')}<span><b>${esc(a.name)}</b><small>${esc(a.country)}</small></span><span class="stars">${'★'.repeat(done[id])}${'☆'.repeat(3-done[id])}</span></span></button>`}).join('')+
+   Array.from({length:Math.min(4,tot-ids.length)},()=>`<div class="pen empty">${scene(null,null,null)}<span class="sign"><span><b>Waiting for an animal</b><small>Welcome a visitor to fill it</small></span></span></div>`).join('')+(tot-ids.length>4?`<p class="more">+ ${tot-ids.length-4} more empty plots to fill</p>`:'');
+}
+$('#queue').onclick=e=>{const b=e.target.closest('.visitor');if(b)startVisit(b.dataset.id)};
+$('#pens').onclick=e=>{const b=e.target.closest('.pen[data-id]');if(b)openGuide(b.dataset.id)};
+$('#reset').onclick=()=>{if(!Object.keys(done).length||confirm('Start a new zoo? Every habitat will be cleared.')){done={};order=[];save();renderZoo()}};
+
+/* ---------- guide card ---------- */
+function factHtml(a,stars){
+  return `<h3>${esc(a.name)}</h3>${stars!=null?`<div class="big" aria-label="${stars} stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`:''}
+  <dl><dt>Country</dt><dd>${esc(a.country)}</dd><dt>Habitat</dt><dd>${a.lands.map(l=>BIOMES[l].n).join(', ')}</dd><dt>Eats</dt><dd>${a.foods.map(f=>FOODS[f]).join(', ')}</dd><dt>Lives in</dt><dd>${a.conts.map(c=>CONTS[c]).join(', ')}</dd></dl>
+  <p>${esc(a.landHint)}</p><p>${esc(a.fact)}</p>`;
+}
+function openGuide(id){const a=byId[id];$('#gScene').innerHTML=scene(a.lands[0],id,a.foods[0],{ball:a.c});$('#gFact').innerHTML=factHtml(a,done[id]);$('#guide').showModal()}
+$('#gClose').onclick=()=>$('#guide').close();
+$('#guide').onclick=e=>{if(e.target===$('#guide'))$('#guide').close()};
+
+/* ---------- a visit ---------- */
+let V=null;
+const STEPS=['Animal','Habitat','Wild home'];
+function say(html,mood='n',cls=''){const b=$('#say');b.className='bubble '+cls;b.innerHTML=html;$('#me').innerHTML=ballSvg(V.a.c,mood)}
+function steps(){$('#steps').innerHTML=STEPS.map((s,i)=>`<span class="step${i<V.step?' done':i===V.step?' now':''}">${i+1}. ${s}</span>`).join('')}
+function startVisit(id){
+  const a=byId[id];V={a,step:0,miss:[0,0,0],land:null,food:null,tries:0};
+  $('#vTitle').textContent=a.country;$('#visit').classList.add('on');document.body.style.overflow='hidden';
+  sfx.pick();stepAnimal();$('#close').focus();
+}
+function closeVisit(){$('#visit').classList.remove('on');document.body.style.overflow='';V=null;renderZoo()}
+$('#close').onclick=closeVisit;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V)closeVisit()});
+
+function stepAnimal(){
+  V.step=0;steps();const a=V.a;
+  const others=shuffle(Z.filter(x=>x.id!==a.id&&!x.conts.some(c=>a.conts.includes(c)))).slice(0,2).concat(shuffle(Z.filter(x=>x.id!==a.id&&x.conts.some(c=>a.conts.includes(c)))).slice(0,1));
+  const opts=shuffle([a,...(others.length<3?shuffle(Z.filter(x=>x.id!==a.id)).slice(0,3):others)]);
+  say(`Hello! I'm <b>${esc(a.country)}</b>. Can you find my national animal?<span class="hint">${esc(a.clue)}</span>`,'n');
+  $('#stage').innerHTML=`<div class="cards">${opts.map(o=>`<button class="acard" type="button" data-id="${o.id}">${art(o.id)}<span>${esc(o.name)}</span></button>`).join('')}</div>`;
+  $('#stage').onclick=e=>{const b=e.target.closest('.acard');if(!b||b.classList.contains('no'))return;
+    const o=byId[b.dataset.id];
+    if(o.id===a.id){b.classList.add('yes');sfx.ok();say(`Yes! The <b>${esc(lcName(o))}</b> is my animal! Now it needs a home.`,'h','good');setTimeout(stepHabitat,1300)}
+    else{b.classList.add('no');V.miss[0]++;sfx.no();say(`Not mine! The ${esc(lcName(o))} is the national animal of <b>${esc(o.country)}</b>.<span class="hint">${esc(a.clue)}</span>`,'w','bad')}};
+}
+
+function stepHabitat(){
+  V.step=1;steps();const a=V.a;V.land=null;V.food=null;
+  say(`Let's build a habitat for my ${esc(short(a))}. Pick the land and the food it needs!`,'n');
+  $('#stage').innerHTML=`<div class="build"><div class="preview"><div id="pv"></div><div class="cap" id="cap">Choose a land and a food.</div></div>
+   <div><div class="group"><h3>Land</h3><div class="tiles" id="lands">${Object.entries(BIOMES).map(([k,b])=>`<button class="tile" type="button" data-k="${k}" aria-pressed="false"><svg viewBox="0 30 240 120" preserveAspectRatio="xMidYMid slice">${SCENES[k]()}</svg><span>${b.n}</span><small>${b.s}</small></button>`).join('')}</div></div>
+   <div class="group"><h3>Food</h3><div class="tiles" id="foods">${Object.entries(FOODS).map(([k,n])=>`<button class="tile" type="button" data-k="${k}" aria-pressed="false">${foodSvg(k).replace('<svg ','<svg style="width:40px;height:40px" ')}<span>${n}</span></button>`).join('')}</div></div>
+   <button class="b go" id="open" type="button" disabled>Open the habitat!</button></div></div>`;
+  const pv=()=>{$('#pv').innerHTML=scene(V.land,a.id,V.food);$('#open').disabled=!(V.land&&V.food);
+    $('#cap').textContent=V.land&&V.food?`${BIOMES[V.land].n} with ${FOODS[V.food].toLowerCase()}. Ready?`:V.land?'Now pick a food.':V.food?'Now pick a land.':'Choose a land and a food.'};pv();
+  $('#stage').onclick=e=>{
+    const t=e.target.closest('.tile');
+    if(t){const grp=t.parentElement.id;grp==='lands'?V.land=t.dataset.k:V.food=t.dataset.k;
+      t.parentElement.querySelectorAll('.tile').forEach(x=>{x.setAttribute('aria-pressed',x===t);x.classList.remove('no')});sfx.pick();pv();return}
+    if(e.target.closest('#open'))checkHabitat();
+  };
+}
+function checkHabitat(){
+  const a=V.a,lOk=a.lands.includes(V.land),fOk=a.foods.includes(V.food);
+  if(lOk&&fOk){sfx.ok();
+    const extra=V.land!==a.lands[0]?` They also like ${BIOMES[a.lands[0]].n.toLowerCase()}.`:'';
+    say(`Perfect! My ${esc(short(a))} loves it here.${esc(extra)}`,'h','good');
+    $('#open').disabled=true;setTimeout(stepMap,1600);return}
+  V.miss[1]++;sfx.no();
+  const msgs=[];
+  if(!lOk){msgs.push(a.landHint);$(`#lands [data-k="${V.land}"]`).classList.add('no')}
+  if(!fOk){msgs.push(a.foodHint);$(`#foods [data-k="${V.food}"]`).classList.add('no')}
+  say(`Hmm, my ${esc(short(a))} is not happy yet.${msgs.map(m=>`<span class="hint">${esc(m)}</span>`).join('')}`,'w','bad');
+}
+
+function stepMap(){
+  V.step=2;steps();const a=V.a;let tries=0;
+  say(`Last one: where do wild ${esc(plural(a))} live? Tap the continent.`,'n');
+  $('#stage').innerHTML=`<div class="mapbox">${mapSvg()}</div><div class="conts">${Object.entries(CONTS).map(([k,n])=>`<button class="b" type="button" data-c="${k}">${n}</button>`).join('')}</div>`;
+  const pick=k=>{
+    if(!k||!V||V.step!==2)return;
+    const g=$(`#stage g[data-c="${k}"]`),btn=$(`#stage .conts [data-c="${k}"]`);
+    if(a.conts.includes(k)){
+      sfx.ok();a.conts.forEach(c=>{$(`#stage g[data-c="${c}"]`).classList.add('yes');$(`#stage .conts [data-c="${c}"]`).classList.add('yes')});
+      const [x,y]=[a.ll[0]+180,90-a.ll[1]];
+      $('#pin').innerHTML=`<circle cx="${x}" cy="${y}" r="5" fill="#E03131" stroke="#fff" stroke-width="1.6"/><svg x="${x-11}" y="${y-30}" width="22" height="22" viewBox="-52 -52 104 104">${ball(a.c,'h')}</svg>`;
+      const more=a.conts.length>1?` They live in ${a.conts.map(c=>CONTS[c]).join(', ').replace(/, ([^,]*)$/,' and $1')}.`:'';
+      say(`That's right! ${esc(more)} Here I am on the map!`,'h','good');V.step=3;setTimeout(finish,1700);return}
+    tries++;V.miss[2]++;sfx.no();g.classList.remove('no');void g.getBBox();g.classList.add('no');btn.classList.add('no');
+    say(`Not there!<span class="hint">${tries>1?`Psst: wild ${esc(plural(a))} live on the same continent as me, ${esc(a.country)}.`:`Think about where ${esc(a.country)} is on the map.`}</span>`,'w','bad');
+  };
+  $('#stage').onclick=e=>{const g=e.target.closest('g[data-c]');const b=e.target.closest('.conts .b');pick((g||b)&&(g||b).dataset.c)};
+}
+
+function finish(){
+  if(!V)return;const a=V.a;
+  const stars=Math.max(1,3-V.miss.filter(m=>m>0).length);
+  const prev=done[a.id];done[a.id]=Math.max(prev||0,stars);if(!order.includes(a.id))order.push(a.id);save();
+  V.step=3;steps();sfx.win();confetti();
+  say(`Thank you, zookeeper! My ${esc(short(a))} has a home now. Come and visit any time!`,'h','good');
+  const next=waiting()[0];
+  $('#stage').innerHTML=`<div class="fin"><div class="preview">${scene(a.lands[0],a.id,a.foods[0],{ball:a.c})}<div class="cap">${esc(BIOMES[a.lands[0]].n)} habitat for the ${esc(lcName(a))}</div></div>
+   <div class="fact">${factHtml(a,stars)}<div class="row">${next?`<button class="b go" id="nextV" type="button">Next visitor: ${esc(byId[next].country)}</button>`:''}<button class="b" id="toZoo" type="button">Back to the zoo</button></div></div></div>`;
+  $('#stage').onclick=e=>{if(e.target.closest('#nextV'))startVisit(next);else if(e.target.closest('#toZoo'))closeVisit()};
+  ($('#nextV')||$('#toZoo')).focus({preventScroll:true});
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const d=document.createElement('div');d.className='confetti';const cols=['#FFD45C','#F26B3A','#2E9D5A','#3B6FD1','#E03131','#B79BE0'];
+  d.innerHTML=Array.from({length:60},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.random()*cols.length|0]};animation-delay:${Math.random()*.6}s;animation-duration:${1.4+Math.random()}s"></i>`).join('');
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3200);
+}
+
+renderZoo();
+
+}
+</script>
+</body>
+</html>
