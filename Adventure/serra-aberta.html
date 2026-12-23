@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Serra Aberta: Bocaina do Sul</title>
-<meta name="claude:search" content="Serra Aberta, a kid-friendly 3D open-world driving and adventure game set in Bocaina do Sul, a small town in the Serra Catarinense highlands of Santa Catarina, Brazil. Walk, drive a pickup, tractor or truck, or ride a cavalo crioulo across rolling coxilhas full of araucária trees, along the BR-282 highway and dirt roads. Six missions about local culture: bring hot water for grandpa's chimarrão to the CTG, collect fallen pinhas in the araucária forest for the Festa do Pinhão, deliver Queijo Artesanal Serrano without breaking it, herd Crioulo Lageano cattle into the mangueira on horseback, deliver firewood before a night of frost and snow, and win a horse race at the rodeio crioulo. Speed cameras, a light police chase, radio with vanerão and moda de viola, day and night, minimap and map, hidden cuias to collect. English and Portuguese.">
+<meta name="claude:search" content="Serra Aberta, a kid-friendly 3D open-world driving and adventure game set in Bocaina do Sul, a small town in the Serra Catarinense highlands of Santa Catarina, Brazil. Walk, drive a pickup, tractor or truck, or ride a cavalo crioulo across rolling coxilhas full of araucária trees, along the BR-282 highway and dirt roads. Seven missions about local culture: bring hot water for grandpa's chimarrão to the CTG, collect fallen pinhas in the araucária forest for the Festa do Pinhão, deliver Queijo Artesanal Serrano without breaking it, herd Crioulo Lageano cattle into the mangueira on horseback, deliver firewood before a night of frost and snow, win a horse race at the rodeio crioulo, and gather hay for the Mostra do Campo. Speed cameras, a light police chase, radio with vanerão and moda de viola, day and night, minimap and map, hidden cuias to collect. English and Portuguese.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -183,8 +183,15 @@ function persist(){localStorage.setItem('sa-save',JSON.stringify(save))}
 let lang=localStorage.getItem('sa-lang')||((navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en');
 const S={
  sub:['An open-world adventure in Bocaina do Sul, Santa Catarina, Brazil','Uma aventura de mundo aberto em Bocaina do Sul, Santa Catarina'],
- intro:['Walk, drive and ride a horse across the cold highlands of the Serra Catarinense. Help the locals with six missions full of chimarrão, pinhão, cheese, cattle, frost and rodeo. Yellow markers are missions.','Ande, dirija e monte a cavalo pelos campos frios da Serra Catarinense. Ajude o pessoal da cidade em seis missões cheias de chimarrão, pinhão, queijo, gado, geada e rodeio. Os marcadores amarelos são missões.'],
+ intro:['Walk, drive and ride a horse across the cold highlands of the Serra Catarinense. Help the locals with seven missions full of chimarrão, pinhão, cheese, cattle, frost and rodeo. Yellow markers are missions.','Ande, dirija e monte a cavalo pelos campos frios da Serra Catarinense. Ajude o pessoal da cidade em sete missões cheias de chimarrão, pinhão, queijo, gado, geada e rodeio. Os marcadores amarelos são missões.'],
  credits:['Built at 1:1 scale on real map data: © OpenStreetMap contributors and Overture Maps Foundation (ODbL), with building outlines from Microsoft, Google and TomTom; elevation from Terrain Tiles; ground from Copernicus Sentinel-2 imagery (2026). Landmarks by the highway were modelled by hand after looking at street-level photos. Characters, shop signs, the CTG and the missions are fictional.','Feito em escala 1:1 com dados reais: © colaboradores do OpenStreetMap e Overture Maps Foundation (ODbL), com contornos de construções de Microsoft, Google e TomTom; relevo de Terrain Tiles; solo de imagens Copernicus Sentinel-2 (2026). Os marcos à beira da rodovia foram modelados à mão a partir de fotos de rua. Personagens, placas de lojas, o CTG e as missões são fictícios.'],
+ dogHi:['Au, au! (He wants to come with you.)','Au, au! (Ele quer ir junto com você.)'],
+ horseHi:['Pffrrr! (Press E to ride him.)','Pffrrr! (Aperte E para montar.)'],
+ oldMan:[['Bom dia! Slow and steady, tchê!','Bom dia! Devagar se vai ao longe, tchê!'],['This scooter is older than you, piá!','Essa lambreta é mais velha que você, piá!'],['I am off to get my pinhão before it is all gone!','Vou lá buscar meu pinhão antes que acabe!'],['Have you seen Campeiro? That dog follows everyone!','Viu o Campeiro por aí? Aquele cachorro segue todo mundo!']],
+ shopE:['E: buy hot pinhão · R$5','E: comprar pinhão quente · R$ 5'],
+ shopOk:['Hot pinhão! It keeps you warm and makes you run faster for a while.','Pinhão quentinho! Esquenta o corpo e faz você correr mais rápido por um tempo.'],
+ shopFree:['No money? Take a handful anyway, this one is on the house!','Sem dinheiro? Leva um punhado, esse é por conta da casa!'],
+ shopFull:['Finish those first, tchê!','Termina esses primeiro, tchê!'],
  langLbl:['Language','Idioma'],
  play:['Play','Jogar'],
  startM:['Start mission','Começar missão'], notNow:['Not now','Agora não'], ok:['Bah, OK!','Bah, beleza!'],
@@ -218,7 +225,7 @@ const S={
  cuia:[n=>`Cuia found! ${n}/10`,n=>`Cuia encontrada! ${n}/10`],
  cuiaFact:['Hidden cuias are scattered around Bocaina. A cuia is the gourd used to drink chimarrão. Find all 10!','Há cuias escondidas por Bocaina. A cuia é a cabaça onde se toma o chimarrão. Encontre as 10!'],
  cuiasLbl:[n=>`Cuias ${n}/10`,n=>`Cuias ${n}/10`],
- welcome:['Welcome to Bocaina do Sul! Yellow markers are missions. Vô Tito is waiting at home on Avenida Henrique Assink, west of the praça.','Bem-vindo a Bocaina do Sul! Os marcadores amarelos são missões. O Vô Tito está esperando em casa, na Avenida Henrique Assink, a oeste da praça.'],
+ welcome:['Welcome to Bocaina do Sul! Yellow markers are missions. You are at the trevo, by the town gate. Take the blue car: your first mission is at the church, straight down Rua João Assink.','Bem-vindo a Bocaina do Sul! Os marcadores amarelos são missões. Você está no trevo, no portal da cidade. Pega o carro azul: a primeira missão é na igreja, descendo a Rua João Assink.'],
  allDone:['Every mission done. You are a true serrano now, tchê!','Todas as missões feitas. Agora você é um serrano de verdade, tchê!'],
  go:['Go!','Já!'],
  lapPos:[(l,p)=>`Race! Lap ${l}/3 · position ${p}/4`,(l,p)=>`Corrida! Volta ${l}/3 · posição ${p}/4`],
@@ -227,7 +234,7 @@ const S={
  thanks:['Bah, muito obrigado, tchê!','Bah, muito obrigado, tchê!'],
  frostNews:['Rádio Coxilha: a cold front arrives tonight, with geada and maybe snow!','Rádio Coxilha: frente fria chegando hoje à noite, com geada e talvez neve!'],
  wp:['Waypoint set','Destino marcado'],
- places:[['Praça & church','Praça e Igreja Matriz'],['Araucária forest','Pinhal'],['Cheese farm','Fazenda do Queijo'],['Sawmill','Serraria'],['Exhibition park & rodeo','Parque de Exposições'],['Corral (mangueira)','Mangueira'],['Radio mast hill','Morro da torre'],['CTG','CTG'],['Market','Mercado'],['BR-282','BR-282'],['Gas station','Posto'],['Cemetery','Cemitério'],['Football pitch','Campo de futebol']],
+ places:[['Praça & church','Praça e Igreja Matriz'],['Araucária forest','Pinhal'],['Cheese farm','Fazenda do Queijo'],['Sawmill','Serraria'],['Exhibition park & rodeo','Parque de Exposições'],['Corral (mangueira)','Mangueira'],['Radio mast hill','Morro da torre'],['CTG','CTG'],['Market','Mercado'],['BR-282','BR-282'],['Gas station','Posto'],['Cemetery','Cemitério'],['Football pitch','Campo de futebol'],['Mostra do Campo','Mostra do Campo'],['Hospital','Hospital'],['Pinhão shop','Loja de pinhão']],
 };
 const t=(k,...a)=>{const e=S[k];if(!e)return k;const v=e[lang==='pt'?1:0];return typeof v==='function'?v(...a):v};
 const tt=e=>{const v=e[lang==='pt'?1:0];return v};
@@ -256,8 +263,9 @@ function eachNode(x0,x1,z0,z1,f){for(let j=Math.max(0,Math.ceil((z0-WZ0)/HC));j<
 const TRACK={cx:845,cz:432,rx:46,rz:36};
 const CORRAL={x0:685,x1:715,z0:-775,z1:-745,g0:-768,g1:-752};const CC0={x:700,z:-760};
 const FARM={x:-806,z:1264};
-const ZONES=[{x:0,z:0,r:22,f:14},{x:32,z:-35,r:19,f:10},{x:TRACK.cx,z:TRACK.cz,r:62,f:22},{x:CC0.x,z:CC0.z,r:24,f:25}];
-for(const q of ZONES){q.l=q.x===0||q.x===32?baseH(8,-8):baseH(q.x,q.z);const R0=q.r+q.f;eachNode(q.x-R0,q.x+R0,q.z-R0,q.z+R0,(k,x,z)=>{const d=Math.hypot(x-q.x,z-q.z);if(d<R0)HM[k]+=(q.l-HM[k])*(1-sstep((d-q.r)/q.f))})}
+const FAIR={x:842,z:308}; // Mostra do Campo grounds, inside the Parque de Exposições
+const ZONES=[{x:0,z:0,r:22,f:14},{x:32,z:-35,r:19,f:10},{x:52,z:-17,r:19,f:10},{x:FAIR.x,z:FAIR.z,r:36,f:18},{x:TRACK.cx,z:TRACK.cz,r:62,f:22},{x:CC0.x,z:CC0.z,r:24,f:25}];
+for(const q of ZONES){q.l=q.x===0||q.x===32||q.x===52?baseH(8,-8):baseH(q.x,q.z);const R0=q.r+q.f;eachNode(q.x-R0,q.x+R0,q.z-R0,q.z+R0,(k,x,z)=>{const d=Math.hypot(x-q.x,z-q.z);if(d<R0)HM[k]+=(q.l-HM[k])*(1-sstep((d-q.r)/q.f))})}
 
 /* polylines */
 function resample(p,step){const pts=[];for(let i=0;i<p.length;i+=2)pts.push([p[i],p[i+1]]);let L=0;const cum=[0];for(let i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);cum.push(L)}
@@ -273,6 +281,8 @@ for(const [x,z,r] of D.ponds){let lo=1e9;eachNode(x-r,x+r,z-r,z+r,k=>lo=Math.min
 
 /* ================= Roads (real street network) ================= */
 D.roads.push({k:'track',n:'',w:4,p:[-808,1287,-835,1290,-868,1286,-918,1272]}); // farm driveway
+D.roads.push({k:'dirt',n:'',w:5,p:[783,236,797,253,820,262,838,272,842,290]}); // lane to the Mostra do Campo
+for(const r of D.roads)if(r.k==='br'&&r.p[0]===-271.3&&r.p.length>4)r.p.unshift(-283,-557,-276.5,-553.2); // overlap the slip roads at the trevo
 const ROADS=D.roads.map(r=>({...r,...resample(r.p,3)}));
 const ROUTES={};for(const [k,p] of Object.entries(D.routes)){const closed=k==='loop';ROUTES[k]={...resample(p,3),closed,w:closed||k==='ja'||k==='ha'?7.4:8.4,k}}
 const RG=new Map(),RC=20,rkey=(i,j)=>(i+500)*4000+(j+500);
@@ -386,7 +396,7 @@ function roadTex(kind){return canvasTex(256,512,(g,W,Hh)=>{const rr=rng(kind.len
  else if(kind==='pav'){g.fillStyle='#8c877f';g.fillRect(0,0,W,Hh);const bw=16,bh=16;for(let y=0;y<Hh/bh;y++)for(let x=-1;x<W/bw+1;x++){const v=128+rr()*34;g.fillStyle=`rgb(${v},${v*.965},${v*.91})`;g.fillRect(x*bw+(y%2)*8+1,y*bh+1,bw-2,bh-2)}spk(2500,60,190,.2)}
  else if(kind==='path'){g.fillStyle='#c9b79a';g.fillRect(0,0,W,Hh);g.strokeStyle='rgba(90,75,60,.35)';for(let y=0;y<Hh;y+=32){g.strokeRect(0,y,W/2,32);g.strokeRect(W/2,y+16,W/2,32)}spk(1500,90,230,.2)}
  else if(kind==='walk'){g.fillStyle='#b5b1a8';g.fillRect(0,0,W,Hh);g.strokeStyle='rgba(80,78,72,.5)';g.lineWidth=2;for(let y=0;y<Hh;y+=64)g.strokeRect(-2,y,W+4,64);spk(4000,90,220,.25)}
- else{g.fillStyle=kind==='br'?'#6a6967':'#5d5e60';g.fillRect(0,0,W,Hh);spk(9000,50,140,.3);for(let i=0;i<7;i++){g.fillStyle='rgba(35,36,38,.22)';g.fillRect(rr()*W*.8,rr()*Hh,20+rr()*50,20+rr()*70)}for(const x of [.2,.66]){g.fillStyle='rgba(30,30,32,.12)';g.fillRect(W*x,0,W*.14,Hh)}
+ else{g.fillStyle=kind==='br'||kind==='link'?'#6a6967':'#5d5e60';g.fillRect(0,0,W,Hh);spk(9000,50,140,.3);for(let i=0;i<7;i++){g.fillStyle='rgba(35,36,38,.22)';g.fillRect(rr()*W*.8,rr()*Hh,20+rr()*50,20+rr()*70)}for(const x of [.2,.66]){g.fillStyle='rgba(30,30,32,.12)';g.fillRect(W*x,0,W*.14,Hh)}
   if(kind==='br'){g.fillStyle='#e6e4da';g.fillRect(W*.045,0,W*.02,Hh);g.fillRect(W*.935,0,W*.02,Hh);g.fillStyle='#e3b32c';g.fillRect(W*.478,0,W*.014,Hh);g.fillRect(W*.508,0,W*.014,Hh)}else if(kind==='as'){g.fillStyle='rgba(225,190,70,.75)';g.fillRect(W*.49,0,W*.02,Hh*.4)}}
 },true)}
 const roadMats={};['track','dirt','path','pav','as','link','br'].forEach((k,i)=>roadMats[k]=new THREE.MeshLambertMaterial({map:roadTex(k),polygonOffset:true,polygonOffsetFactor:-1-i*.5,polygonOffsetUnits:-2-i*3}));
@@ -446,11 +456,10 @@ const ROOFC=[['#a8705a','#9c6450','#b0806a'],['#8a8a86','#9a968c','#77787a'],['#
 /* facade parts on local +z side at depth z */
 function windowAt(o,x,y,z,w,h,side=0,fr='#f7f5ef'){const m=(a,b,c)=>side?[side*(z+c),b,-side*a]:[a,b,z+c];const q=(k,x0,x1,y0,y1,c,col)=>quad(o,k,[m(x0,y0,c),m(x1,y0,c),m(x1,y1,c),m(x0,y1,c)],col,[[0,0],[1,0],[1,1],[0,1]]);
  q('plain',x-w/2-.09,x+w/2+.09,y-.09,y+h+.09,.03,fr);q('win',x-w/2,x+w/2,y,y+h,.05,'#fff');q('plain',x-.03,x+.03,y,y+h,.07,fr);q('plain',x-w/2-.15,x+w/2+.15,y-.18,y-.08,.1,'#cfcabd')}
-const BLD=[];for(let i=0;i<D.b.length;i+=6)if(((D.b[i]-TRACK.cx)/(TRACK.rx+15))**2+((D.b[i+1]-TRACK.cz)/(TRACK.rz+15))**2>1)BLD.push({x:D.b[i],z:D.b[i+1],a:D.b[i+2],b:D.b[i+3],an:D.b[i+4],rf:D.b[i+5],i:i/6});
+const BLD=[];for(let i=0;i<D.b.length;i+=6)if(!(Math.abs(D.b[i]-868)<8&&D.b[i+1]>295&&D.b[i+1]<352))if(((D.b[i]-TRACK.cx)/(TRACK.rx+15))**2+((D.b[i+1]-TRACK.cz)/(TRACK.rz+15))**2>1)BLD.push({x:D.b[i],z:D.b[i+1],a:D.b[i+2],b:D.b[i+3],an:D.b[i+4],rf:D.b[i+5],i:i/6});
 const nearestB=(x,z,min=0)=>{let b=null,d=1e9;for(const q of BLD){if(q.a*q.b<min||q.sp)continue;const e=Math.hypot(q.x-x,q.z-z);if(e<d){d=e;b=q}}return b};
 const mark=(x,z,sp,o={},min=60)=>{const b=nearestB(x,z,min);b.sp=sp;Object.assign(b,o);return b};
 const CHURCH=mark(32,-35,'church');
-mark(-55,-31,'public',{sign:'HOSPITAL SÃO JOSÉ',wall:'#f3f1ea',st:1},200);
 mark(-117,-32,'public',{sign:'PREFEITURA MUNICIPAL',wall:'#efe0b4',st:2},120);
 mark(-117,-290,'public',{sign:'ESCOLA MUNICIPAL',wall:'#cfe0ea',st:1},150);
 mark(463,-95,'public',{sign:'ESCOLA DE EDUCAÇÃO BÁSICA',wall:'#efe6cf',st:1},150);
@@ -515,10 +524,20 @@ for(const b of BLD){
  bx(g,2.2,3.6,.16,'#6b3f22',0,1.95,z+.03);mesh(g,CYL,'#6b3f22',0,3.75,z+.02,1.1,.16,1.1).rotation.x=Math.PI/2;mesh(g,CYL,winMat,0,9.7,z+.02,.95,.14,.95).rotation.x=Math.PI/2;for(const y of [13.4])for(const [x,zz,r] of [[0,z+.03,0],[0,z-4.63,0],[tw/2+.03,z-2.3,1],[-tw/2-.03,z-2.3,1]]){const m=bx(g,1.3,2.2,.1,'#4a4038',x,y+.8,zz);if(r)m.rotation.y=Math.PI/2}
  for(const s of [-1,1]){bx(g,1.1,2.8,.1,winMat,s*(w/2+tw/2)/2,3.4,z-.57);for(let k=0;k<5;k++)bx(g,.1,3,1.1,winMat,s*(w/2+.03),3.6,-z+3+k*(d-9)/4)}
  for(let i=0;i<4;i++)cube(o,'plain',-2.6-i*.35,2.6+i*.35,-1.2-i*.02,.24-i*.16,z,z+.5+i*.4,'#b9b2a4')}
+/* Hospital São José, beside the church */
+const HOSP={x:52,z:-17,w:27,d:13,rot:CHURCH.face};
+{const {x,z,w,d,rot}=HOSP,y=H(x,z)+.15,o={x,z,f:frame3(x,y,z,rot)},W='#f6f5f0',G0='#2f8f7a',f=d/2;
+ cube(o,'plain',-w/2-.3,w/2+.3,-2.5,.12,-f-.3,f+.3,'#9a9184');cube(o,'plaster',-w/2,w/2,0,6.6,-f,f,W,.2);cube(o,'plain',-w/2-.05,w/2+.05,3.15,3.5,-f-.05,f+.05,G0);cube(o,'plain',-w/2-.12,w/2+.12,6.6,7.3,-f-.12,f+.12,G0);cube(o,'plaster',-3.6,3.6,0,8.6,f-1,f+.6,W,.2);
+ for(let i=0;i<8;i++){const u=-w/2+1.9+i*(w-3.8)/7;if(Math.abs(u)<4.4)continue;for(const v of [1,4.3])windowAt(o,u,v,f,1.7,1.35)}for(const s of [-1,1])for(const u of [-4,0,4])for(const v of [1,4.3])windowAt(o,u,v,w/2,1.5,1.35,s);
+ const g=grp(x,z,rot,y);bx(g,3.4,2.6,.1,winMat,0,1.35,f+.66);bx(g,.1,2.6,.14,'#e8e6df',0,1.35,f+.68);bx(g,7.4,.28,3.6,G0,0,3.05,f+2.3);for(const k of [-3.3,3.3])mesh(g,CYL,'#e8e8e8',k,1.5,f+3.8,.1,3,.1);
+ sign(g,'HOSPITAL SÃO JOSÉ',6.6,1,'#f6f5f0','#1d6b5a',0,4.3,f+.63);bx(g,.55,1.9,.12,G0,0,6.7,f+.66);bx(g,1.9,.55,.12,G0,0,6.7,f+.66);
+ // ambulance
+ const a=new THREE.Group();a.position.set(8.6,-.05,f+3.4);a.rotation.y=Math.PI/2;g.add(a);bx(a,2,1.7,3.4,'#f7f7f5',0,1.35,-.6);bx(a,1.95,1,1.5,'#f7f7f5',0,1,1.75);bx(a,1.8,.6,1,glassMat,0,1.75,1.35);bx(a,2.04,.22,5,'#c8402e',0,1.1,0);bx(a,1.2,.16,.4,sirenR,0,2.3,.6);for(const u of [-1,1])for(const v of [-1.5,1.6])mesh(a,WHEEL,'#1f1f22',u*.92,.36,v,.26,.36,.36);
+ obbCol(x,z,rot,w+.2,d+.2);const c=Math.cos(rot),q=Math.sin(rot);obbCol(x+8.6*c+(f+3.4)*q,z-8.6*q+(f+3.4)*c,rot,5,2.1);for(const k of [-3.3,3.3])circCol(x+k*c+(f+3.8)*q,z-k*q+(f+3.8)*c,.15);for(const u of [-10,0,10])for(const e of [4,12,20,28,36])reserve(x+u*c+(f+e)*q,z-u*q+(f+e)*c,5.5);BLD.push({x,z,w,d,face:rot,sp:'hospital'})}
 for(const b of chunks.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));g.computeVertexNormals();const m=new THREE.Mesh(g,BM[b.key]);m.castShadow=m.receiveShadow=true;scene.add(m);b.p=b.u=b.c=null}
 
 /* arched gymnasium beside the white complex */
-{const p=openSpot(-92,-396,13,3),g=grp(p.x,p.z,.62),y=[-9,9].map(a=>H(p.x+a,p.z));bx(g,18,8,22,'#f1eee6',0,.2,0);const R0=11.5,arc=new THREE.CylinderGeometry(R0,R0,22.6,20,1,false,-.9,1.8);arc.rotateX(-Math.PI/2);mesh(g,arc,'#b5553a',0,4.2-R0*Math.cos(.9),0).material.side=THREE.DoubleSide;for(let k=-3;k<4;k++)for(const f of [1,-1])bx(g,.9,2.2,.1,winMat,k*2.3,2.3,11.03*f);obbCol(p.x,p.z,.62,18,22)}
+{const p=openSpot(-92,-396,13,12),g=grp(p.x,p.z,.62),y=[-9,9].map(a=>H(p.x+a,p.z));bx(g,18,8,22,'#f1eee6',0,.2,0);const R0=11.5,arc=new THREE.CylinderGeometry(R0,R0,22.6,20,1,false,-.9,1.8);arc.rotateX(-Math.PI/2);mesh(g,arc,'#b5553a',0,4.2-R0*Math.cos(.9),0).material.side=THREE.DoubleSide;for(let k=-3;k<4;k++)for(const f of [1,-1])bx(g,.9,2.2,.1,winMat,k*2.3,2.3,11.03*f);obbCol(p.x,p.z,.62,18,22)}
 
 /* ================= Praça ================= */
 const TOWN_Y=H(0,0);
@@ -531,6 +550,15 @@ const STALL=(()=>{const x=3,z=7,rot=0,g=grp(x,z,rot);for(const [a,b] of [[-2.8,-
  const st=canvasTex(128,64,(c,W,Hh)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#f4f0e6':'#b8322a';c.fillRect(i*W/8,0,W/8,Hh)}});const rf=new THREE.Mesh(PRISM,new THREE.MeshLambertMaterial({map:st}));rf.scale.set(6.4,1.3,4.6);rf.position.y=2.8;rf.castShadow=true;g.add(rf);
  bx(g,5.4,1,.9,'#b07a4a',0,.5,1.2);for(let i=0;i<4;i++)mesh(g,SPH,'#7a4a2a',-1.8+i*1.2,1.15,1.2,.34,.28,.34);sign(g,'FESTA DO PINHÃO',4,.7,'#fff4d0','#7a3b1e',0,3.2,2.36);obbCol(x,z,rot,5.8,3.6);const f=5.4;return {x:x+Math.sin(rot)*f,z:z+Math.cos(rot)*f,nx:x,nz:z,rot}})();
 reserve(STALL.x,STALL.z,3);
+/* pinhão shop on the BR-282, just before the turn into town */
+const SHOP=(()=>{const p=openSpot(-262,-572,5,4.5),s=roadNear(p.x,p.z,null,true).s,br=(()=>{let b=null,d=1e9;for(const r of ROADS)if(r.k==='br')for(const q of r.samp){const e=Math.hypot(q.x-p.x,q.z-p.z);if(e<d){d=e;b=q}}return b})(),rot=Math.atan2(br.x-p.x,br.z-p.z),g=grp(p.x,p.z,rot),w='#a8703f';
+ bx(g,8.4,.5,5.4,'#8d8577',0,-.1,0);bx(g,8,2.9,.16,w,0,1.6,-2.4);for(const k of [-1,1])bx(g,.16,2.9,4.8,w,k*4,1.6,0);bx(g,8,1.05,.5,'#8a5a34',0,.65,1.9);for(const k of [-3.9,-1.3,1.3,3.9])bx(g,.18,2.9,.18,'#5a3a22',k,1.6,2.3);
+ const rf=mesh(g,PRISM,'#8f4a36',0,3.05,.2,6.8,1.5,9.4);rf.rotation.y=Math.PI/2;sign(g,'PINHÃO DA SERRA',6.4,1,'#fff4d0','#7a3b1e',0,2.75,2.62);sign(g,'COZIDO · ASSADO · CRU',4.4,.42,'#7a3b1e','#fff4d0',0,.7,2.17);
+ for(let i=0;i<6;i++){mesh(g,CYL,'#c9a56a',-3.2+i*1.28,.45,2.75,.4,.75,.4);mesh(g,SPH,'#6e3b1f',-3.2+i*1.28,.85,2.75,.37,.2,.37)}for(let i=0;i<5;i++)mesh(g,SPH,'#7a4a2a',-2.6+i*1.3,1.25,1.9,.2,.18,.2);
+ const c=Math.cos(rot),q=Math.sin(rot);obbCol(p.x+.5*q,p.z+.5*c,rot,8.6,6.2);
+ const T=(d,k=0)=>({x:p.x+q*d+c*k,z:p.z+c*d-q*k});const f=T(5.2),n=T(.9);
+ const tt0=T(6.5,-7.5),t=grp(tt0.x,tt0.z,rot);mesh(t,CYL,'#5a3a22',0,1.6,0,.1,3.2,.1);sign(t,'PINHÃO\n→',2.2,1.5,'#f2c230','#5a2010',0,3,.12);sign(t,'PINHÃO',2.2,1.5,'#f2c230','#5a2010',0,3,-.12,Math.PI);circCol(tt0.x,tt0.z,.2);
+ reserve(p.x,p.z,9);reserve(f.x,f.z,3);return {x:f.x,z:f.z,nx:n.x,nz:n.z,rot,cx:p.x,cz:p.z}})();
 
 /* ================= Gas stations, portal, signs ================= */
 function posto(x,z,pc){const s=roadNear(x,z).s,i=s.r.samp.indexOf(s),a=s.r.samp[Math.max(0,i-1)],b=s.r.samp[Math.min(s.r.samp.length-1,i+1)];const rot=Math.atan2(b.x-a.x,b.z-a.z);
@@ -565,20 +593,35 @@ function findFree(x,z,r,rd=0,n=900){for(let k=0;k<n;k++){const a=k*2.4,q=Math.sq
 const front=(b,d)=>({x:b.fx+Math.sin(b.face)*d,z:b.fz+Math.cos(b.face)*d});
 const keep=(s,r=2)=>{reserve(s.x,s.z,r);return s};
 const SP={};
-SP.vo=keep(spot(VO.fx,VO.fz,2,1),2.6);SP.voCar=keep(spot(SP.vo.x+7,SP.vo.z-4,1.6,2.4),4);
+SP.vo=keep(findFree(front(CHURCH,8).x,front(CHURCH,8).z,2),2.6);SP.voCar=keep(spot(SP.vo.x+3,SP.vo.z-6,1.4,2.2),4);
 SP.ctg=keep(findFree(front(CTG,7).x,front(CTG,7).z,2.5),4);SP.ctgHorse=keep(findFree(SP.ctg.x+5,SP.ctg.z+3,1.6),2.5);
 SP.market=keep(spot(MARKET.fx,MARKET.fz,1.4,2.4),4);
 SP.lurdes=keep(findFree(front(FARMB,5).x,front(FARMB,5).z,2),2.6);SP.farmCar=keep(findFree(front(FARMB,11).x,front(FARMB,11).z,3.4),4.5);SP.farmTr=keep(findFree(SP.farmCar.x+9,SP.farmCar.z+5,3),4);
 LENHA.forEach(b=>{const s=spot(b.fx,b.fz,1,2.2,160);b.dx=s.x;b.dz=s.z;reserve(s.x,s.z,3.5)});
-const PARKED=[['car',8,62,'#d8d8d4'],['pickup',-90,22,'#e6e6e2'],['car',-160,-20,'#9aa0a6'],['car',-300,-300,'#b8322a'],['car',-70,214,'#2f6fb0'],['pickup',-345,-500,'#3d4a3d'],['car',130,150,'#e8e6de'],['car',680,205,'#8a2f22']].map(([type,x,z,c])=>{const p=spot(x,z,1.1,2);reserve(p.x,p.z,3);return {type,p,c}});
+const START0=keep(spot(-376,-560,1.3,1.2),2),PARKED=[['car',START0.x-3.4,START0.z+6,'#2f6fb0'],['car',8,62,'#d8d8d4'],['pickup',-90,22,'#e6e6e2'],['car',-160,-20,'#9aa0a6'],['car',-300,-300,'#b8322a'],['car',-70,214,'#2f6fb0'],['pickup',-345,-500,'#3d4a3d'],['car',130,150,'#e8e6de'],['car',680,205,'#8a2f22']].map(([type,x,z,c],i)=>{const p=spot(x,z,i?1.1:2.9,2);reserve(p.x,p.z,3);return {type,p,c}});
 /* pocket football pitch, phone masts */
 {const y=(x,z)=>H(x,z);for(const s of [-1,1]){const x=671+s*38,z=1173,g=grp(x,z,0);for(const k of [-3.2,3.2]){mesh(g,CYL,'#f4f4f4',0,1.1,k,.06,2.3,.06);circCol(x,z+k,.15)}mesh(g,CYL,'#f4f4f4',0,2.25,0,.06,6.4,.06).rotation.x=Math.PI/2}reserve(671,1173,44);
  for(const [x0,z0,h] of [[944,-376,46],[-4,48,28]]){const p=findFree(x0,z0,2.2,2),g=grp(p.x,p.z,0);for(let k=0;k<h/4;k++)mesh(g,new THREE.CylinderGeometry(.5,.55,4,4),k%2?'#f0eee8':'#c23a2a',0,k*4+2,0,1.3-k*4/h,1,1.3-k*4/h).castShadow=k<8;for(let k=0;k<3;k++){const a=k*2.1;bx(g,.35,2.2,.2,'#f4f4f4',Math.cos(a)*.9,h-2,Math.sin(a)*.9).rotation.y=-a+Math.PI/2}circCol(p.x,p.z,1);reserve(p.x,p.z,3)}}
+/* ================= Mostra do Campo ================= */
+{const {x:X,z:Z}=FAIR;const arch=(x,z,rot)=>{const g=grp(x,z,rot);for(const k of [-1,1]){bx(g,.7,5.4,.7,'#8a5a34',k*4.4,2.6,0);const c=Math.cos(rot),q=Math.sin(rot);circCol(x+k*4.4*c,z-k*4.4*q,.55);for(let i=0;i<3;i++)bx(g,1.5,.7,.9,'#d9b65a',k*5.6,.35+i*.7,0).rotation.y=i*.1}bx(g,10.4,.5,.6,'#6b3f22',0,5.3,0);for(const f of [1,-1])sign(g,'MOSTRA DO CAMPO',8.6,1.5,'#1d6b3a','#fff4d0',0,4.35,.36*f,f>0?0:Math.PI);bx(g,8.6,1.5,.6,'#1d6b3a',0,4.35,0)};
+ arch(812,259.5,Math.atan2(-23,-9));
+ const stripe=c=>new THREE.MeshLambertMaterial({map:canvasTex(128,32,(g,W,Hh)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#f6f2e8':c;g.fillRect(i*W/8,0,W/8,Hh)}})});
+ const items=[['MEL','#d99a1e'],['QUEIJO SERRANO','#e9cf7a'],['ERVA-MATE','#4f7a35'],['ARTESANATO','#a8583a'],['VINHO E GELEIA','#6b2540'],['PINHÃO','#7a4a2a'],['MUDAS','#5f9a45'],['CHURRASCO','#8a3a22']],cols=['#b8322a','#1d6b3a','#2a5c94','#c98f2a'];
+ items.forEach(([n,c],i)=>{const sd=i%2?1:-1,x=X+sd*17,z=Z-24+Math.floor(i/2)*13,g=grp(x,z,-sd*Math.PI/2);for(const [a,b] of [[-2.4,-1.7],[2.4,-1.7],[-2.4,1.7],[2.4,1.7]])mesh(g,CYL,'#d8d8d4',a,1.3,b,.06,2.6,.06);const r=mesh(g,PRISM,stripe(cols[i%4]),0,2.6,0,5.6,1.1,4.4);r.castShadow=true;bx(g,4.6,.95,.8,'#b07a4a',0,.48,1.1);for(let k=0;k<6;k++)mesh(g,k%2?SPH:CYL,c,-1.9+k*.76,1.12,1.1,.22,k%2?.2:.34,.22);sign(g,n,3.6,.55,'#fff4d0','#5a2a16',0,2.45,1.95);obbCol(x,z,-sd*Math.PI/2,5,3.4);reserve(x,z,4)});
+ // stage
+ {const g=grp(X,Z+37,Math.PI);bx(g,12,1.1,6,'#7a5a3a',0,.55,0);bx(g,12,4.6,.2,'#2a3550',0,3.3,-2.9);for(const k of [-5.8,5.8])for(const b of [-2.8,2.8])bx(g,.2,5.6,.2,'#9aa0a4',k,2.8,b);bx(g,12.6,.2,6.6,'#c9ccce',0,5.7,0);sign(g,'MOSTRA DO CAMPO',9,1.4,'#2a3550','#ffd45c',0,4.2,-2.75);for(const k of [-4.8,4.8])bx(g,1.2,2.2,1,'#1c1c1f',k,2.2,2);obbCol(X,Z+37,0,12.4,6.4)}
+ // bunting
+ {const V=[],C=[],cc=new THREE.Color();for(let l=0;l<5;l++){const z=Z-24+l*12.5,n=22;for(let i=0;i<n;i++){const u=i/n,x0=X-14.5+29*u,y=t=>H(X,z)+5.2-1.3*4*t*(1-t),a=y(u),b=y((i+.7)/n);V.push(x0,a,z,x0+.92,b,z,x0+.46,(a+b)/2-.62,z);cc.set(cols[(i+l)%4]);for(let k=0;k<3;k++)C.push(cc.r,cc.g,cc.b)}for(const s of [-1,1]){const p=mesh(scene,CYL,'#d8d8d4',X+s*14.5,H(X+s*14.5,z)+2.6,z,.05,5.2,.05);circCol(X+s*14.5,z,.15)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})))}
+ for(const u of [-1,1])for(let i=0;i<3;i++)bx(scene,1.6,.8,.9,'#d9b65a',X+u*8.5,H(X+u*8.5,Z+31)+.4+(i===2?.8:0),Z+31+(i%2)*1.05);
+ SP.neusa=keep({x:X-5,z:Z-14},2.6);SP.fairTr=keep({x:X+5,z:Z-12},4);SP.pen={x:X,z:Z+17};reserve(X,Z-6,16);reserve(X,Z+14,17);reserve(X,Z+34,9)}
+/* round bales waiting beside the park lanes */
+const BALES=[[783,222],[748,222],[700,232],[690,290],[722,350],[770,376],[655,185],[620,150]].map(([x,z])=>{const p=spot(x,z,1.7,1.6,120);reserve(p.x,p.z,3);return p});
 /* serraria in the Área Industrial */
 SP.saw=findFree(1585,-655,15,4,1600);
 {const {x,z}=SP.saw,g=grp(x,z,0);for(const [a,b] of [[-10,-6],[10,-6],[-10,6],[10,6],[0,-6],[0,6]])mesh(g,CYL,'#6e4a2e',a,2.2,b,.2,6.4,.2);const rf=mesh(g,PRISM,'#a8adb0',0,5.2,0,14,2,22);rf.rotation.y=Math.PI/2;bx(g,6,1,1.4,'#777',0,.6,0);mesh(g,new THREE.CylinderGeometry(1,1,.1,20),'#bbb',0,1.4,0,1.1,1,1.1).rotation.x=Math.PI/2;boxCol(x-10.5,x+10.5,z-6.5,z+6.5);sign(g,'SERRARIA',6,1.1,'#f4ecd8','#5a3a26',0,4.6,6.4);
  for(let k=0;k<3;k++){const p=findFree(x+16,z-6+k*7,4,2,300),q=grp(p.x,p.z,0);for(let i=0;i<9;i++){const row=i<4?0:i<7?1:2,ix=i<4?i:i<7?i-4:i-7;mesh(q,CYL,'#a0703f',-1.8+ix*1.1+row*.55,.5+row*.9,0,.5,7,.5).rotation.x=Math.PI/2}boxCol(p.x-2.6,p.x+2.6,p.z-3.7,p.z+3.7)}
- SP.valdir=keep(findFree(x-4,z+11,1.6,1.5),2.4);const r=spot(x,z,1.8,3,200);SP.truck=keep(r,5)}
+ SP.juca=keep(findFree(x-4,z+11,1.6,1.5),2.4);const r=spot(x,z,1.8,3,200);SP.truck=keep(r,5)}
 
 /* ================= Fences, rodeio, corral ================= */
 const fencePosts=[],fenceRails=[];
@@ -587,6 +630,7 @@ function fence(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ro
  for(let i=0;i<n;i++){const xa=lerp(x0,x1,i/n),za=lerp(z0,z1,i/n),xb=lerp(x0,x1,(i+1)/n),zb=lerp(z0,z1,(i+1)/n);fenceRails.push([xa,H(xa,za),za,xb,H(xb,zb),zb])}
  boxCol(Math.min(x0,x1)-.3,Math.max(x0,x1)+.3,Math.min(z0,z1)-.3,Math.max(z0,z1)+.3)}
 {const c=CORRAL;fence(c.x0,c.z0,c.x1,c.z0);fence(c.x0,c.z1,c.x1,c.z1);fence(c.x0,c.z0,c.x0,c.z1);fence(c.x1,c.z0,c.x1,c.g0);fence(c.x1,c.g1,c.x1,c.z1)}
+{const {x,z}=FAIR,a=x-6,b=x+6,c=z+20.5,d=z+29;fence(a,c,b,c);fence(a,d,b,d);fence(a,c,a,d);fence(b,c,b,d)}
 SP.tonico={x:724,z:-775};SP.trHorse={x:724,z:-783};reserve(724,-779,8);reserve(750,-760,30);reserve(788,-740,26);
 {const ell=(rx,rz,step,col)=>{const n=Math.round(2*Math.PI*Math.sqrt((rx*rx+rz*rz)/2)/step),pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push([TRACK.cx+Math.cos(a)*rx,TRACK.cz+Math.sin(a)*rz])}
   pts.forEach((p,i)=>{const q=pts[(i+1)%n];fencePosts.push([p[0],H(p[0],p[1]),p[1]]);fenceRails.push([p[0],H(p[0],p[1]),p[1],q[0],H(q[0],q[1]),q[1]]);if(col){circCol(p[0],p[1],.9);circCol((p[0]+q[0])/2,(p[1]+q[1])/2,.9)}})};
@@ -695,6 +739,7 @@ const VT={
  police:{max:26.5,acc:8.5,brake:16,rev:7,turn:2.0,off:.72,len:4.4,wid:1.9},
  horse:{max:12,acc:7,brake:14,rev:2,turn:2.4,off:1,len:2.2,wid:1,horse:true},
  logtruck:{max:20,len:11,wid:2.5},
+ scooter:{max:9,len:1.9,wid:.8},
 };
 function wheel(p,r,w,x,y,z,list){const piv=new THREE.Group();piv.position.set(x,y,z);p.add(piv);const m=new THREE.Mesh(WHEEL,mat('#1f1f22'));m.scale.set(w,r,r);m.castShadow=true;piv.add(m);bx(m,1.05,.35,.35,'#bbb',0,0,0);list.push({piv,m,r,front:z>0});}
 function makeVehicleMesh(type,color){
@@ -721,6 +766,9 @@ function makeVehicleMesh(type,color){
   head(-.8,1.3,3.47);head(.8,1.3,3.47);tail(-1,1.1,-3.42);tail(1,1.1,-3.42);
   bed=new THREE.Group();bed.position.set(0,1.38,-1.1);g.add(bed);
   for(const z of [2.4,-1.4,-2.6])for(const sx of [-1,1])wheel(g,.55,.4,sx*1.1,.55,z,W);
+ }else if(type==='scooter'){
+  bx(g,.42,.12,.75,color,0,.42,.05);bx(g,.44,.5,.8,color,0,.62,-.5);bx(g,.34,.12,.72,'#2a1a14',0,.92,-.45);const sh=bx(g,.5,.8,.1,color,0,.75,.5);sh.rotation.x=-.25;bx(g,.06,.5,.06,'#999',0,1.1,.5);bx(g,.72,.05,.05,'#222',0,1.32,.44);bx(g,.2,.18,.1,headMat,0,1.18,.56);bx(g,.2,.1,.05,tailMat,0,.72,-.92);wheel(g,.24,.12,0,.24,.68,W);wheel(g,.24,.12,0,.24,-.62,W);
+  const m=makePerson({shirt:'#7a8a5a',pants:'#4a4238',hat:false,hair:'#e8e8e4',skin:'#d8a888',scarf:'#8a6a3a'});m.g.position.set(0,.02,-.42);g.add(m.g);m.legL.rotation.x=m.legR.rotation.x=-1.25;m.armL.rotation.x=m.armR.rotation.x=-1.15;mesh(m.hips,SPH,'#c8402e',0,.93,-.01,.21,.19,.22);bx(m.hips,.16,.09,.05,'#e8e8e4',0,.77,.16)
  }else if(type==='logtruck'){
   bx(g,2.4,1.8,2.2,color,0,1.85,4);bx(g,2.43,.7,2.25,glassMat,0,2.2,4.05);bx(g,2.2,.5,10.5,'#333',0,.9,0);
   for(let i=0;i<7;i++){const m=mesh(g,CYL,'#a0703f',-.8+(i%3)*.8+(i>2?.4:0)*(i<6?1:0),1.6+(i>2?.75:0)+(i>5?.75:0),-1.2,.42,7.5,.42);m.rotation.x=Math.PI/2}
@@ -758,9 +806,10 @@ function stepVehicle(v,thr,str,hb,dt){
  if(s>maxS)s=Math.max(maxS,s-8*dt);if(s<-p.rev)s=-p.rev;
  const fx=Math.sin(v.h),fz=Math.cos(v.h);
  if(!p.horse)s-=(H(v.x+fx*2,v.z+fz*2)-H(v.x-fx*2,v.z-fz*2))/4*9.8*.4*dt;
- v.steer+=(str-v.steer)*Math.min(1,dt*(p.horse?8:5));
+ if(p.horse||v.type==='police')v.steer+=(str-v.steer)*Math.min(1,dt*8);else{const back=Math.abs(str)<Math.abs(v.steer)||str*v.steer<0,rate=(back?6:3.3/(1+Math.abs(s)*.035))*dt;v.steer+=clamp(str-v.steer,-rate,rate)}
  const sp=Math.abs(s);
- const yr=p.horse?v.steer*p.turn*(.55+.45*Math.min(1,sp/5))/(1+sp*.02):v.steer*p.turn*Math.min(1,sp/3)/(1+sp*.025)*(s>=0?1:-1);
+ const gmax=(v.type==='truck'?6.5:v.type==='tractor'?7:v.type==='police'?10.5:9.5)*(hb?1.35:1),rad={truck:7.5,tractor:4.6,police:5.2,car:5.6,pickup:6.2}[v.type]||6;
+ const yr=p.horse?v.steer*p.turn*(.55+.45*Math.min(1,sp/5))/(1+sp*.02):v.steer*Math.min(sp/rad,gmax/Math.max(sp,1))*(s>=0?1:-1);
  v.h=wrapA(v.h-yr*dt);v.speed=s;
  v.x+=Math.sin(v.h)*s*dt;v.z+=Math.cos(v.h)*s*dt;
  collideVehicle(v);
@@ -777,7 +826,7 @@ function collideVehicle(v){
 }
 
 /* ================= Player ================= */
-const START=spot(-20,34,1.2,1);const P={x:START.x,z:START.z,y:0,vy:0,yaw:Math.atan2(32-START.x,-35-START.z),mode:'foot',veh:null,speed:0,down:0,air:false,mesh:makePerson({shirt:'#2f8a4c',pants:'#3a3a44',scarf:'#c42020',hatC:'#3a2414'})};
+const START=START0;const P={x:START.x,z:START.z,y:0,vy:0,yaw:Math.atan2(-364-START.x,-500-START.z),mode:'foot',veh:null,speed:0,down:0,air:false,mesh:makePerson({shirt:'#2f8a4c',pants:'#3a3a44',scarf:'#c42020',hatC:'#3a2414'})};
 scene.add(P.mesh.g);P.y=H(P.x,P.z);
 const cam={yaw:P.yaw,pitch:.3,dist:6,lastDrag:-9,shake:0,pos:new THREE.Vector3(),look:new THREE.Vector3(),init:false};
 function playerPos(){return P.mode==='veh'?{x:P.veh.x,z:P.veh.z}:{x:P.x,z:P.z}}
@@ -794,7 +843,7 @@ function nearestFreeVehicle(){let best=null,bd=1e9;for(const v of vehicles){if(v
 function interact(){
  if(state!=='play')return;
  if(P.mode==='veh'){if(active&&active.m.noExit&&active.m.noExit()){return}exitVehicle(false);return}
- if(P.down>0)return;const v=nearestFreeVehicle();if(!v)return;if(v.type==='police'){say(null,t('noPolice'),1800);return}
+ if(P.down>0)return;if(atShop()){buyPinhao();return}const v=nearestFreeVehicle();if(!v)return;if(v.type==='police'){say(null,t('noPolice'),1800);return}
  enterVehicle(v);
 }
 
@@ -828,6 +877,7 @@ function walkway(x,z,n,sd){const q=roadNear(x,z,null,true),r=q.r;if(!r)return []
  // keep the longest stretch that does not cross another street or a wall
  let best=[],cur=[];for(const p of l){if(free(p[0],p[1],.35)&&roadNear(p[0],p[1],r).d>4.4)cur.push(p);else cur=[];if(cur.length>best.length)best=[...cur]}return best}
 [[-50,45,1],[-49,45,-1],[60,90,1],[110,120,-1],[-140,10,1],[-190,-50,-1],[-240,-130,1],[-300,-250,-1],[-330,-420,1],[-20,205,1],[-60,216,-1],[-100,90,1],[30,120,-1],[-200,250,1],[180,130,1],[-440,-772,1]].forEach(([x,z,sd],i)=>{const w=walkway(x,z,14,sd);if(w.length>2)addPed([...w,...w.slice(1,-1).reverse()],i*7,1,PL[i%PL.length])});
+{const {x,z}=FAIR,p=[[x-11,z-24],[x+11,z-24],[x+11,z+16],[x-11,z+16]];for(let i=0;i<6;i++)addPed(i%2?p:[...p].reverse().map(([a,b])=>[a+(a<x?1.2:-1.2),b]),i*23+5,1,PL[i%6])}
 function updatePeds(dt){
  for(const p of peds){
   if(p.down>0){p.down-=dt;p.m.g.rotation.x=-Math.PI/2*Math.min(1,p.down*2);if(p.down<=0)p.m.g.rotation.x=0;continue}
@@ -847,6 +897,7 @@ const cows=[];
 function addCow(x,z,home,mission){const c=mission?makeCow(['#7a3a1e','#d8c8b0','#2a2420','#a8582a'][cows.length%4],'#efe6d8',true):makeCow('#f4f4f0','#222',false);
  cows.push({c,x,z,h:R()*6,home,mission,penned:false,tx:x,tz:z,wait:R()*4,start:{x,z},moo:5+R()*20})}
 {const q=findFree(FARM.x+45,FARM.z-40,14,4);for(let i=0;i<7;i++)addCow(q.x+(R()-.5)*24,q.z+(R()-.5)*24,{x:q.x,z:q.z,r:20},false)}
+for(let i=0;i<4;i++)addCow(FAIR.x-3.6+i*2.4,FAIR.z+24.5,{x:FAIR.x,z:FAIR.z+24.7,r:2.5},false);
 const HERD=[[785,-750],[792,-739],[778,-731],[798,-755],[784,-721],[802,-729]];
 HERD.forEach(([x,z])=>addCow(x,z,{x:788,z:-740,r:14},true));
 function inCorral(x,z){return x>CORRAL.x0+.5&&x<CORRAL.x1-1.5&&z>CORRAL.z0+.5&&z<CORRAL.z1-.5}
@@ -875,22 +926,54 @@ const CIDA={x:STALL.nx+Math.sin(STALL.rot)*2.6,z:STALL.nz+Math.cos(STALL.rot)*2.
 const givers={};
 function addGiver(id,x,z,h,look){const m=makePerson(look);m.g.position.set(x,H(x,z),z);m.g.rotation.y=h;scene.add(m.g);givers[id]=m}
 const at=(p,q,d)=>{const l=Math.hypot(q.x-p.x,q.z-p.z)||1;return [p.x+(q.x-p.x)/l*d,p.z+(q.z-p.z)/l*d,Math.atan2(p.x-q.x,p.z-q.z)]}; // stand d metres from the marker p, on the side of q, facing it
-addGiver('vo',...at(SP.vo,{x:VO.fx,z:VO.fz},1.5),{shirt:'#ddd',pants:'#3a2a1a',poncho:'#5a3a26',hatC:'#222',skin:'#e0b090'});
+addGiver('vo',...at(SP.vo,{x:CHURCH.fx,z:CHURCH.fz},1.5),{shirt:'#ddd',pants:'#3a2a1a',poncho:'#5a3a26',hatC:'#222',skin:'#e0b090'});
 addGiver('cida',CIDA.x,CIDA.z,STALL.rot,{shirt:'#d62d2d',pants:'#333',hat:false,hair:'#5a3a26'});
 addGiver('lurdes',...at(SP.lurdes,{x:FARMB.fx,z:FARMB.fz},1.8),{shirt:'#f4f4f0',pants:'#3b6fd1',hat:false,hair:'#888'});
+addGiver('neusa',SP.neusa.x-1.8,SP.neusa.z,Math.PI/2,{shirt:'#1d6b3a',pants:'#5a3a26',hatC:'#d9b65a',scarf:'#fff4d0'});
+addGiver('shop',SHOP.nx,SHOP.nz,SHOP.rot,{shirt:'#c98f2a',pants:'#333',hat:false,hair:'#2a1a10'});
 addGiver('tonico',...at(SP.tonico,{x:716,z:-776},1.8),{shirt:'#3b6fd1',pants:'#ddd0b0',poncho:'#8a3b2e'});
-addGiver('valdir',...at(SP.valdir,SP.saw,1.8),{shirt:'#e0a11b',pants:'#333',hatC:'#5a3a26'});
+addGiver('juca',...at(SP.juca,SP.saw,1.8),{shirt:'#e0a11b',pants:'#333',hatC:'#5a3a26'});
 addGiver('lauro',...at(SP.lauro,{x:TRACK.cx,z:TRACK.cz},1.8),{shirt:'#fff',pants:'#222',scarf:'#fff',hatC:'#111'});
 
 /* ================= Initial parked vehicles & traffic ================= */
 spawnVehicle('pickup',SP.voCar.x,SP.voCar.z,SP.voCar.h);
+spawnVehicle('tractor',SP.fairTr.x,SP.fairTr.z,Math.PI);
 spawnVehicle('horse',SP.ctgHorse.x,SP.ctgHorse.z,1);
 spawnVehicle('tractor',SP.farmTr.x,SP.farmTr.z,Math.PI);
 spawnVehicle('horse',SP.trHorse.x,SP.trHorse.z,Math.PI/2,'#3a2518');
 for(const {type,p,c} of PARKED)spawnVehicle(type,p.x,p.z,p.h,c);
 addTraffic('loop',0,1,'car','#c9ccd0',9);addTraffic('loop',420,1,'car','#7a8f6a',8.5);
 addTraffic('ja',200,1,'car','#a83228',10);addTraffic('ja',1100,-1,'pickup','#dcdcd8',10);addTraffic('ha',500,-1,'car','#e8e6de',9.5);addTraffic('ha',900,1,'tractor','#2f8a3c',5);
+const SCOOTER=addTraffic(['ja','loop','ha'][Math.floor(Math.random()*3)],Math.random()*900,1,'scooter','#4f9a94',6.5);SCOOTER.talk=2;
 addTraffic('br',300,1,'logtruck','#b8392c',19);addTraffic('br',1500,1,'car','#d6d6d6',25);addTraffic('br',2600,1,'pickup','#40566e',23);addTraffic('br2',500,1,'logtruck','#e8e6de',18);addTraffic('br2',1400,1,'car','#1f2a36',24);addTraffic('br2',2300,1,'logtruck','#e0a11b',17);addTraffic('br2',3100,1,'car','#b8b8b4',24);
+
+/* ================= Trovão, Campeiro and the old man ================= */
+/* they turn up in a different place every time the game starts */
+function nameTag(p,text,y){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(256,64,(g,W,Hh)=>{g.font='800 38px Nunito, Arial';g.textAlign='center';g.textBaseline='middle';g.lineWidth=9;g.strokeStyle='rgba(30,42,59,.9)';g.strokeText(text,W/2,Hh/2);g.fillStyle='#fff';g.fillText(text,W/2,Hh/2)}),depthWrite:false}));s.scale.set(2.4,.6,1);s.position.y=y;p.add(s);return s}
+const HAUNTS=[[-345,-575],[-20,20],[-60,210],[200,130],[-240,-330],[-420,300],[640,215]];
+const haunt=(()=>{const l=[...HAUNTS].sort(()=>Math.random()-.5);return ()=>{const [x,z]=l.pop();return findFree(x,z,1.6,1.5)}})();
+const trovao=(()=>{const p=haunt(),v=spawnVehicle('horse',p.x,p.z,Math.random()*6,'#54402f');v.name='Trovão';v.home={x:p.x,z:p.z};v.wait=2;v.tx=p.x;v.tz=p.z;bx(v.m.neck,.12,.3,.03,'#f2efe6',0,.92,.9);v.tag=nameTag(v.m.g,'Trovão',3.4);return v})();
+function wanderHorse(v,dt){v.wait-=dt;const pp=playerPos();if(v.wait<=0){v.wait=5+Math.random()*9;const a=Math.random()*6.28,r=6+Math.random()*24;v.tx=v.home.x+Math.cos(a)*r;v.tz=v.home.z+Math.sin(a)*r}
+ const dx=v.tx-v.x,dz=v.tz-v.z,near=Math.hypot(pp.x-v.x,pp.z-v.z)<7;const go=Math.hypot(dx,dz)>2&&!near;const want=1.7;v.boost=false;
+ if(!go&&Math.abs(v.speed)<.05){v.steer=0;v.speed=0;return}
+ stepVehicle(v,go&&v.speed<want?.4:go?0:0,go?clamp(-wrapA(Math.atan2(dx,dz)-v.h)*1.5,-1,1):0,false,dt)}
+const dog=(()=>{const p=haunt(),g=new THREE.Group(),c='#8a5f3a',w='#f0ece2';bx(g,.3,.32,.8,c,0,.5,0);bx(g,.32,.2,.3,w,0,.42,.3);const head=new THREE.Group();head.position.set(0,.72,.46);g.add(head);bx(head,.27,.26,.3,c,0,.05,.05);bx(head,.14,.13,.2,w,0,0,.27);bx(head,.06,.05,.04,'#1a1410',0,.04,.38);for(const k of [-1,1]){bx(head,.08,.18,.12,'#5a3a22',k*.15,.1,-.02);bx(head,.035,.04,.02,'#111',k*.07,.1,.205)}bx(g,.32,.07,.1,'#c42020',0,.62,.38);
+ const tail=new THREE.Group();tail.position.set(0,.62,-.4);g.add(tail);bx(tail,.07,.4,.07,w,0,.18,-.05).rotation.x=-.5;const legs=[];for(const [x,z] of [[-.1,.3],[.1,.3],[-.1,-.3],[.1,-.3]]){const l=new THREE.Group();l.position.set(x,.38,z);g.add(l);bx(l,.09,.38,.1,w,0,-.19,0);legs.push(l)}scene.add(g);nameTag(g,'Campeiro',1.35);
+ return {name:'Campeiro',g,legs,tail,head,x:p.x,z:p.z,h:0,sp:0,home:{x:p.x,z:p.z},tx:p.x,tz:p.z,wait:1,ph:0,talk:1,bark:4}})();
+function updateDog(dt){const d=dog,pp=playerPos(),pd=Math.hypot(pp.x-d.x,pp.z-d.z);d.wait-=dt;d.talk-=dt;d.bark-=dt;
+ // on foot he comes along; otherwise he patrols his corner
+ if(P.mode==='foot'&&pd<16){d.tx=pp.x;d.tz=pp.z;d.follow=true;if(pd<9){d.home.x=d.x;d.home.z=d.z}}else{if(d.follow){d.follow=false;d.wait=0}if(d.wait<=0){d.wait=3+Math.random()*6;const a=Math.random()*6.28,r=Math.random()*16;d.tx=d.home.x+Math.cos(a)*r;d.tz=d.home.z+Math.sin(a)*r}}
+ const dx=d.tx-d.x,dz=d.tz-d.z,L=Math.hypot(dx,dz),stop=d.follow?2.3:.8,want=L>stop?(d.follow?clamp((L-stop)*2,1.2,6.9):1.7):0;d.sp+=clamp(want-d.sp,-14*dt,9*dt);
+ if(L>.3)d.h+=wrapA(Math.atan2(dx,dz)-d.h)*Math.min(1,dt*7);d.x+=Math.sin(d.h)*d.sp*dt;d.z+=Math.cos(d.h)*d.sp*dt;let q=resolve(d.x,d.z,.35);d.x=q.x;d.z=q.z;
+ for(const o of [...vehicles,...traffic])if(Math.abs(o.x-d.x)<9&&Math.abs(o.z-d.z)<9)for(const [cx,cz,r] of vCircles(o)){const ex=d.x-cx,ez=d.z-cz,e=Math.hypot(ex,ez);if(e<r+.5&&e>.001){d.x=cx+ex/e*(r+.5);d.z=cz+ez/e*(r+.5)}}
+ d.ph+=dt*(d.sp>.2?6+d.sp*2.2:0);d.legs.forEach((l,i)=>l.rotation.x=d.sp>.2?Math.sin(d.ph+(i===0||i===3?0:Math.PI))*.6:0);d.tail.rotation.z=Math.sin(time*(d.follow?16:6))*(d.follow?.6:.25);d.g.position.set(d.x,H(d.x,d.z),d.z);d.g.rotation.y=d.h;d.g.visible=pd<260;
+ if(pd<5&&P.mode==='foot'){if(d.bark<=0){sfx('bark');d.bark=6+Math.random()*10}if(d.talk<=0&&!subBusy()){d.talk=45;say('🐕 Campeiro',tt(S.dogHi),3000)}}}
+function updateFriends(dt){updateDog(dt);const pp=playerPos();trovao.talk=(trovao.talk||0)-dt;trovao.tag.visible=trovao.driver!=='player';
+ if(trovao.driver==='player'){trovao.home.x=trovao.x;trovao.home.z=trovao.z}else if(P.mode==='foot'&&trovao.talk<=0&&Math.hypot(pp.x-trovao.x,pp.z-trovao.z)<6&&!subBusy()){trovao.talk=60;say('🐴 Trovão',tt(S.horseHi),3200)}
+ const o=SCOOTER;o.talk-=dt;if(o.talk<=0&&Math.hypot(pp.x-o.x,pp.z-o.z)<13&&!subBusy()){o.talk=30;sfx('beep');say('👴',tt(S.oldMan[Math.floor(Math.random()*S.oldMan.length)]),3400)}
+ if(P.pinhao>0)P.pinhao-=dt}
+const atShop=()=>P.mode==='foot'&&P.down<=0&&Math.hypot(P.x-SHOP.x,P.z-SHOP.z)<3.4;
+function buyPinhao(){if(P.pinhao>5){say('🧑‍🌾',tt(S.shopFull),2200);return}if(save.money<5){say('🧑‍🌾',tt(S.shopFree),3600)}else{addMoney(-5);say('🧑‍🌾',tt(S.shopOk),3600)}P.pinhao=90;sfx('ding')}
 
 /* ================= Collectibles ================= */
 const CUIAS=[[58,-52],[-760,390],[30,640],[700,235],[671,1160],[950,-366],[-165,-590],[355,580],[-915,-795],[1668,-440]].map(([x,z])=>{const p=findFree(x,z,1.4,1);return [p.x,p.z]});
@@ -920,6 +1003,7 @@ function sfx(k){if(!AC)return;
  else if(k==='flash'){tone(1800,.12,'square',.1);tone(1800,.12,'square',.1,.18)}
  else if(k==='beep'){tone(660,.15,'square',.12)}
  else if(k==='go'){tone(990,.5,'square',.14)}
+ else if(k==='bark'){tone(420,.09,'sawtooth',.16,0,210);tone(460,.1,'sawtooth',.16,.17,220)}
  else if(k==='clop'){noise(.05,.35,900)}
 }
 /* radio */
@@ -980,8 +1064,8 @@ let waypoint=null;
 
 /* ================= Missions ================= */
 let active=null,raceFreeze=false,frostTarget=0,frost=0,clockH=9;
-function ensureVehicle(type,x,z,h){let v=vehicles.find(q=>q.type===type&&!q.driver&&!q.ai&&Math.hypot(q.x-x,q.z-z)<30);if(!v){v=spawnVehicle(type,x,z,h)}trimVehicles();return v}
-function trimVehicles(){while(vehicles.length>18){const pp=playerPos();let far=null,fd=0;for(const v of vehicles){if(v.driver||v.ai)continue;const d=Math.hypot(v.x-pp.x,v.z-pp.z);if(d>fd){fd=d;far=v}}if(!far||fd<80)break;removeVehicle(far)}}
+function ensureVehicle(type,x,z,h){let v=vehicles.find(q=>q.type===type&&!q.name&&!q.driver&&!q.ai&&Math.hypot(q.x-x,q.z-z)<30);if(!v){v=spawnVehicle(type,x,z,h)}trimVehicles();return v}
+function trimVehicles(){while(vehicles.length>21){const pp=playerPos();let far=null,fd=0;for(const v of vehicles){if(v.driver||v.ai||v.name)continue;const d=Math.hypot(v.x-pp.x,v.z-pp.z);if(d>fd){fd=d;far=v}}if(!far||fd<80)break;removeVehicle(far)}}
 const inV=v=>P.mode==='veh'&&P.veh===v;
 const near=(x,z,r)=>{const p=playerPos();return Math.hypot(p.x-x,p.z-z)<r};
 const BLUE='#5ab0ff',YEL='#FFD45C',GRN='#7CE07C',ORG='#ff9b3d';
@@ -996,7 +1080,7 @@ function trackPt(th,off=0){const c=Math.cos(th),s=Math.sin(th);let nx=c/TRACK.rx
 const MISSIONS=[
 {id:'chimarrao',num:'1',who:'Vô Tito',g:[SP.vo.x,SP.vo.z],pay:120,
  title:["Grandpa's Chimarrão","O Chimarrão do Vô"],
- intro:["Bah, tchê! The roda de chimarrão at the CTG starts soon and I forgot the thermos of hot water! Take my pickup and bring it there before the water cools down. Chimarrão water must be hot but never boiling: about 70 °C.","Bah, tchê! A roda de chimarrão no CTG já vai começar e eu esqueci a térmica com água quente! Pega a minha caminhonete e leva lá antes que a água esfrie. A água do chimarrão tem que ser quente, mas nunca fervendo: uns 70 °C."],
+ intro:["Bah, tchê! I came to church and lost track of time. The roda de chimarrão at the CTG starts soon and I forgot the thermos of hot water! Take my pickup and bring it there before the water cools down. Chimarrão water must be hot but never boiling: about 70 °C.","Bah, tchê! Vim na igreja e perdi a hora. A roda de chimarrão no CTG já vai começar e eu esqueci a térmica com água quente! Pega a minha caminhonete e leva lá antes que a água esfrie. A água do chimarrão tem que ser quente, mas nunca fervendo: uns 70 °C."],
  fact:["Chimarrão is erva-mate in a cuia (a gourd), sipped through a metal straw called a bomba. It goes around the roda from hand to hand, and you only say “obrigado” when you don't want any more!","O chimarrão é erva-mate na cuia, tomado pela bomba. Ele passa de mão em mão na roda, e só se diz “obrigado” quando não se quer mais!"],
  failWhy:["The water got cold. The mate will taste lavado (weak)!","A água esfriou. O mate vai ficar lavado!"],
  start(d){d.v=ensureVehicle('pickup',SP.voCar.x,SP.voCar.z,SP.voCar.h);d.temp=86},
@@ -1042,7 +1126,7 @@ const MISSIONS=[
  objective(d){const n=d.n||0;return P.mode!=='veh'?tt([`Ride the horse, then herd the cows: ${n}/6`,`Monte no cavalo e toque as vacas: ${n}/6`]):tt([`Drive the cows into the mangueira: ${n}/6`,`Toque as vacas para a mangueira: ${n}/6`])},
  timer:d=>d.time,
  targets(d){const l=[{x:CORRAL.x1+1,z:CC0.z,c:YEL,r:3}];if(P.mode!=='veh')l.push({x:d.h.x,z:d.h.z,c:BLUE,r:1.4});cows.forEach(k=>{if(k.mission&&!k.penned)l.push({x:k.x,z:k.z,c:ORG,r:1.2})});return l}},
-{id:'lenha',num:'5',who:'Seu Valdir',g:[SP.valdir.x,SP.valdir.z],pay:280,
+{id:'lenha',num:'5',who:'Seu Juca',g:[SP.juca.x,SP.juca.z],pay:280,
  title:["Firewood for the Frost","Lenha pra Geada"],
  intro:["A cold front is coming! Tonight there will be geada (frost), and maybe even snow on the Serra. Take the truck full of firewood to 3 families out in the countryside so they can light their fogão a lenha.","Vem aí uma frente fria! Hoje à noite vai ter geada, e quem sabe até neve na Serra. Leva o caminhão cheio de lenha para 3 famílias no interior, pra elas acenderem o fogão a lenha."],
  fact:["The Serra Catarinense is one of the coldest places in Brazil. In winter, frost covers the fields many mornings and in some years it even snows. The fogão a lenha (wood stove) warms the kitchen, cooks the food and heats the water for chimarrão.","A Serra Catarinense é um dos lugares mais frios do Brasil. No inverno a geada cobre os campos muitas manhãs e em alguns anos até neva. O fogão a lenha esquenta a cozinha, cozinha a comida e aquece a água do chimarrão."],
@@ -1079,6 +1163,20 @@ const MISSIONS=[
  objective(d){return t('lapPos',Math.min(3,Math.floor(d.cp/8)+1),d.pos||1)},
  targets(d){if(d.cp>=24)return [];const p=trackPt(TH0+(d.cp+1)*Math.PI*2/8);return [{x:p.x,z:p.z,c:YEL,r:6}]},
  cleanup(d){raceFreeze=false;d.npc.forEach(n=>scene.remove(n.hm.g));if(d.h){d.h.ai=null;if(P.veh===d.h&&state!=='x'){}}}},
+{id:'mostra',num:'7',who:'Dona Neusa',g:[SP.neusa.x,SP.neusa.z],pay:320,
+ title:["Hay for the Mostra do Campo","Feno pra Mostra do Campo"],
+ intro:["Welcome to the Mostra do Campo! The cattle on show have eaten all their hay and the judges arrive soon. Take the tractor and pick up the 8 round bales left beside the lanes of the Parque de Exposições, then bring them to the animal pen here in the fair.","Bem-vindo à Mostra do Campo! O gado da exposição comeu todo o feno e os jurados já estão chegando. Pega o trator, junta os 8 rolos de feno que ficaram na beira das ruas do Parque de Exposições e traz pro curral aqui da feira."],
+ fact:["The stone gate at the entrance of the town welcomes everyone to “Bocaina do Sul, Terra da Mostra do Campo”. At rural shows like this one, farming families show their animals and machines and sell cheese, honey, erva-mate and crafts.","O portal de pedra na entrada da cidade recebe todo mundo em “Bocaina do Sul, Terra da Mostra do Campo”. Em feiras rurais como esta, as famílias do campo mostram seus animais e máquinas e vendem queijo, mel, erva-mate e artesanato."],
+ failWhy:["Too late! The judges found hungry cows.","Tarde demais! Os jurados encontraram as vacas com fome."],
+ start(d){d.v=ensureVehicle('tractor',SP.fairTr.x,SP.fairTr.z,Math.PI);d.time=330;d.got=0;d.rack=new THREE.Group();bx(d.rack,2.1,.12,2,'#7a5a3a',0,.75,-2.5);d.v.m.g.add(d.rack);
+  d.items=BALES.map(b=>{const g=grp(b.x,b.z,b.h);mesh(g,CYL,'#d9b65a',0,.75,0,.75,1.3,.75).rotation.z=Math.PI/2;mesh(g,CYL,'#b8923e',0,.75,0,.3,1.33,.3).rotation.z=Math.PI/2;return {x:b.x,z:b.z,g}})},
+ update(d,dt){d.time-=dt;if(d.time<=0)return {ok:false};
+  if(inV(d.v))for(const it of d.items)if(!it.got&&near(it.x,it.z,5)){it.got=true;scene.remove(it.g);const i=d.got++;mesh(d.rack,CYL,'#d9b65a',-.52+(i%2)*1.04,1.25+Math.floor(i/4)*.85,-3+Math.floor((i%4)/2)*.95,.45,.95,.45).rotation.z=Math.PI/2;sfx('ding')}
+  if(d.got>=8&&inV(d.v)&&near(SP.pen.x,SP.pen.z,5))return {ok:true}},
+ objective(d){return !inV(d.v)?tt(["Climb on the fair's tractor","Suba no trator da feira"]):d.got<8?tt([`Pick up the hay bales around the park: ${d.got}/8`,`Junte os rolos de feno pelo parque: ${d.got}/8`]):tt(["Take the hay to the animal pen at the fair","Leve o feno ao curral da feira"])},
+ timer:d=>d.time,
+ targets(d){return !inV(d.v)?[{x:d.v.x,z:d.v.z,c:BLUE,r:1.8}]:d.got<8?d.items.filter(i=>!i.got).map(i=>({x:i.x,z:i.z,c:GRN,r:1.6})):[{x:SP.pen.x,z:SP.pen.z,c:YEL,r:3.5}]},
+ cleanup(d){d.items.forEach(i=>scene.remove(i.g));d.v.m.g.remove(d.rack)}},
 ];
 function startMission(m){active={m,d:{}};m.start(active.d);sfx('ding');banner(tt(m.title),'',YEL,2200)}
 function endMission(ok,why){const m=active.m,d=active.d;if(m.cleanup)m.cleanup(d);active=null;
@@ -1129,7 +1227,7 @@ function paintMap(){const g=MAPC.getContext('2d'),W=MAPC.width;g.fillStyle='#5c7
  g.strokeStyle='#c79a6b';g.lineWidth=20;g.beginPath();g.ellipse(TRACK.cx,TRACK.cz,TRACK.rx,TRACK.rz,0,0,7);g.stroke();
  const ord=['path','track','dirt','pav','as','br'],rs=[...ROADS].sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k));for(const r of rs)line(r.samp,'rgba(30,34,42,.75)',r.w+4);for(const r of rs)line(r.samp,{br:'#ffc94d',as:'#ffffff',pav:'#f1ece0',dirt:'#dcb98c',track:'#c9a577',path:'#d9d0bd'}[r.k],r.w+(r.k==='br'?1:.5));
  g.strokeStyle='#4a3a2c';g.lineWidth=.8;for(const b of BLD){if(!b.face&&b.face!==0||b.w===undefined)continue;g.save();g.translate(b.x,b.z);g.rotate(-b.face);g.fillStyle=b.sp?'#e07a4a':'#cdb59a';g.fillRect(-b.w/2,-b.d/2,b.w,b.d);g.strokeRect(-b.w/2,-b.d/2,b.w,b.d);g.restore()}g.restore()}
-const PLACES=[[10,-30],[PINHAL.x,PINHAL.z],[FARM.x,FARM.z],[SP.saw.x,SP.saw.z],[TRACK.cx,TRACK.cz],[CC0.x,CC0.z],[944,-376],[CTG.x,CTG.z],[MARKET.x,MARKET.z],[-1050,-860],[POSTO1.x,POSTO1.z],[-760,426],[671,1173]];
+const PLACES=[[10,-30],[PINHAL.x,PINHAL.z],[FARM.x,FARM.z],[SP.saw.x,SP.saw.z],[TRACK.cx,TRACK.cz],[CC0.x,CC0.z],[944,-376],[CTG.x,CTG.z],[MARKET.x,MARKET.z],[-1050,-860],[POSTO1.x,POSTO1.z],[-760,426],[671,1173],[FAIR.x+40,FAIR.z-20],[HOSP.x+150,HOSP.z-45],[SHOP.cx+60,SHOP.cz-30]];
 const mini=$('mini'),mctx=mini.getContext('2d');
 function mapTargets(){if(active)return active.m.targets(active.d);return MISSIONS.map(m=>({x:m.g[0],z:m.g[1],c:save.done.includes(m.id)?GRN:YEL,label:m.num}))}
 function drawMini(){
@@ -1142,6 +1240,7 @@ function drawMini(){
   if(label&&!edge){mctx.fillStyle='#1E2A3B';mctx.font='800 15px Nunito, Arial';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillText(label,C+a,C+b+1)}};
  if(policeV){dot(policeV.x,policeV.z,(Math.floor(performance.now()/250)%2)?'#ff3a3a':'#3a6aff','',true)}
  for(const m of mapTargets())dot(m.x,m.z,m.c,m.label,!m.label&&(m.r||2)<1.5);
+ for(const f of [trovao,dog,SCOOTER])if(f.driver!=='player'){const [a,b]=toM(f.x,f.z);if(Math.hypot(a,b)<C-12){mctx.font='20px sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillText(f===trovao?'🐴':f===dog?'🐕':'🛵',C+a,C+b)}}
  if(waypoint)dot(waypoint.x,waypoint.z,'#c77dff','',false);
  const hd=P.mode==='veh'?P.veh.h:P.yaw;const ang=phi+Math.atan2(Math.cos(hd),Math.sin(hd));
  mctx.save();mctx.translate(C,C);mctx.rotate(ang);mctx.fillStyle='#fff';mctx.strokeStyle='#1E2A3B';mctx.lineWidth=3;mctx.beginPath();mctx.moveTo(14,0);mctx.lineTo(-9,-9);mctx.lineTo(-4,0);mctx.lineTo(-9,9);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
@@ -1151,7 +1250,7 @@ const mapc=$('mapc'),bctx=mapc.getContext('2d');
 function drawBigMap(){const W=mapc.width,k=W/MAPC.width;bctx.drawImage(MAPC,0,0,W,W);
  bctx.font='800 25px Nunito, Arial';bctx.textAlign='center';PLACES.forEach(([x,z],i)=>{const [a,b]=w2m(x,z);bctx.lineWidth=6;bctx.strokeStyle='rgba(0,0,0,.7)';const n=tt(S.places[i]);bctx.strokeText(n,a*k,b*k-22);bctx.fillStyle='#fff';bctx.fillText(n,a*k,b*k-22)});
  const dot=(x,z,col,label,r=15)=>{const [a,b]=w2m(x,z);bctx.fillStyle=col;bctx.strokeStyle='#1E2A3B';bctx.lineWidth=3;bctx.beginPath();bctx.arc(a*k,b*k,r,0,7);bctx.fill();bctx.stroke();if(label){bctx.fillStyle='#1E2A3B';bctx.font='800 22px Nunito, Arial';bctx.fillText(label,a*k,b*k+8)}};
- for(const m of mapTargets())dot(m.x,m.z,m.c,m.label,m.label?18:9);if(waypoint)dot(waypoint.x,waypoint.z,'#c77dff','',14);
+ for(const m of mapTargets())dot(m.x,m.z,m.c,m.label,m.label?18:9);for(const f of [trovao,dog,SCOOTER]){const [a,b]=w2m(f.x,f.z);bctx.font='30px sans-serif';bctx.fillText(f===trovao?'🐴':f===dog?'🐕':'🛵',a*k,b*k+10)}if(waypoint)dot(waypoint.x,waypoint.z,'#c77dff','',14);
  const pp=playerPos();const hd=P.mode==='veh'?P.veh.h:P.yaw;const [a,b]=w2m(pp.x,pp.z);bctx.save();bctx.translate(a*k,b*k);bctx.rotate(Math.atan2(Math.cos(hd),Math.sin(hd)));bctx.fillStyle='#fff';bctx.strokeStyle='#1E2A3B';bctx.lineWidth=3;bctx.beginPath();bctx.scale(1.6,1.6);bctx.moveTo(13,0);bctx.lineTo(-8,-8);bctx.lineTo(-3,0);bctx.lineTo(-8,8);bctx.closePath();bctx.fill();bctx.stroke();bctx.restore()}
 mapc.addEventListener('pointerdown',e=>{const r=mapc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*WS+WX0,z=(e.clientY-r.top)/r.height*WS+WZ0;
  if(waypoint&&Math.hypot(waypoint.x-x,waypoint.z-z)<25)waypoint=null;else{waypoint={x,z};say(null,t('wp'),1200)}drawBigMap()});
@@ -1184,7 +1283,7 @@ const joy={x:0,y:0,id:null};const tRun={on:false},tJump={on:false};
  const up=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;K.style.transform=''};J.addEventListener('pointerup',up);J.addEventListener('pointercancel',up);
  $('tE').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();interact()});$('tRadio').addEventListener('pointerdown',e=>{e.preventDefault();cycleRadio()});
  const hold=(id,o)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();o.on=true;b.classList.add('on');if(o===tJump)jumpEdge=true});const u=()=>{o.on=false;b.classList.remove('on')};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('pointerleave',u)};hold('tRun',tRun);hold('tJump',tJump)}
-function axes(){let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);if(joy.id!==null){ix=joy.x;iy=joy.y}return {ix,iy,run:keys.ShiftLeft||keys.ShiftRight||tRun.on,hb:keys.Space||tJump.on}}
+function axes(){let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);if(joy.id!==null){ix=P.mode==='veh'?Math.sign(joy.x)*Math.abs(joy.x)**1.6:joy.x;iy=joy.y}return {ix,iy,run:keys.ShiftLeft||keys.ShiftRight||tRun.on,hb:keys.Space||tJump.on}}
 
 /* ================= Player update ================= */
 let hoofT=0,lastPrompt='';
@@ -1197,7 +1296,7 @@ function updatePlayer(dt){
    const fx=Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=-fz,rz=fx;let mx=fx*iy+rx*ix,mz=fz*iy+rz*ix;const mag=Math.min(1,Math.hypot(mx,mz));
    P.moveFwd=Math.max(0,iy);
    if(mag>.05){P.yaw+=wrapA(Math.atan2(mx,mz)-P.yaw)*Math.min(1,dt*12)}
-   const tgt=mag>.05?(run?6.6:3.3)*mag:0;P.speed+=clamp(tgt-P.speed,-20*dt,14*dt);
+   const tgt=mag>.05?(run?(P.pinhao>0?8.6:6.6):3.3)*mag:0;P.speed+=clamp(tgt-P.speed,-20*dt,14*dt);
    P.x+=Math.sin(P.yaw)*P.speed*dt;P.z+=Math.cos(P.yaw)*P.speed*dt;
    if(jumpEdge&&!P.air){P.vy=5.6;P.air=true}
   }
@@ -1208,7 +1307,7 @@ function updatePlayer(dt){
   r=resolve(P.x,P.z,.42);P.x=r.x;P.z=r.z;
   g.g.position.set(P.x,P.y,P.z);g.g.rotation.y=P.yaw;animPerson(g,dt,P.speed);
   // prompt
-  const v=nearestFreeVehicle();setPrompt(v&&P.down<=0?tt(S.enter[v.type==='police'?'car':v.type]||S.enter.car):'');
+  const v=nearestFreeVehicle();if(atShop())setPrompt(tt(S.shopE));else setPrompt(v&&P.down<=0?tt(S.enter[v.type==='police'?'car':v.type]||S.enter.car):'');
  }else{
   const v=P.veh;let thr=iy,str=ix;if(raceFreeze){thr=0;str=0}
   if(v.p.horse){v.boost=run&&v.stam>2&&thr>0&&!raceFreeze;v.stam=clamp(v.stam+(v.boost?-22:12)*dt,0,100);if(jumpEdge&&v.jy===0&&!raceFreeze)v.vy=5.2}
@@ -1290,8 +1389,8 @@ let giverLock=null,time=0;
 function update(dt){
  time+=dt;
  updatePlayer(dt);
- for(const v of vehicles){if(v.driver||v===policeV)continue;if(Math.abs(v.speed)>.05)stepVehicle(v,0,0,true,dt)}
- updatePolice(dt);updateTraffic(dt);updatePeds(dt);updateCows(dt);
+ for(const v of vehicles){if(v.driver||v===policeV)continue;if(v.home){wanderHorse(v,dt);continue}if(Math.abs(v.speed)>.05)stepVehicle(v,0,0,true,dt)}
+ updateFriends(dt);updatePolice(dt);updateTraffic(dt);updatePeds(dt);updateCows(dt);
  for(const v of vehicles)syncVehicle(v,dt);
  // missions
  const pp=playerPos();
@@ -1347,7 +1446,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 }
 groundImg.src='./bocaina-ground.webp';try{await groundImg.decode();groundTex.needsUpdate=true}catch(e){}
 if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
-paintMap();updateTrees(0,0,true);
+paintMap();updateTrees(P.x,P.z,true);
 $('loading').remove();setState('start');requestAnimationFrame(frame);
 </script>
 </body>
