@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cidade Aberta: Osasco</title>
+<meta name="description" content="Um jogo 3D de mundo aberto em Osasco, São Paulo: explore a cidade com o Bob a pé, de bicicleta, moto ou carro.">
+<meta name="claude:search" content="Cidade Aberta: Osasco, a kid-friendly 3D open-world driving and adventure game set in Osasco, São Paulo, Brazil, in Portuguese and English. Play as Bob: walk, or ride bikes, motorcycles, cars and a Kombi on a 1:1 map of the real city with its calçadão, railway, viaducts and the Tietê river. Eight missions about local culture: hot dog delivery, motoboy for a day, the 1910 airplane, volleyball match day, catch the train, a bike race and a park clean-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./city-engine/engine.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading">Montando Osasco…<br>Building Osasco…</div>
+<script type="module">
+const box=document.getElementById('loading');
+try{
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js'),import('./osasco/city.js'),import('./osasco/data.js')]);
+ await startCity(city,data,{ground:'./osasco/ground.webp',far:'./osasco/far.webp'});
+ box.remove();
+}catch(e){console.error(e);box.innerHTML='Não foi possível abrir o jogo em 3D. Atualize a página ou tente outro navegador.<br><br>The 3D game could not start. Reload the page or try another browser.'}
+</script>
+</body>
+</html>
