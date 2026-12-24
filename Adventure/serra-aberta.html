@@ -169,8 +169,8 @@ body.touch #sub{bottom:170px;font-size:16px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import D from './bocaina-data.js?v=e2563460';
-import {createNav,makeGraph} from './city-engine/nav.js?v=e2563460';
+import D from './bocaina-data.js?v=7c1c93f3';
+import {createNav,makeGraph} from './city-engine/nav.js?v=7c1c93f3';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -363,7 +363,7 @@ function spot(x,z,off=2.6,clear=1.8,rmax=90){let best=null,bd=1e9;for(const r of
 /* ================= Ground mesh ================= */
 const groundImg=new Image();const groundPx={d:null,n:512};
 const groundTex=new THREE.Texture(groundImg);groundTex.colorSpace=THREE.SRGBColorSpace;groundTex.anisotropy=8;groundTex.flipY=false;
-const farTex=new THREE.TextureLoader().load('./bocaina-far.webp?v=e2563460');farTex.colorSpace=THREE.SRGBColorSpace;farTex.flipY=false;
+const farTex=new THREE.TextureLoader().load('./bocaina-far.webp?v=7c1c93f3');farTex.colorSpace=THREE.SRGBColorSpace;farTex.flipY=false;
 const nr=rng(5);
 const detailTex=canvasTex(512,512,(g,W)=>{g.fillStyle='rgb(128,128,128)';g.fillRect(0,0,W,W);for(let i=0;i<26000;i++){const v=nr()<.5?40+nr()*50:150+nr()*90,x=nr()*W,y=nr()*W,l=2+nr()*6,a=nr()*6.3;g.strokeStyle=`rgba(${v},${v},${v*.9},.35)`;g.lineWidth=.8+nr()*1.2;for(const ox of [0,-W,W]){g.beginPath();g.moveTo(x+ox,y);g.lineTo(x+ox+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}}},true);detailTex.colorSpace=THREE.NoColorSpace;
 const detailShader=sh=>{sh.uniforms.det={value:detailTex};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position.xz;');
@@ -1456,7 +1456,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  updateAudio(dt);
  renderer.render(scene,camera);
 }
-groundImg.src='./bocaina-ground.webp?v=e2563460';try{await groundImg.decode();groundTex.needsUpdate=true}catch(e){}
+groundImg.src='./bocaina-ground.webp?v=7c1c93f3';try{await groundImg.decode();groundTex.needsUpdate=true}catch(e){}
 if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
 paintMap();updateTrees(P.x,P.z,true);
 $('loading').remove();setState('start');requestAnimationFrame(frame);

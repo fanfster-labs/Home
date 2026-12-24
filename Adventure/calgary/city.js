@@ -1,6 +1,6 @@
 /* Calgary, Alberta: everything that is particular to this city. Text pairs are [English, French].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import FR from '../city-engine/fr.js?v=e2563460';
+import FR from '../city-engine/fr.js?v=7c1c93f3';
 const W='#f4f4f0',RED='#c8202c',HAT='#f6f3ea';
 const L={tower:[61,188],saddle:[831,956],bow:[144,-209],library:[629,59],hall:[462,-7],municipal:[523,61],music:[760,155],dome:[-106,-589],grand:[599,1357],sunnyside:[-1432,-1126],cityHall:[500,-34],stampede:[404,815]};
 const RIDE={wheel:null,cabins:[],carousel:null,hills:null};
