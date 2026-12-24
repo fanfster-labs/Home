@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fanfster Labs</title>
-<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, adventure, and countryballs, each with a play card, including Countryball Zoo, where countryballs visit and you bring each its national animal and build the right habitat, Serra Aberta, a 3D open-world adventure in the Brazilian town of Bocaina do Sul with missions about local traditions, Countryball Diplomats, a 3D countryball game across the Americas where you win territories with trade deals, races, quizzes and votes instead of fighting, a countryball postman game where you fly letters to capital cities, a times-table drum circle that turns multiples into rhythms, a 3D catapult physics game, a countryball endless runner countryball chess against the computer and a countryball map puzzle about neighbouring countries. Works like a playful kids' game portal or arcade lobby.">
+<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, adventure, and countryballs, each with a play card, including Countryball Zoo, where countryballs visit and you bring each its national animal and build the right habitat, Serra Aberta, a 3D open-world adventure in the Brazilian town of Bocaina do Sul with missions about local traditions, Open City Calgary, a 3D open-world adventure in Calgary, Canada, with Stampede pancakes, the C-Train and a lost beaver, Countryball Diplomats, a 3D countryball game across the Americas where you win territories with trade deals, races, quizzes and votes instead of fighting, a countryball postman game where you fly letters to capital cities, a times-table drum circle that turns multiples into rhythms, a 3D catapult physics game, a countryball endless runner countryball chess against the computer and a countryball map puzzle about neighbouring countries. Works like a playful kids' game portal or arcade lobby.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -190,7 +190,8 @@ const rooms=[
   {t:'Sunback',g:'☀',a:'#6E8B3D',u:'Home/Nature/sunback.html',d:'Live one backyard day as a fence lizard in 3D: bask in the sun, hunt bugs, hide from hawks and find shelter by dark.',n:1},
   {t:'Catapult Lab',g:'☄',a:'#B5541C',u:'Home/Physics/catapult-lab.html',d:'Build a 3D siege: pick a trebuchet, mangonel, ballista or giant slingshot, your ammo and a target, then beat gravity, air drag and wind, by day or by night.',n:1},
   {t:'Cube Coach 3D',g:'▦',a:'#E8590C',u:'Home/Puzzles/rubiks-cube.html',d:'Learn to solve a real Rubik\'s Cube in 3D, one move at a time with the layer-by-layer method, or race the clock in Challenge mode. Ten languages.',n:1}]},
- {id:'adventure',name:'Adventure',blurb:'Explore a whole town in 3D, take on missions and learn its traditions.',c:'#2F6B3A',games:[
+ {id:'adventure',name:'Adventure',blurb:'Explore real places in 3D, take on missions and learn their traditions.',c:'#2F6B3A',games:[
+  {t:'Open City Calgary',g:'🤠',a:'#C8102E',u:'Home/Adventure/calgary.html',d:'Explore a 1:1 map of downtown Calgary with Gordie, on foot, by bike, motorcycle, car or pickup truck: Stampede pancakes, a race against the C-Train, game night at the Saddledome, a bike race over the Peace Bridge and a lost beaver. English and French.',n:1},
   {t:'Serra Aberta',g:'⛰',a:'#2F6B3A',u:'Home/Adventure/serra-aberta.html',d:'Drive, walk and ride a horse around a 1:1 map of the real Bocaina do Sul, in the cold Serra Catarinense: chimarrão, pinhão, mountain cheese, a cattle drive, a frosty night, a rodeo race and the Mostra do Campo fair. English and Portuguese.',n:1}]},
  {id:'countryballs',name:'Countryballs',blurb:'Little round countries with big adventures.',c:'#D9480F',games:[
   {t:'Countryball Zoo',g:'🦘',a:'#2E9D5A',u:'Home/Countryballs/countryball-zoo.html',d:'Countryballs visit your zoo! Bring each one its national animal, from Australia\'s kangaroo to Brazil\'s jaguar, build the right habitat and food, then find where it lives on the world map. 22 animals.',n:1},
@@ -220,6 +221,7 @@ const all=rooms.flatMap(r=>r.games);
 const tips=[
  "Hi, I'm Fanfan! Pick a game, and I'll keep watch.",
  `There are ${all.length} games in the lab. Can you try them all?`,
+ 'Brand new: Open City Calgary! Deliver Stampede pancakes, race the C-Train and drive a lost beaver home. Howdy!',
  'Brand new: Countryball Zoo! Can you build a home for Brazil\'s jaguar and China\'s panda?',
  'New here: Countryball Chess! Every chess piece is a countryball. Can you checkmate the computer?',
  'Also new: Countryball Neighbours! Can you put every country back next to its neighbours?',
