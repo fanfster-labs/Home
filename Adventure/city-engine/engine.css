@@ -85,7 +85,7 @@ h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.05;margin:0}
 body.touch .br{bottom:auto;top:230px}
 body.touch #prompt{bottom:180px}
 body.touch #sub{bottom:170px;font-size:16px}
-@media (max-width:640px){#mini{width:120px;height:120px}.topbtns{right:calc(max(14px,env(safe-area-inset-right)) + 134px)}#money{font-size:24px}.tc{top:62px;max-width:94vw}#obj{font-size:13px}body.touch .br{top:180px}}
+@media (max-width:640px){#mini{width:120px;height:120px}.tr #street{max-width:128px;font-size:12px}.topbtns{right:calc(max(14px,env(safe-area-inset-right)) + 134px)}#money{font-size:24px}.tc{top:62px;max-width:94vw}#obj{font-size:13px}body.touch .br{top:180px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #street{font-weight:800;font-size:14px;max-width:190px;min-height:1.2em;text-align:center;text-wrap:balance}
 .cred{font-size:11px;color:var(--soft);margin:12px 0 0}
@@ -94,7 +94,7 @@ body.touch #sub{bottom:170px;font-size:16px}
 #gain{font:800 18px/1 'Baloo 2',sans-serif;color:#FFD45C;min-height:18px}
 body.touch #vehbox #radio{display:none}
 .hero{display:flex;gap:14px;align-items:center}
-@media (max-height:480px){.card h1{font-size:34px}.card{padding:14px 16px}#prompt{bottom:84px}#mini{width:120px;height:120px}.topbtns{right:calc(max(14px,env(safe-area-inset-right)) + 134px)}body.touch .br{top:190px}.tbtns{bottom:22px;grid-template-columns:repeat(2,56px)}.tbtns button{width:56px;height:56px}#joy{width:116px;height:116px}body.touch #sub{bottom:16px;width:46vw}body.touch #prompt{bottom:70px}}
+@media (max-height:480px){.card h1{font-size:34px}.card{padding:14px 16px}#prompt{bottom:84px}#mini{width:120px;height:120px}.tr #street{max-width:128px;font-size:12px}.topbtns{right:calc(max(14px,env(safe-area-inset-right)) + 134px)}body.touch .br{top:190px}.tbtns{bottom:22px;grid-template-columns:repeat(2,56px)}.tbtns button{width:56px;height:56px}#joy{width:116px;height:116px}body.touch #sub{bottom:16px;width:46vw}body.touch #prompt{bottom:70px}}
 
 /* phones held sideways: speed goes to the left so that it does not cover the clock; the play button stays in view */
 @media (max-height:480px){body.touch .br{top:78px;right:auto;left:max(14px,env(safe-area-inset-left));text-align:left}body.touch #stam{margin-left:0}#start .keys{display:none}#start .card h1{font-size:30px}#start .card p{margin:4px 0}}

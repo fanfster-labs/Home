@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./city-engine/engine.css?v=7c1c93f3">
+<link rel="stylesheet" href="./city-engine/engine.css?v=62afb771">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -17,8 +17,8 @@
 <script type="module">
 const box=document.getElementById('loading');
 try{
- const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=7c1c93f3'),import('./osasco/city.js?v=7c1c93f3'),import('./osasco/data.js?v=7c1c93f3')]);
- await startCity(city,data,{ground:'./osasco/ground.webp?v=7c1c93f3',far:'./osasco/far.webp?v=7c1c93f3'});
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=62afb771'),import('./osasco/city.js?v=62afb771'),import('./osasco/data.js?v=62afb771')]);
+ await startCity(city,data,{ground:'./osasco/ground.webp?v=62afb771',far:'./osasco/far.webp?v=62afb771'});
  box.remove();try{sessionStorage.removeItem('oc-retry')}catch(_){}
 }catch(e){console.error(e);
  /* maybe the browser mixed files of two releases: fetch them all again and retry once */

@@ -22,6 +22,9 @@ ap.add_argument('--train', default='', help='x0,z0,x1,z1: the train runs between
 ap.add_argument('--no-rail', default='', help='regex: names of railway lines to leave out, e.g. one still being built')
 ap.add_argument('--no-road', default='', help='regex: names of service roads to leave out, e.g. a street only for trams')
 ap.add_argument('--grade', type=float, default=.075, help='steepest ramp up to a viaduct')
+ap.add_argument('--streams', action='store_true', help='also write the small streams, which the map only has as lines (for the countryside)')
+ap.add_argument('--rural', action='store_true', help='countryside: the ground keeps the satellite colours, and dark texture tells forest (1) and pine plantation (2) from pasture')
+ap.add_argument('--lane', action='append', default=[], help='x0,z0,x1,z1,...: a dirt lane that the map does not have, from the nearest street (first point) to a farm or a yard; repeat for more')
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 L = lambda n: pickle.load(open(f'{a.raw}/{n}.pkl', 'rb')) if os.path.exists(f'{a.raw}/{n}.pkl') else []
 N = lambda n: np.load(f'{a.raw}/{n}.npy')
@@ -105,6 +108,7 @@ for s in L('segment'):
     if len(cs) < 2: cs = [(0., s['id'] + 'a'), (1., s['id'] + 'b')]
     if cs[0][0] > .001: cs.insert(0, (0., s['id'] + 'a'))
     if cs[-1][0] < .999: cs.append((1., s['id'] + 'b'))
+    loose = lambda t: any(r['value'] in ('unpaved', 'dirt', 'gravel') and at([r['between'] or [0, 1]], t) for r in (s.get('road_surface') or []))
     for (t0, c0), (t1, c1) in zip(cs, cs[1:]):
         if t1 - t0 < 1e-6: continue
         e = substring(g, t0, t1, normalized=True)
@@ -118,7 +122,11 @@ for s in L('segment'):
             if not ids or ids[-1] != i: ids.append(i)
         if len(ids) < 2: continue
         if ow < 0: ids.reverse()
-        edges.append(dict(k=k, n=name(s), w=w, o=1 if ow else 0, l=int(link), i=ids))
+        edges.append(dict(k=k, n=name(s), w=w, o=1 if ow else 0, l=int(link), d=int(loose((t0 + t1) / 2)), i=ids))
+for q in a.lane:
+    q = [float(v) for v in q.split(',')]; q = list(zip(q[::2], q[1::2])); j = min((i for e in edges for i in e['i']), key=lambda i: math.dist(pts[i], q[0])); print('lane joins a street', round(math.dist(pts[j], q[0]), 1), 'm away')
+    for e in [e for e in edges if j in e['i'][1:-1]]: k = e['i'].index(j); edges.append({**e, 'i': e['i'][k:]}); e['i'] = e['i'][:k + 1]
+    g = LineString([pts[j], *q[1:]]); n = max(1, math.ceil(g.length / 10)); edges.append(dict(k='sv', n='', w=4.4, o=0, l=0, d=1, i=[j] + [node(p.x, p.y) for p in (g.interpolate(t / n, normalized=True) for t in range(1, n + 1))]))
 print('edges', len(edges), 'points', len(pts), 'bridge points', len(lvl))
 P = np.array(pts); G0 = ground(P[:, 0], P[:, 1]); Y = G0.copy(); REQ = np.full(len(P), -1e9)
 seg = []  # (LineString, i, j, level)
@@ -249,7 +257,7 @@ for e in edges:
 deg = defaultdict(list)
 for q, e in enumerate(edges):
     deg[e['i'][0]].append(q); deg[e['i'][-1]].append(q)
-alive = [True] * len(edges); same = lambda x, y: all(x[k] == y[k] for k in ('k', 'n', 'o', 'l')) and abs(x['w'] - y['w']) < 1.6
+alive = [True] * len(edges); same = lambda x, y: all(x[k] == y[k] for k in ('k', 'n', 'o', 'l', 'd')) and abs(x['w'] - y['w']) < 1.6
 for n0, qs in list(deg.items()):
     qs = deg[n0]
     if len(qs) != 2 or qs[0] == qs[1]: continue
@@ -274,6 +282,7 @@ for e, ok in zip(edges, alive):
     if nid[e['n']]: r['n'] = nid[e['n']]
     if e['o']: r['o'] = 1
     if e['l']: r['l'] = 1
+    if e['d']: r['d'] = 1   # unpaved
     if up: r['y'] = [r1(Y[i]) if RAISED[i] else 0 for i in ii]
     roads.append(r)
 print('roads', len(roads), 'nodes', len(nodes), 'km', round(sum(LineString([P[i] for i in e['i']]).length for e, k in zip(edges, alive) if k) / 1000))
@@ -350,10 +359,18 @@ col = np.asarray(img).astype(float); st = np.asarray(sat).astype(float); col = c
 t = np.clip((nv - .28) / .25, 0, 1)[..., None]; green = np.stack([92 + 26 * (.8 - nv), 118 + 22 * (.8 - nv), 58 + 10 * (.8 - nv)], -1); col = col * (1 - t) + green * t
 rs = np.random.default_rng(3); col += rs.normal(0, 5, (PX, PX, 1)); img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(img)
 cls = np.zeros((CN, CN), np.uint8); cls[nd > .3] = 3; cls[nd > .52] = 1
+if a.rural:
+    rgb = N('rgb').astype(float); soft = lambda z, r: blur(z.astype(float), r * r)
+    lum = soft(np.asarray(Image.fromarray(rgb.mean(2).astype(np.float32)).resize((CN, CN), Image.BOX)), 1); v = np.sort(lum[nd > .45]); hist, ed = np.histogram(v, 128); mid = (ed[1:] + ed[:-1]) / 2
+    w0 = np.cumsum(hist); m0 = np.cumsum(hist * mid)
+    with np.errstate(all='ignore'): cut = mid[np.nanargmax((m0[-1] * w0 / w0[-1] - m0) ** 2 / (w0 * (w0[-1] - w0)))]
+    wood = (lum < cut) & (nd > .45); near = soft(nir * wood, 4) / (soft(wood.astype(float), 4) + 1e-6); cls[:] = 0; cls[nd > .3] = 3; cls[wood] = 1; cls[wood & (near < np.percentile(near[wood], 38))] = 2
+    q = np.asarray(Image.fromarray(N('rgb')).resize((PX, PX), Image.BICUBIC)).astype(float); g = q.mean(2, keepdims=True); q = g + (q - g) * 1.12; lo, hi = np.percentile(q, 2), np.percentile(q, 98); q = 38 + (q - lo) / (hi - lo) * 132
+    q[..., 2] *= .86; lum = q @ np.array([.3, .59, .11]); q = lum[..., None] + (q - lum[..., None]) * .66 + np.array([9, 5, 0]); img = Image.fromarray(np.clip(q + rs.normal(0, 4, (PX, PX, 1)), 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(img); print('rural classes', np.bincount(cls.ravel()), 'cut', round(cut))
 mask = Image.new('L', (CN, CN), 0); md = ImageDraw.Draw(mask); tc = lambda p: [((x + HS) / S * CN, (z + HS) / S * CN) for x, z in p.coords]
 pitches, parks = [], []
 C = dict(pitch='#5f9a48', stadium='#7f8a72', cemetery='#8f9a80', railway='#8b8075', golf_course='#79a653', construction='#a58d70', industrial='#96928a')
-order = ['industrial', 'construction', 'railway', 'cemetery', 'golf_course', 'park', 'garden', 'grass', 'wood', 'forest', 'scrub', 'stadium', 'pitch']
+order = ['cemetery', 'park', 'garden', 'pitch'] if a.rural else ['industrial', 'construction', 'railway', 'cemetery', 'golf_course', 'park', 'garden', 'grass', 'wood', 'forest', 'scrub', 'stadium', 'pitch']
 for want in order:
     for u in land:
         if u['class'] != want: continue
@@ -386,6 +403,7 @@ out = dict(name=a.name, lat=lat, lon=lon, release=M['release'], s2=M.get('s2', '
     cn=CN, cls=b64((cf[::2] << 4 | cf[1::2]).astype(np.uint8)), nb=n, b=b64(arr), bp=BP, names=names, nn=len(nodes), roads=roads,
     rails=RL, train=train, **(dict(tall=tall) if tall else {}), **(dict(railsY=RY) if over else {}), **(dict(trainY=trainY) if trainY else {}), platforms=plat, water=[flat(w.exterior.coords[:-1]) for w in water], pitches=pitches, parks=parks,
     signals=pick('traffic_signals'), crossings=pick('crossing'), bus=pick('bus_stop'), pylons=pick('power_tower'))
+if a.streams: out['streams'] = [flat(c.simplify(1.5).coords) for w in L('water') if w['class'] in ('stream', 'river') and not (w.get('level') or 0) < 0 for c in lines(loc(w['geometry']).intersection(BOX.buffer(-30))) if c.length > 25]
 head = f"/* {a.name} map data: Overture Maps Foundation {M['release']} (OpenStreetMap contributors, Microsoft, Google, TomTom; ODbL), Mapzen/AWS Terrain Tiles, {'' if bh is None else 'Google Open Buildings 2.5D Temporal (heights, CC BY 4.0), '}Copernicus Sentinel-2. Metres, origin = {lat},{lon}, +x east, +z south. Generated by .claude/skills/city-game/scripts/build_city.py: do not edit. */\n"
 open(f'{a.out}/data.js', 'w').write(head + 'export default ' + json.dumps(out, separators=(',', ':'), ensure_ascii=False) + '\n')
 # named places near the player are handy when writing missions
