@@ -1049,7 +1049,7 @@ function setHTML(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).innerHTML=v}}
 /* ================= Markers ================= */
 const markerPool=[];
 const ringGeo=new THREE.CylinderGeometry(2.4,2.4,1.6,28,1,true),beamGeo=new THREE.CylinderGeometry(.5,.5,80,8,1,true);
-function numTex(label,color){return canvasTex(128,128,(g,W)=>{g.fillStyle=color;g.beginPath();g.arc(64,64,56,0,7);g.fill();g.lineWidth=8;g.strokeStyle='#1E2A3B';g.stroke();g.fillStyle='#1E2A3B';g.font='800 64px Baloo 2, Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(label,64,70)})}
+function numTex(label,color){return canvasTex(128,128,(g,W)=>{g.fillStyle=color;g.beginPath();g.arc(64,64,56,0,7);g.fill();g.lineWidth=8;g.strokeStyle='#1E2A3B';g.stroke();g.fillStyle='#1E2A3B';g.font='800 64px "Baloo 2", Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(label,64,70)})}
 const texCache={};
 function getMarker(i){if(markerPool[i])return markerPool[i];const g=new THREE.Group();const mr=new THREE.MeshBasicMaterial({color:0xffd45c,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false});const mb=new THREE.MeshBasicMaterial({color:0xffd45c,transparent:true,opacity:.2,depthWrite:false,fog:false});
  const ring=new THREE.Mesh(ringGeo,mr);ring.position.y=.8;const beam=new THREE.Mesh(beamGeo,mb);beam.position.y=40;const sp=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false}));sp.scale.set(2.2,2.2,1);sp.position.y=4.5;g.add(ring,beam,sp);scene.add(g);return markerPool[i]={g,mr,mb,sp,key:''}}
@@ -1244,7 +1244,7 @@ function drawMini(){
  if(waypoint)dot(waypoint.x,waypoint.z,'#c77dff','',false);
  const hd=P.mode==='veh'?P.veh.h:P.yaw;const ang=phi+Math.atan2(Math.cos(hd),Math.sin(hd));
  mctx.save();mctx.translate(C,C);mctx.rotate(ang);mctx.fillStyle='#fff';mctx.strokeStyle='#1E2A3B';mctx.lineWidth=3;mctx.beginPath();mctx.moveTo(14,0);mctx.lineTo(-9,-9);mctx.lineTo(-4,0);mctx.lineTo(-9,9);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
- mctx.fillStyle='#fff';mctx.strokeStyle='#1E2A3B';mctx.lineWidth=4;mctx.font='800 20px Baloo 2, Arial';mctx.textAlign='center';mctx.textBaseline='middle';{const a=phi-Math.PI/2;const nx=C+Math.cos(a)*(C-16),ny=C+Math.sin(a)*(C-16);mctx.strokeText('N',nx,ny);mctx.fillText('N',nx,ny)}
+ mctx.fillStyle='#fff';mctx.strokeStyle='#1E2A3B';mctx.lineWidth=4;mctx.font='800 20px "Baloo 2", Arial';mctx.textAlign='center';mctx.textBaseline='middle';{const a=phi-Math.PI/2;const nx=C+Math.cos(a)*(C-16),ny=C+Math.sin(a)*(C-16);mctx.strokeText('N',nx,ny);mctx.fillText('N',nx,ny)}
 }
 const mapc=$('mapc'),bctx=mapc.getContext('2d');
 function drawBigMap(){const W=mapc.width,k=W/MAPC.width;bctx.drawImage(MAPC,0,0,W,W);
