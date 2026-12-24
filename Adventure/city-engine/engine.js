@@ -487,7 +487,7 @@ function stepVehicle(v,thr,str,hb,dt){const p=v.p;let s=v.speed;const rn=roadNea
  const back=Math.abs(str)<Math.abs(v.steer)||str*v.steer<0,rate=(back?6.5:(p.two?4.2:3.3)/(1+Math.abs(s)*.035))*dt;v.steer+=v.type==='police'?(str-v.steer)*Math.min(1,dt*8):clamp(str-v.steer,-rate,rate);
  const sp=Math.abs(s),gmax=(v.type==='kombi'?7.5:v.type==='police'?11:9.8)*(hb?1.35:1),yr=v.steer*Math.min(sp/p.rad,gmax/Math.max(sp,1))*(s>=0?1:-1);v.h=wrapA(v.h-yr*dt);v.speed=s;v.x+=Math.sin(v.h)*s*dt;v.z+=Math.cos(v.h)*s*dt;collideVehicle(v)}
 function collideVehicle(v){const fx=Math.sin(v.h),fz=Math.cos(v.h);let hitN=null;for(const [cx,cz,r] of vCircles(v)){const q=resolve(cx,cz,r,v.y);if(q.n){v.x+=q.x-cx;v.z+=q.z-cz;hitN=q.n}}
- for(const l of [vehicles,traffic])for(const o of l){if(o===v||o.ghost>0||Math.abs(o.x-v.x)>14||Math.abs(o.z-v.z)>14||Math.abs(o.y-v.y)>2.5)continue;for(const [ax,az,ar] of vCircles(v))for(const [b0,b1,br] of vCircles(o)){const dx=ax-b0,dz=az-b1,d=Math.hypot(dx,dz),m=ar+br;if(d<m&&d>.001){const nx=dx/d,nz=dz/d,pen=m-d,share=o.isTraffic?1:.5;v.x+=nx*pen*share;v.z+=nz*pen*share;if(!o.isTraffic){o.x-=nx*pen*.5;o.z-=nz*pen*.5}else if(Math.abs(v.speed)>4)o.hit=1;hitN={x:nx,z:nz,veh:o}}}}
+ for(const l of [vehicles,traffic])for(const o of l){if(o===v||o.ghost>0||Math.abs(o.x-v.x)>14||Math.abs(o.z-v.z)>14||Math.abs(o.y-v.y)>2.5)continue;for(const [ax,az,ar] of vCircles(v))for(const [b0,b1,br] of vCircles(o)){const dx=ax-b0,dz=az-b1,d=Math.hypot(dx,dz),m=ar+br;if(d<m&&d>.001){const nx=dx/d,nz=dz/d,pen=m-d,share=o.isTraffic?1:.5;v.x+=nx*pen*share;v.z+=nz*pen*share;if(!o.isTraffic){o.x-=nx*pen*.5;o.z-=nz*pen*.5}else if(Math.abs(v.speed)>4){if(o.bump>0)o.ghost=4;else o.hit=1;o.bump=5}/* a second bump lets you squeeze past */hitN={x:nx,z:nz,veh:o}}}}
  if(hitN){const into=-(fx*hitN.x+fz*hitN.z)*Math.sign(v.speed);if(into>.3){const b=Math.abs(v.speed);v.speed*=into>.7?-.15:.6;const imp=b-Math.abs(v.speed);if(imp>v.impact)v.impact=imp;v.hitVeh=hitN.veh||null}}}
 
 /* ================= Bob ================= */
@@ -520,7 +520,7 @@ function updateTraffic(dt){const pp=playerPos();for(const o of traffic){if(!o.r|
   let a=aim(o);let dx=a.x-o.x,dz=a.z-o.z,D0=Math.hypot(dx,dz);const lead=clamp(3+o.speed*.45,3.5,9)+(o.p.len>7?3:0);
   let guard=0;while(D0<lead&&guard++<6){o.s+=o.d*1.2;if(o.s<0||o.s>o.r.len){if(!nextEdge(o)){o.fresh=dp>60;if(dp>60){newTraffic(o);break}o.d*=-1;if(o.r.o){hideT(o);break}o.s=clamp(o.s,0,o.r.len)}}a=aim(o);dx=a.x-o.x;dz=a.z-o.z;D0=Math.hypot(dx,dz)}if(!o.m.g.visible)continue;
   if(D0>30){newTraffic(o);continue}const want=Math.atan2(dx,dz),df=wrapA(want-o.h);let tgt=SPEED[o.r.k]*o.k*(o.r.l?.7:1)*(o.p.len>7?.8:1);tgt=Math.min(tgt,Math.max(2.6,tgt*(1-Math.abs(df)*1.1)));const fx=Math.sin(o.h),fz=Math.cos(o.h),half=o.p.len/2;let gap=99,pl=false;o.by=null;
-  if(o.ghost>0)o.ghost-=dt;const see=(q,w,isP)=>{if(o.ghost>0&&isP&&q!==P)return;const ex=q.x-o.x,ez=q.z-o.z;if(Math.abs(ex)>26||Math.abs(ez)>26||Math.abs((q.y??o.y)-o.y)>2.5)return;const ah=ex*fx+ez*fz,la=Math.abs(ex*fz-ez*fx);if(ah>0&&la<w){const g=ah-half-(q.p?q.p.len*.45:.4);if(g<gap){gap=g;pl=isP;o.by=q}}};
+  if(o.ghost>0)o.ghost-=dt;if(o.bump>0)o.bump-=dt;const see=(q,w,isP)=>{if(o.ghost>0&&isP&&q!==P)return;const ex=q.x-o.x,ez=q.z-o.z;if(Math.abs(ex)>26||Math.abs(ez)>26||Math.abs((q.y??o.y)-o.y)>2.5)return;const ah=ex*fx+ez*fz,la=Math.abs(ex*fz-ez*fx);if(ah>0&&la<w){const g=ah-half-(q.p?q.p.len*.45:.4);if(g<gap){gap=g;pl=isP;o.by=q}}};
   see(pp,1.75,true);for(const v of vehicles)if(v!==pp)see(v,1.6,true);if(!(o.block>7))for(const q of traffic)if(q!==o&&q.m.g.visible)see(q,1.45);for(const p of peds)if(p.on&&p.down<=0)see(p,1.35);
   // red light
   const end=o.d>0?o.r.b:o.r.a,left=o.d>0?o.r.len-o.s:o.s;if(SIGN.has(end)&&left<16){const st=sigState(sigGroup(a.tx,a.tz)),stop=left+D0-half-11;if(st<2&&stop>-3&&stop<12&&(o.by=o.by||'light'))gap=Math.min(gap,Math.max(.0,stop)+1.2)}
@@ -652,7 +652,7 @@ function trip(o){return {...o,
  start(d){d.left=this.S.map((_,i)=>i);if(!o.time){d.time=tourTime(o,this.g,this.S,this.E)}else d.time=o.time;d.T0=d.time;d.cargo=100;d.cd=0;missionCar(o,d);
   d.p=this.S.map(s=>s.person?standPerson(s.person,s.x,s.z,s.face):null);if(o.onStart)o.onStart(d,this)},
  update(d,dt){d.time-=dt;d.cd-=dt;if(o.onUpdate){const r=o.onUpdate(d,dt,this);if(r)return r}if(d.time<=0)return {ok:false};const R0=o.radius||6.5;
-  if(o.fragile&&d.cd<=0&&inV(o.vehicle)&&P.veh.impact>3){d.cargo-=P.veh.impact*(o.fragile.k||6);d.cd=2;say(o.fragile.icon,tt(o.fragile.hit),1600);if(d.cargo<=0)return {ok:false,why:o.fragile.why}}
+  if(o.fragile&&d.cd<=0&&inV(o.vehicle)&&P.veh.impact>3){d.cargo-=(P.veh.impact-2)*(o.fragile.k||4);d.cd=2;say(o.fragile.icon,tt(o.fragile.hit),1600);if(d.cargo<=0)return {ok:false,why:o.fragile.why}}
   if(notIn(o))return;const slow=P.mode==='foot'||Math.abs(P.veh.speed)<6;
   if(d.left.length){for(const i of o.order?[d.left[0]]:[...d.left]){const s=this.S[i];if(slow&&near(s.x,s.z,R0)){d.left.splice(d.left.indexOf(i),1);sfx('ding');if(s.say)say(s.who||'🙂',tt(s.say),2800);if(d.p[i]){if(s.stay){d.p[i].armR.rotation.x=-2.6}else{scene.remove(d.p[i].g);d.p[i]=null}}break}}if(!d.left.length&&!this.E)return this.win(d)}
   else if(slow&&near(this.E.x,this.E.z,R0))return this.win(d)},
