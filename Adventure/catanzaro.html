@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./city-engine/engine.css">
+<link rel="stylesheet" href="./city-engine/engine.css?v=e2563460">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -17,10 +17,14 @@
 <script type="module">
 const box=document.getElementById('loading');
 try{
- const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js'),import('./catanzaro/city.js'),import('./catanzaro/data.js')]);
- await startCity(city,data,{ground:'./catanzaro/ground.webp',far:'./catanzaro/far.webp'});
- box.remove();
-}catch(e){console.error(e);box.innerHTML='Non è stato possibile aprire il gioco in 3D. Ricarica la pagina o prova un altro browser.<br><br>The 3D game could not start. Reload the page or try another browser.'}
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=e2563460'),import('./catanzaro/city.js?v=e2563460'),import('./catanzaro/data.js?v=e2563460')]);
+ await startCity(city,data,{ground:'./catanzaro/ground.webp?v=e2563460',far:'./catanzaro/far.webp?v=e2563460'});
+ box.remove();try{sessionStorage.removeItem('oc-retry')}catch(_){}
+}catch(e){console.error(e);
+ /* maybe the browser mixed files of two releases: fetch them all again and retry once */
+ let again=false;try{again=!sessionStorage.getItem('oc-retry');sessionStorage.setItem('oc-retry','1')}catch(_){}
+ if(again){const u=[...new Set([location.href,...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith(location.origin))])];await Promise.allSettled(u.map(x=>fetch(x,{cache:'reload'})));location.reload();await new Promise(()=>{})}
+ box.innerHTML='Non è stato possibile aprire il gioco in 3D. Ricarica la pagina o prova un altro browser.<br><br>The 3D game could not start. Reload the page or try another browser.'}
 </script>
 </body>
 </html>

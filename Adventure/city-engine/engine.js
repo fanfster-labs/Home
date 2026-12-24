@@ -4,7 +4,7 @@
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
 import * as THREE from 'three';
-import {createNav,markRings} from './nav.js';
+import {createNav,markRings} from './nav.js?v=e2563460';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};

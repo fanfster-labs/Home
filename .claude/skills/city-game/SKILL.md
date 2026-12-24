@@ -79,3 +79,7 @@ The site is GitHub Pages: `https://fanfster-labs.github.io/Home/Adventure/<city>
 `Adventure/city-engine/nav.js` gives directions to any place the player picks on the map (or a mission tapped in the pause menu): a panel with the next turn, the line on both maps and arrows on the pavement. Every engine city gets it with no work, in pt, en, it and fr; a city in another language needs one more entry in `TX` in that file. Serra Aberta uses the same file with `makeGraph`, because its map has no junction data. In tests, `__city.goTo(x,z)` starts it, `__city.nav.list` holds the instructions and `__city.nav.path` the route.
 
 A `trip` can have chapters (`steps`), places to look for (`seek`) and signs beside the people (`prop`): the residence permit mission in `catanzaro/city.js` uses all of them.
+
+## Before every commit
+
+Run `python3 .claude/skills/city-game/scripts/stamp.py`. It puts a version on every file the pages load; without it a phone with cached files can mix two releases and the game does not start.
