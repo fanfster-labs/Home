@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open City: Calgary</title>
+<meta name="description" content="A 3D open-world game in Calgary, Alberta: explore the city of two rivers with Gordie, on foot, by bike, motorcycle, car or pickup truck.">
+<meta name="claude:search" content="Open City: Calgary, a kid-friendly 3D open-world driving and adventure game set in Calgary, Alberta, Canada, in English and French. Play as Gordie: walk, or ride bikes, motorcycles, cars and a pickup truck on a 1:1 map of the real city with its tower, saddle-shaped arena, Peace Bridge, C-Train, Bow and Elbow rivers and the Rocky Mountains on the horizon. Eight missions about local culture: Stampede pancakes, lost white hats, ginger beef delivery, race the C-Train, game night, a bike race by the river, a beaver to bring home and an island clean-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./city-engine/engine.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading">Building Calgary…<br>Construction de Calgary…</div>
+<script type="module">
+const box=document.getElementById('loading');
+try{
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js'),import('./calgary/city.js'),import('./calgary/data.js')]);
+ await startCity(city,data,{ground:'./calgary/ground.webp',far:'./calgary/far.webp'});
+ box.remove();
+}catch(e){console.error(e);box.innerHTML='The 3D game could not start. Reload the page or try another browser.<br><br>Le jeu en 3D n’a pas pu démarrer. Recharge la page ou essaie un autre navigateur.'}
+</script>
+</body>
+</html>

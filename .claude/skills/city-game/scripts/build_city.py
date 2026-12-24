@@ -6,7 +6,7 @@
 World frame: metres, origin = the --lat/--lon centre, +x east, +z south, y = metres above the lowest ground.
 Needs: numpy pillow shapely
 """
-import argparse, base64, heapq, json, math, os, pickle
+import argparse, base64, heapq, json, math, os, pickle, re
 from collections import defaultdict
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -18,6 +18,9 @@ from shapely.ops import substring
 ap = argparse.ArgumentParser()
 ap.add_argument('--raw', required=True); ap.add_argument('--out', required=True); ap.add_argument('--name', required=True)
 ap.add_argument('--min-building', type=float, default=22, help='drop footprints smaller than this, m2')
+ap.add_argument('--train', default='', help='x0,z0,x1,z1: the train runs between the light rail tracks nearest to these two points (default: the longest railway run)')
+ap.add_argument('--no-rail', default='', help='regex: names of railway lines to leave out, e.g. one still being built')
+ap.add_argument('--no-road', default='', help='regex: names of service roads to leave out, e.g. a street only for trams')
 ap.add_argument('--grade', type=float, default=.075, help='steepest ramp up to a viaduct')
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 L = lambda n: pickle.load(open(f'{a.raw}/{n}.pkl', 'rb')) if os.path.exists(f'{a.raw}/{n}.pkl') else []
@@ -81,12 +84,15 @@ for s in L('segment'):
     lv = [(q['value'], q['between'] or [0, 1]) for q in (s.get('level_rules') or [])]
     level = lambda t: max([v for v, b in lv if b[0] <= t <= b[1]], default=0)
     cs = sorted({(c['at'], c['connector_id']) for c in s['connectors']}); cs = [(max(0., min(1., t)), c) for t, c in cs]
+    nm_ = ((s.get('names') or {}).get('primary') or '')
     if s['subtype'] == 'rail':
+        if a.no_rail and re.search(a.no_rail, nm_): continue
         if s['class'] in ('standard_gauge', 'broad_gauge', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'unknown') and any(level(t) >= 0 for t in (0, .1, .3, .5, .7, .9, 1)):
             rf = (s.get('rail_flags') or []) + [dict(values=['is_tunnel'], between=b) for v, b in lv if v < 0]; bad = {'is_abandoned', 'is_disused', 'is_under_construction'}
-            if not any(bad & set(f['values']) and not f['between'] for f in rf) and not any('is_abandoned' in f['values'] for f in rf): rails.append((g, cs, rf))
+            if not any(bad & set(f['values']) and not f['between'] for f in rf) and not any('is_abandoned' in f['values'] for f in rf): rails.append((g, cs, rf, s['class']))
         continue
     k = KIND.get(s['class'])
+    if k == 'sv' and a.no_road and re.search(a.no_road, nm_): continue
     if not k or (k == 'sv' and (g.length < 45 or not cs)): continue
     fl = [f for f in (s.get('road_flags') or [])]; has = lambda n, t: any(n in f['values'] and at([f['between'] or [0, 1]], t) for f in fl)
     link = has('is_link', .5) or (k in ('mw', 'tr', 'pr') and has('is_link', .1))
@@ -180,7 +186,7 @@ def guess(p):
     d = np.hypot(KH[:, 0] - p.centroid.x, KH[:, 1] - p.centroid.y); i = np.argsort(d)[:7]
     return float(np.median(KH[i, 2])) if d[i[3]] < 150 else 6. if p.area > 90 else 3.2
 def height(p, r):
-    if r.get('height') and (bh is not None or r['height'] > 2.5): return float(r['height'])
+    if r.get('height') and (bh is not None or r['height'] > 2.5): return float(r['height'] if bh is not None or r['height'] > 2 * (r.get('num_floors') or 0) else r['num_floors'] * 3.1)
     if r.get('num_floors'): return r['num_floors'] * 3.
     if bh is None: return guess(p)
     x0, y0, x1, y1 = p.bounds; X, Zz = np.meshgrid(np.linspace(x0, x1, 9)[1:-1], np.linspace(y0, y1, 9)[1:-1]); q = p.buffer(-1.2); q = p if q.is_empty else q
@@ -228,6 +234,7 @@ for i, (p, r) in enumerate(raw):
 B.sort(key=lambda b: -b[2] * b[3]); n = len(B)
 arr = np.zeros((n, 5), '<i2')
 for i, b in enumerate(B): arr[i] = [round(b[0] * 10), round(b[1] * 10), round(b[2] * 10), round(b[3] * 10), (round((b[4] + math.pi / 2) / math.pi * 255) & 255) | (min(127, round(b[5])) << 8)]
+tall = [[i, round(b[5])] for i, b in enumerate(B) if b[5] > 127]   # the packed height stops at 127 m
 print('buildings', n, 'irregular', len(BP), 'towers over 25 m', sum(b[5] > 25 for b in B))
 
 # ---------------------------------------------------------------- street width limited by the walls beside it
@@ -273,7 +280,7 @@ print('roads', len(roads), 'nodes', len(nodes), 'km', round(sum(LineString([P[i]
 
 # ---------------------------------------------------------------- railway: every track, and the longest run for the train
 RL, RY, rg, rp, under, over = [], [], defaultdict(list), {}, [], []   # RY: height of the bridge for tracks on one, else 0
-for g, cs, rf in rails:
+for g, cs, rf, rc in rails:
     fl = lambda n, t: any(n in f['values'] and at([f['between'] or [0, 1]], t) for f in rf)
     cut = sorted({0., 1.} | {t for f in rf for t in (f['between'] or [])})
     for t0, t1 in zip(cut, cut[1:]):
@@ -289,6 +296,7 @@ for g, cs, rf in rails:
     for (t0, c0), (t1, c1) in zip(cs, cs[1:]):
         e = substring(g, t0, t1, normalized=True)
         if e.geom_type != 'LineString' or not e.intersects(BOX): continue
+        if a.train and rc not in ('light_rail', 'subway', 'tram'): continue
         rg[c0].append((c1, e.length, e)); rg[c1].append((c0, e.length, e)); rp[c0] = e.coords[0]; rp[c1] = e.coords[-1]
 train = []
 if rg:
@@ -308,6 +316,12 @@ if rg:
         best = math.dist(rp[s], rp[t]); _, pr = dij(s); path = []
         while t in pr:
             u, e = pr[t]; c = list(e.coords); c = c if math.dist(c[0], rp[t]) < math.dist(c[-1], rp[t]) else c[::-1]; path += c[:-1]; t = u
+    if a.train:   # between two given points, and only inside the map
+        e0 = [float(v) for v in a.train.split(',')]; s, t = (min((c for c in rp if abs(rp[c][0]) < 4000 and abs(rp[c][1]) < 4000), key=lambda c: math.dist(rp[c], q)) for q in (e0[:2], e0[2:]))
+        D, pr = dij(s); assert t in D, 'no track between the two ends of --train'; path = []
+        while t in pr:
+            u, e = pr[t]; c = list(e.coords); c = c if math.dist(c[0], rp[t]) < math.dist(c[-1], rp[t]) else c[::-1]; path += c[:-1]; t = u
+        path = list(max(lines(LineString(path).intersection(BOX.buffer(80))), key=lambda l: l.length).coords)
     print('train run', round(LineString(path).length) if len(path) > 1 else 0, 'm')
     if len(path) > 2: train = flat(LineString(path).simplify(.3).coords)
 trainY = []   # for lines with tunnels or bridges: one value per vertex, 0 = on the ground, -1 = in a tunnel, else the height
@@ -370,7 +384,7 @@ cf = cls.ravel(); FN = far.shape[0]; fsize = pickle.load(open(f'{a.raw}/meta.pkl
 out = dict(name=a.name, lat=lat, lon=lon, release=M['release'], s2=M.get('s2', ''), size=S, base=round(float(base), 1),
     hn=HN, h=b64(np.round(dem * 20).astype('<u2')), fn=FN, fsize=fsize, fh=b64(np.round(far * 20).astype('<u2')),
     cn=CN, cls=b64((cf[::2] << 4 | cf[1::2]).astype(np.uint8)), nb=n, b=b64(arr), bp=BP, names=names, nn=len(nodes), roads=roads,
-    rails=RL, train=train, **(dict(railsY=RY) if over else {}), **(dict(trainY=trainY) if trainY else {}), platforms=plat, water=[flat(w.exterior.coords[:-1]) for w in water], pitches=pitches, parks=parks,
+    rails=RL, train=train, **(dict(tall=tall) if tall else {}), **(dict(railsY=RY) if over else {}), **(dict(trainY=trainY) if trainY else {}), platforms=plat, water=[flat(w.exterior.coords[:-1]) for w in water], pitches=pitches, parks=parks,
     signals=pick('traffic_signals'), crossings=pick('crossing'), bus=pick('bus_stop'), pylons=pick('power_tower'))
 head = f"/* {a.name} map data: Overture Maps Foundation {M['release']} (OpenStreetMap contributors, Microsoft, Google, TomTom; ODbL), Mapzen/AWS Terrain Tiles, {'' if bh is None else 'Google Open Buildings 2.5D Temporal (heights, CC BY 4.0), '}Copernicus Sentinel-2. Metres, origin = {lat},{lon}, +x east, +z south. Generated by .claude/skills/city-game/scripts/build_city.py: do not edit. */\n"
 open(f'{a.out}/data.js', 'w').write(head + 'export default ' + json.dumps(out, separators=(',', ':'), ensure_ascii=False) + '\n')
