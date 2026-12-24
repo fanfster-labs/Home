@@ -28,6 +28,6 @@ async function smoke(page,shot,bad){const S=has('shots');if(S)await shot('start'
  const ms=await page.evaluate(()=>__city.MISSIONS.map(m=>m.id));
  for(const id of ms){const r=await page.evaluate(id=>{const c=__city,m=c.MISSIONS.find(q=>q.id===id);c.setState('play');c.to(m.g.x+12,m.g.z);c.startMission(m);const d=c.active.d;let guard=0;const T0=d.time;const texts=[c.active.m.objective(d)];
    while(c.active&&guard++<200){if(m.L){run(4.2);for(let k=0;k<m.n*m.laps+4&&c.active;k+=3){const p=m.pt(k,0);c.P.veh.x=p.x;c.P.veh.z=p.z;c.P.veh.y=p.y;c.P.veh.h=p.h;c.step(1/30)}break}
-    const g=m.targets(d)[0];if(!g)break;if(c.P.mode==='foot'&&d.v&&g.x===d.v.x){c.to(g.x+1,g.z);c.enterVehicle(d.v);continue}if(c.P.mode==='veh'){c.P.veh.x=g.x;c.P.veh.z=g.z;c.P.veh.y=c.H(g.x,g.z);c.P.veh.speed=0}else c.to(g.x,g.z);c.step(1/30);if(c.active)texts.push(m.objective(d))}
+    const g=m.targets(d)[0]||(m.steps&&d.left.length?m.S[d.left[0]]:null);if(!g)break;if(c.P.mode==='foot'&&d.v&&g.x===d.v.x){c.to(g.x+1,g.z);c.enterVehicle(d.v);continue}if(c.P.mode==='veh'){c.P.veh.x=g.x;c.P.veh.z=g.z;c.P.veh.y=c.H(g.x,g.z);c.P.veh.speed=0}else c.to(g.x,g.z);c.step(1/30);if(c.active)texts.push(m.objective(d))}
    const ok=c.save.done.includes(id);if(c.active)c.endMission(false);if(c.P.mode==='veh')c.exitVehicle(true);c.setState('play');return {ok,T0,texts:[...new Set(texts)].slice(0,3)}},id);console.log(id,JSON.stringify(r));if(!r.ok)bad.push('mission not completable: '+id)}
  if(S){await page.waitForTimeout(1800);await page.evaluate(()=>{__city.setState('map')});await shot('map')}}

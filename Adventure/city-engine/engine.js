@@ -689,21 +689,26 @@ const notIn=o=>o.vehicle&&!inV(o.vehicle);
 const carT=(o,d)=>{if(!d.v||!vehicles.includes(d.v)||d.v.driver&&d.v.driver!=='player')d.v=ensureVehicle(o.vehicle,o.car);return [{x:d.v.x,z:d.v.z,y:d.v.y,c:BLUE,r:1.8}]};
 const getInText=o=>tt(T.getIn[o.vehicle]);
 const standPerson=(look,x,z,h)=>{const p=makePerson(look);p.g.position.set(x,H(x,z)+.2,z);p.g.rotation.y=h;scene.add(p.g);return p};
-/* Drive or ride to one or more stops. o: vehicle, stops:[{at,who,say,person}], end, order, heat, fragile, time|slack, go, back */
+/* Drive or ride to one or more stops. o: vehicle, stops:[{at,who,say,person,ms,prop}], end, order, heat, fragile, time|slack, go, back.
+   steps:[{go,seek}] makes chapters: every stop has step:n (list them in order) and a chapter opens when the one before is done; icon shows what is still missing;
+   same:i is the place of stop i again; seek:{near,help,say,words} hides the place until the player is close or `help` seconds have gone by. */
+const stepOf=(o,m,d)=>o.steps&&d.left.length?m.S[d.left[0]].step:-1,openStops=(o,m,d)=>o.steps?d.left.filter(i=>m.S[i].step===stepOf(o,m,d)):o.order?[d.left[0]]:[...d.left];
 function trip(o){return {...o,
- prep(){this.car=o.car=o.vehicle&&parkAt(...(o.carAt||o.at),o.vehicle);const f=q=>{const s=spot(...q.at,{off:1,clear:.55,max:160});reserve(s.x,s.z,1.4);return {...q,x:s.x,z:s.z,face:s.face}};this.S=o.stops.map(f);if(o.end)this.E=f(o.end)},
+ prep(){this.car=o.car=o.vehicle&&parkAt(...(o.carAt||o.at),o.vehicle);const f=q=>{const s=spot(...q.at,{off:1,clear:.55,max:160});reserve(s.x,s.z,1.4);if(q.prop){const g=grp(s.x+Math.cos(s.face)*1.5,s.z-Math.sin(s.face)*1.5,s.face);q.prop(G,g);bake(g)}return {...q,x:s.x,z:s.z,face:s.face}};this.S=[];for(const q of o.stops)this.S.push(q.same===undefined?f(q):{...this.S[q.same],person:null,prop:null,...q});if(o.end)this.E=f(o.end)},
  start(d){d.left=this.S.map((_,i)=>i);if(!o.time){d.time=tourTime(o,this.g,this.S,this.E)}else d.time=o.time;d.T0=d.time;d.cargo=100;d.cd=0;missionCar(o,d);
   d.p=this.S.map(s=>s.person?standPerson(s.person,s.x,s.z,s.face):null);if(o.onStart)o.onStart(d,this)},
  update(d,dt){d.time-=dt;d.cd-=dt;if(o.onUpdate){const r=o.onUpdate(d,dt,this);if(r)return r}if(d.time<=0)return {ok:false};const R0=o.radius||6.5;
   if(o.fragile&&d.cd<=0&&inV(o.vehicle)&&P.veh.impact>3){d.cargo-=(P.veh.impact-2)*(o.fragile.k||4);d.cd=2;say(o.fragile.icon,tt(o.fragile.hit),1600);if(d.cargo<=0)return {ok:false,why:o.fragile.why}}
+  if(o.steps&&d.left.length){const k=stepOf(o,this,d),w=o.steps[k].seek;if(k!==d.step){d.step=k;d.sk=0;d.seen=!w}if(!d.seen){d.sk+=dt;const q=this.S[d.left[0]];if(near(q.x,q.z,w.near)||d.sk>w.help){d.seen=true;gpsT=0;say('👀',tt(w.say),3500)}}}
   if(notIn(o))return;const slow=P.mode==='foot'||Math.abs(P.veh.speed)<6;
-  if(d.left.length){for(const i of o.order?[d.left[0]]:[...d.left]){const s=this.S[i];if(slow&&near(s.x,s.z,R0)){d.left.splice(d.left.indexOf(i),1);sfx('ding');if(s.say)say(s.who||'🙂',tt(s.say),2800);if(d.p[i]){if(s.stay){d.p[i].armR.rotation.x=-2.6}else{scene.remove(d.p[i].g);d.p[i]=null}}break}}if(!d.left.length&&!this.E)return this.win(d)}
+  if(d.left.length){for(const i of openStops(o,this,d)){const s=this.S[i];if(slow&&near(s.x,s.z,R0)){d.left.splice(d.left.indexOf(i),1);sfx('ding');if(s.say)say(s.who||'🙂',tt(s.say),s.ms||2800);if(d.p[i]){if(s.stay){d.p[i].armR.rotation.x=-2.6}else{scene.remove(d.p[i].g);d.p[i]=null}}break}}if(!d.left.length&&!this.E)return this.win(d)}
   else if(slow&&near(this.E.x,this.E.z,R0))return this.win(d)},
  win(d){if(o.fragile)d.pay=Math.round(o.pay*(.4+.6*d.cargo/100)/5)*5;return {ok:true}},
- objective(d){if(notIn(o))return getInText(o)+(o.heat?' · '+this.heat(d):'');const n=this.S.length-d.left.length;let s=d.left.length?tt(o.go)+(this.S.length>1?` · ${n}/${this.S.length}`:''):tt(o.end?o.end.go:o.go);if(o.heat)s+=' · '+this.heat(d);if(o.fragile)s+=` · ${o.fragile.icon} ${Math.max(0,Math.round(d.cargo))}%`;return s},
+ objective(d){if(notIn(o))return getInText(o)+(o.heat?' · '+this.heat(d):'');if(o.steps&&d.left.length){const l=openStops(o,this,d),k=stepOf(o,this,d),st=o.steps[k],all=this.S.filter(q=>q.step===k).length;let s=tt(st.go);if(all>1)s+=` · ${all-l.length}/${all} · `+l.map(i=>this.S[i].icon||'').join(' ');if(st.seek&&!d.seen){const q=this.S[l[0]],p=playerPos(),e=Math.hypot(q.x-p.x,q.z-p.z);s+=' · '+tt(st.seek.words[e<300?2:e<800?1:0])}return s}
+  const n=this.S.length-d.left.length;let s=d.left.length?tt(o.go)+(this.S.length>1?` · ${n}/${this.S.length}`:''):tt(o.end?o.end.go:o.go);if(o.heat)s+=' · '+this.heat(d);if(o.fragile)s+=` · ${o.fragile.icon} ${Math.max(0,Math.round(d.cargo))}%`;return s},
  heat:d=>`${tt(o.heat.label)} ${Math.round(lerp(o.heat.min,o.heat.from,d.time/d.T0))} °C`,
  timer:o.heat?null:d=>d.time,
- targets(d){if(notIn(o))return carT(o,d);if(!d.left.length)return this.E?[{x:this.E.x,z:this.E.z,c:YEL,r:4}]:[];return (o.order?[d.left[0]]:d.left).map(i=>({x:this.S[i].x,z:this.S[i].z,c:o.end?GRN:YEL,r:3.5}))},
+ targets(d){if(notIn(o))return carT(o,d);if(!d.left.length)return this.E?[{x:this.E.x,z:this.E.z,c:YEL,r:4}]:[];if(o.steps&&o.steps[stepOf(o,this,d)].seek&&!d.seen)return [];return openStops(o,this,d).map(i=>({x:this.S[i].x,z:this.S[i].z,c:o.end?GRN:YEL,r:3.5}))},
  cleanup(d,ok){(d.p||[]).forEach(p=>p&&(ok?setTimeout(()=>scene.remove(p.g),9000):scene.remove(p.g)));if(o.onEnd)o.onEnd(d,ok)}}}
 /* Pick things up, then bring them somewhere. o: items:[{at,name,make}], vehicle, foot, end, go */
 function collect(o){return {...o,
