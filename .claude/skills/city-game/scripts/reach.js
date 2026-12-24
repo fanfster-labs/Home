@@ -1,0 +1,8 @@
+/* Can everything be reached? Collectibles on foot, stops by car, streets free of walls and of steps: node play.js <page> --script reach.js --w 300 --h 200 */
+module.exports=async(page)=>{console.log(await page.evaluate(()=>{const c=__city,o=[];
+ const flood=(gx,gz,R)=>{const N=2*R+1,seen=new Uint8Array(N*N),q=[[R,R]];seen[R*N+R]=1;while(q.length){const [i,j]=q.pop();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=N||v>=N||seen[v*N+u])continue;if(c.free(gx+u-R,gz+v-R,.35)){seen[v*N+u]=1;q.push([u,v])}}}return (x,z,r)=>{for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const u=Math.round(x-gx)+R+a,v=Math.round(z-gz)+R+b;if(u>=0&&v>=0&&u<N&&v<N&&seen[v*N+u])return true}return false}};
+ for(const m of c.MISSIONS)if(m.I){const f=flood(m.g.x,m.g.z,300);m.I.forEach((q,i)=>o.push([m.id,i,q.x|0,q.z|0,f(q.x,q.z,1)?'ok':'BLOCKED',c.G.roadNear(q.x,q.z).d.toFixed(1)].join(' ')))}
+ let blk=0;for(const r of c.ROADS)if(!['sv','cy'].includes(r.k))for(const s of r.samp)if(Math.abs(s.x)<1660&&Math.abs(s.z)<1660&&!c.free(s.x,s.z,1,s.y))blk++;o.push('street points blocked '+blk);
+ for(const r of c.ROADS)r.samp.forEach((s,i)=>{const n=r.samp[i+1];if(n&&Math.abs(s.x)<1660&&Math.abs(s.z)<1660&&Math.abs(n.y-s.y)>2.5)o.push('step in the street '+[s.x|0,s.z|0,(n.y-s.y).toFixed(1),r.name].join(' '))});
+ for(const m of c.MISSIONS)if(m.vehicle&&m.vehicle!=='bike')for(const s of [...(m.S||[]),...(m.E?[m.E]:[]),...(m.I||[])]){const q=c.G.roadNear(s.x,s.z,null,true);if(!q.s||q.d>7)o.push('too far from the road for a vehicle: '+[m.id,s.x|0,s.z|0,q.s?q.d.toFixed(1):'-'].join(' '))}
+ return o.join('\n')}))};

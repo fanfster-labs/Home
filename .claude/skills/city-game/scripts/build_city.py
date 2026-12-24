@@ -11,6 +11,7 @@ from collections import defaultdict
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from shapely import affinity, STRtree, prepare
+from shapely.ops import unary_union
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring
 
@@ -51,6 +52,15 @@ for w in L('water'):
     if w['class'] in ('swimming_pool',) or (w.get('level') or 0) < 0: continue
     for p in polys(loc(w['geometry']).buffer(0).intersection(BOX.buffer(60))):
         if p.area > 250: water.append(p.simplify(1.5))
+steps, sloping = [], False   # the engine draws level water: a stream that runs downhill becomes a chain of short level pools
+for p in water:
+    e = np.array(p.exterior.coords); h = ground(e[:, 0], e[:, 1])
+    if h.max() - h.min() < 8: steps.append(p); continue
+    x0, y0, x1, y1 = p.bounds; T = 36
+    for i in range(int((x1 - x0) // T) + 1):
+        for j in range(int((y1 - y0) // T) + 1): steps += [q for q in polys(p.buffer(0).intersection(box(x0 + i * T, y0 + j * T, x0 + i * T + T, y0 + j * T + T))) if q.area > 40]
+if len(steps) != len(water): sloping = True; print('sloping water cut into', len(steps), 'level pieces')
+water = steps
 wtree = STRtree(water) if water else None
 wet = lambda g: wtree is not None and len(wtree.query(g, 'intersects')) > 0
 
@@ -72,7 +82,9 @@ for s in L('segment'):
     level = lambda t: max([v for v, b in lv if b[0] <= t <= b[1]], default=0)
     cs = sorted({(c['at'], c['connector_id']) for c in s['connectors']}); cs = [(max(0., min(1., t)), c) for t, c in cs]
     if s['subtype'] == 'rail':
-        if s['class'] in ('standard_gauge', 'broad_gauge', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'unknown') and level(.5) >= 0: rails.append((g, cs))
+        if s['class'] in ('standard_gauge', 'broad_gauge', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'unknown') and any(level(t) >= 0 for t in (0, .1, .3, .5, .7, .9, 1)):
+            rf = (s.get('rail_flags') or []) + [dict(values=['is_tunnel'], between=b) for v, b in lv if v < 0]; bad = {'is_abandoned', 'is_disused', 'is_under_construction'}
+            if not any(bad & set(f['values']) and not f['between'] for f in rf) and not any('is_abandoned' in f['values'] for f in rf): rails.append((g, cs, rf))
         continue
     k = KIND.get(s['class'])
     if not k or (k == 'sv' and (g.length < 45 or not cs)): continue
@@ -108,7 +120,7 @@ for e in edges:
     for i, j in zip(e['i'], e['i'][1:]):
         d = math.hypot(*(P[i] - P[j])); adj[i].append((j, d)); adj[j].append((i, d)); seg.append((i, j, min(lvl.get(i, 0), lvl.get(j, 0)) or (max(lvl.get(i, 0), lvl.get(j, 0)) if d > 40 else 0)))
 sl = [LineString([P[i], P[j]]) for i, j, _ in seg]; stree = STRtree(sl)
-rl = [LineString([p, q]) for g, _ in rails for p, q in zip(g.coords, g.coords[1:])]; rtree = STRtree(rl) if rl else None
+rl = [LineString([p, q]) for g, *_ in rails for p, q in zip(g.coords, g.coords[1:])]; rtree = STRtree(rl) if rl else None
 def relax():
     heap = [(-REQ[i], i) for i in range(len(P)) if REQ[i] > Y[i]]
     for _, i in heap: Y[i] = REQ[i]
@@ -156,10 +168,21 @@ print('raised points', int(RAISED.sum()), 'highest', float((Y - G0).max()))
 
 # ---------------------------------------------------------------- buildings
 raw = []; bh = N('bh') if os.path.exists(f'{a.raw}/bh.npy') else None; nb = bh.shape[0] if bh is not None else 0
+if bh is not None and bh.max() < 3: bh = None   # Open Buildings does not cover Europe or North America
+KH = []                                          # there, unknown heights follow the neighbours that have one
+for r in L('building'):
+    if r.get('height') and r['height'] > 2.5 or r.get('num_floors'):
+        c = loc(r['geometry']).centroid; KH.append((c.x, c.y, float(r.get('height') or r['num_floors'] * 3.)))
+KH = np.array(KH) if KH else np.zeros((0, 3))
+def guess(p):
+    if p.area < 45: return 3.
+    if len(KH) < 20: return 3.2 if p.area < 400 else 6.5
+    d = np.hypot(KH[:, 0] - p.centroid.x, KH[:, 1] - p.centroid.y); i = np.argsort(d)[:7]
+    return float(np.median(KH[i, 2])) if d[i[3]] < 150 else 6. if p.area > 90 else 3.2
 def height(p, r):
-    if r.get('height'): return float(r['height'])
+    if r.get('height') and (bh is not None or r['height'] > 2.5): return float(r['height'])
     if r.get('num_floors'): return r['num_floors'] * 3.
-    if bh is None: return 3.2 if p.area < 400 else 6.5
+    if bh is None: return guess(p)
     x0, y0, x1, y1 = p.bounds; X, Zz = np.meshgrid(np.linspace(x0, x1, 9)[1:-1], np.linspace(y0, y1, 9)[1:-1]); q = p.buffer(-1.2); q = p if q.is_empty else q
     v = [bh[min(nb - 1, max(0, int((z + HS) / S * nb))), min(nb - 1, max(0, int((x + HS) / S * nb)))] for x, z in zip(X.ravel(), Zz.ravel()) if q.contains(Point(x, z))]
     if not v: c = p.representative_point(); v = [bh[min(nb - 1, max(0, int((c.y + HS) / S * nb))), min(nb - 1, max(0, int((c.x + HS) / S * nb)))]]
@@ -167,6 +190,14 @@ def height(p, r):
 for r in L('building'):
     for p in polys(loc(r['geometry']).buffer(0)):
         if p.area >= a.min_building and BOX.buffer(-6).contains(p.centroid): raw.append((p, r))
+# streets always stay open: cut their corridor out of the footprints (old towns have houses built over the lanes)
+lane = [sl[q].buffer(2 if e['k'] in ('sv', 'pd', 'cy') else 3.1 if e['k'] == 'rs' else min(4.5, e['w'] / 2 + .5)) for e, q0 in zip(edges, np.cumsum([0] + [len(e['i']) - 1 for e in edges])) for q in range(q0, q0 + len(e['i']) - 1) if not (RAISED[seg[q][0]] or RAISED[seg[q][1]])]
+ntree = STRtree(lane); cutraw = []
+for p, r in raw:
+    hit = [lane[q] for q in ntree.query(p, 'intersects')]
+    for c in (polys(p.difference(unary_union(hit)).buffer(-.05)) if hit else [p]):
+        if c.area >= a.min_building: cutraw.append((c, r))
+print('footprints cut for streets', sum(1 for p, _ in raw if len(ntree.query(p, 'intersects')))); raw = cutraw
 raw.sort(key=lambda t: -t[0].area); btree = STRtree([p for p, _ in raw]); drop = set()
 for i, (p, _) in enumerate(raw):  # footprints nested in a larger one
     if i in drop: continue
@@ -189,6 +220,10 @@ for i, (p, r) in enumerate(raw):
     sc = min(1, math.sqrt(fill) + .03); m = mr.centroid; w *= sc; d *= sc
     if w < d: w, d, an = d, w, an + math.pi / 2   # side w lies along direction an
     an = (an + math.pi / 2) % math.pi - math.pi / 2
+    u, v = np.array([math.cos(an), math.sin(an)]) * w / 2, np.array([-math.sin(an), math.cos(an)]) * d / 2; o = np.array([m.x, m.y])
+    if len(ntree.query(Polygon([o + u + v, o - u + v, o - u - v, o + u - v]).buffer(-.1), 'intersects')):   # the box would block a street: keep the true outline
+        q = p.simplify(.6); q = q if q.geom_type == 'Polygon' and q.is_valid else p
+        BP.append([round(h * 2) / 2, int(roofonly), flat(list(Polygon(q.exterior).exterior.coords)[:-1])]); continue
     B.append((m.x, m.y, w, d, an, h, roofonly))
 B.sort(key=lambda b: -b[2] * b[3]); n = len(B)
 arr = np.zeros((n, 5), '<i2')
@@ -237,9 +272,19 @@ for e, ok in zip(edges, alive):
 print('roads', len(roads), 'nodes', len(nodes), 'km', round(sum(LineString([P[i] for i in e['i']]).length for e, k in zip(edges, alive) if k) / 1000))
 
 # ---------------------------------------------------------------- railway: every track, and the longest run for the train
-RL, rg, rp = [], defaultdict(list), {}
-for g, cs in rails:
-    for c in lines(g.intersection(BOX.buffer(120))): RL.append(flat(c.simplify(.3).coords))
+RL, RY, rg, rp, under, over = [], [], defaultdict(list), {}, [], []   # RY: height of the bridge for tracks on one, else 0
+for g, cs, rf in rails:
+    fl = lambda n, t: any(n in f['values'] and at([f['between'] or [0, 1]], t) for f in rf)
+    cut = sorted({0., 1.} | {t for f in rf for t in (f['between'] or [])})
+    for t0, t1 in zip(cut, cut[1:]):
+        if t1 - t0 < 1e-6: continue
+        e, m = substring(g, t0, t1, normalized=True), (t0 + t1) / 2
+        if e.geom_type != 'LineString': continue
+        if fl('is_tunnel', m) or fl('is_covered', m): under.append(e); continue
+        if fl('is_bridge', m) and e.intersects(BOX):
+            k = max(2, int(e.length / 10)); q = [e.interpolate(i / k, normalized=True) for i in range(k + 1)]; h0, h1 = g1(q[0].x, q[0].y), g1(q[-1].x, q[-1].y); ys = [h0 + (h1 - h0) * i / k for i in range(k + 1)]
+            over.append((e, h0, h1)); RL.append(flat([(v.x, v.y) for v in q])); RY.append([r1(v) for v in ys]); continue
+        for c in lines(e.intersection(BOX.buffer(120))): RL.append(flat(c.simplify(.3).coords)); RY.append(0)
     cs = ([] if cs and cs[0][0] < .001 else [(0., f'{g.coords[0]}')]) + cs; cs = cs + ([] if cs[-1][0] > .999 else [(1., f'{g.coords[-1]}')])
     for (t0, c0), (t1, c1) in zip(cs, cs[1:]):
         e = substring(g, t0, t1, normalized=True)
@@ -265,6 +310,19 @@ if rg:
             u, e = pr[t]; c = list(e.coords); c = c if math.dist(c[0], rp[t]) < math.dist(c[-1], rp[t]) else c[::-1]; path += c[:-1]; t = u
     print('train run', round(LineString(path).length) if len(path) > 1 else 0, 'm')
     if len(path) > 2: train = flat(LineString(path).simplify(.3).coords)
+trainY = []   # for lines with tunnels or bridges: one value per vertex, 0 = on the ground, -1 = in a tunnel, else the height
+if train and (under or over):
+    ln = LineString(path); m = int(ln.length / 8); q = [ln.interpolate(i / m, normalized=True) for i in range(m + 1)]; train = flat([(v.x, v.y) for v in q])
+    for v in q:
+        o = next((h0 + (h1 - h0) * e.project(v, normalized=True) for e, h0, h1 in over if e.distance(v) < .6), None)
+        trainY.append(r1(o) if o else -1 if any(e.distance(v) < .6 for e in under) else 0)
+
+# the bed of a sloping stream stays a grid cell away from the streets, or it would bite into them
+if sloping:
+    dry = STRtree([sl[q].buffer(12) for q in range(len(sl)) if not (RAISED[seg[q][0]] or RAISED[seg[q][1]])]); out = []
+    for q in water:
+        hit = [dry.geometries[k] for k in dry.query(q, 'intersects')]; out += [c for c in polys(q.difference(unary_union(hit)) if hit else q) if c.area > 40]
+    water = out
 
 # ---------------------------------------------------------------- land cover grid (10 m) and painted ground
 nir, red = N('nir').astype(float) if os.path.exists(f'{a.raw}/nir.npy') else np.zeros((2, 340, 340)); CN = nir.shape[0]
@@ -312,9 +370,9 @@ cf = cls.ravel(); FN = far.shape[0]; fsize = pickle.load(open(f'{a.raw}/meta.pkl
 out = dict(name=a.name, lat=lat, lon=lon, release=M['release'], s2=M.get('s2', ''), size=S, base=round(float(base), 1),
     hn=HN, h=b64(np.round(dem * 20).astype('<u2')), fn=FN, fsize=fsize, fh=b64(np.round(far * 20).astype('<u2')),
     cn=CN, cls=b64((cf[::2] << 4 | cf[1::2]).astype(np.uint8)), nb=n, b=b64(arr), bp=BP, names=names, nn=len(nodes), roads=roads,
-    rails=RL, train=train, platforms=plat, water=[flat(w.exterior.coords[:-1]) for w in water], pitches=pitches, parks=parks,
+    rails=RL, train=train, **(dict(railsY=RY) if over else {}), **(dict(trainY=trainY) if trainY else {}), platforms=plat, water=[flat(w.exterior.coords[:-1]) for w in water], pitches=pitches, parks=parks,
     signals=pick('traffic_signals'), crossings=pick('crossing'), bus=pick('bus_stop'), pylons=pick('power_tower'))
-head = f"/* {a.name} map data: Overture Maps Foundation {M['release']} (OpenStreetMap contributors, Microsoft, Google, TomTom; ODbL), Mapzen/AWS Terrain Tiles, Google Open Buildings 2.5D Temporal (heights, CC BY 4.0), Copernicus Sentinel-2. Metres, origin = {lat},{lon}, +x east, +z south. Generated by .claude/skills/city-game/scripts/build_city.py: do not edit. */\n"
+head = f"/* {a.name} map data: Overture Maps Foundation {M['release']} (OpenStreetMap contributors, Microsoft, Google, TomTom; ODbL), Mapzen/AWS Terrain Tiles, {'' if bh is None else 'Google Open Buildings 2.5D Temporal (heights, CC BY 4.0), '}Copernicus Sentinel-2. Metres, origin = {lat},{lon}, +x east, +z south. Generated by .claude/skills/city-game/scripts/build_city.py: do not edit. */\n"
 open(f'{a.out}/data.js', 'w').write(head + 'export default ' + json.dumps(out, separators=(',', ':'), ensure_ascii=False) + '\n')
 # named places near the player are handy when writing missions
 with open(f'{a.raw}/places.txt', 'w') as f:
