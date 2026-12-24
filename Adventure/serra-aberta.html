@@ -164,12 +164,13 @@ body.touch #sub{bottom:170px;font-size:16px}
  <div class="row"><button class="ghost" id="newGame" type="button" data-t="newGame"></button></div>
 </div></div>
 
-<div id="bigmap" class="hidden"><canvas id="mapc" width="1500" height="1500"></canvas><div class="row ol"><span data-t="mapHint" style="font-weight:800"></span><button class="ghost" id="mapClose" type="button" data-t="close"></button></div></div>
+<div id="bigmap" class="hidden"><canvas id="mapc" width="1500" height="1500"></canvas><div class="row ol"><span id="mapHintT" data-t="mapHint" style="font-weight:800"></span><button class="ghost" id="mapClose" type="button" data-t="close"></button></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import D from './bocaina-data.js';
+import {createNav,makeGraph} from './city-engine/nav.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -1001,6 +1002,7 @@ function sfx(k){if(!AC)return;
  else if(k==='horn'){tone(415,.35,'square',.12);tone(520,.35,'square',.1)}
  else if(k==='moo'){if(!AC)return;const t0=AC.currentTime;const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(130,t0);o.frequency.linearRampToValueAtTime(100,t0+.9);f.type='lowpass';f.frequency.value=700;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.18,t0+.15);g.gain.linearRampToValueAtTime(0,t0+1);o.connect(f).connect(g).connect(master);o.start(t0);o.stop(t0+1.05)}
  else if(k==='flash'){tone(1800,.12,'square',.1);tone(1800,.12,'square',.1,.18)}
+ else if(k==='nav'){tone(784,.1,'sine',.16);tone(988,.16,'sine',.16,.11)}
  else if(k==='beep'){tone(660,.15,'square',.12)}
  else if(k==='go'){tone(990,.5,'square',.14)}
  else if(k==='bark'){tone(420,.09,'sawtooth',.16,0,210);tone(460,.1,'sawtooth',.16,.17,220)}
@@ -1061,6 +1063,15 @@ function setMarkers(list,time){
  for(let i=list.length;i<markerPool.length;i++)markerPool[i].g.visible=false;
 }
 let waypoint=null;
+/* turn-by-turn directions to a place picked on the map */
+for(const r of ROADS)r.name=r.n;
+const GRAPH=makeGraph(ROADS,(r,walk)=>walk?(r.k==='br'?4.5:5):{br:20,as:11,pav:9,dirt:9,track:5}[r.k]||0);
+const nav=createNav({THREE,scene,lift:.34,lang:()=>lang,box:document.querySelector('.tc'),sfx,say,...GRAPH,
+ pos:()=>{const c=P.mode==='veh',q=c?P.veh:P;return {x:q.x,z:q.z,h:c?q.h:P.yaw,v:c?q.speed:0,mode:!c?'foot':q===trovao||q.type==='horse'?'bike':'car'}},
+ open:(x,z)=>free(x,z,.4),stop:()=>{waypoint=null;nav.clear();if(state==='map')drawBigMap()}});
+function updateNav(dt){if(!waypoint||!waypoint.nav)nav.clear();else if(nav.update(dt,waypoint))waypoint=null}
+function goTo(x,z){waypoint={x,z,nav:true};updateNav(0)}
+function strokeRoute(g,k,f){const l=waypoint&&waypoint.nav&&nav.line();if(!l||l.length<2)return;for(const [c,w] of [['#1E2A3B',9],['#b06bff',5.5]]){g.strokeStyle=c;g.lineWidth=w*k;g.lineCap=g.lineJoin='round';g.beginPath();l.forEach((s,i)=>{const [a,b]=f(s.x,s.z);i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke()}}
 
 /* ================= Missions ================= */
 let active=null,raceFreeze=false,frostTarget=0,frost=0,clockH=9;
@@ -1178,7 +1189,7 @@ const MISSIONS=[
  targets(d){return !inV(d.v)?[{x:d.v.x,z:d.v.z,c:BLUE,r:1.8}]:d.got<8?d.items.filter(i=>!i.got).map(i=>({x:i.x,z:i.z,c:GRN,r:1.6})):[{x:SP.pen.x,z:SP.pen.z,c:YEL,r:3.5}]},
  cleanup(d){d.items.forEach(i=>scene.remove(i.g));d.v.m.g.remove(d.rack)}},
 ];
-function startMission(m){active={m,d:{}};m.start(active.d);sfx('ding');banner(tt(m.title),'',YEL,2200)}
+function startMission(m){waypoint=null;active={m,d:{}};m.start(active.d);sfx('ding');banner(tt(m.title),'',YEL,2200)}
 function endMission(ok,why){const m=active.m,d=active.d;if(m.cleanup)m.cleanup(d);active=null;
  if(ok){const pay=d.pay||m.pay;addMoney(pay);if(!save.done.includes(m.id))save.done.push(m.id);persist();sfx('pass');banner(t('passed'),'+'+fmt(pay),YEL,3500);
   setTimeout(()=>{if(state!=='play')return;$('rTitle').textContent=tt(m.title);$('rText').textContent=t('reward',fmt(pay));$('rFact').innerHTML='<b>'+(lang==='pt'?'Você sabia?':'Did you know?')+'</b> '+esc(tt(m.fact));setState('result');if(save.done.length===MISSIONS.length&&!save.allSaid){save.allSaid=true;persist();setTimeout(()=>say('⭐',t('allDone'),5000),400)}},1600)}
@@ -1233,7 +1244,7 @@ function mapTargets(){if(active)return active.m.targets(active.d);return MISSION
 function drawMini(){
  const W=mini.width,C=W/2,zoom=W/340*1.0;const pp=playerPos();const phi=-Math.PI/2-Math.atan2(Math.cos(cam.yaw),Math.sin(cam.yaw));
  mctx.save();mctx.clearRect(0,0,W,W);mctx.beginPath();mctx.arc(C,C,C,0,7);mctx.clip();mctx.fillStyle='#3e5f32';mctx.fillRect(0,0,W,W);
- mctx.translate(C,C);mctx.rotate(phi);mctx.scale(zoom/MS,zoom/MS);const [px,py]=w2m(pp.x,pp.z);mctx.drawImage(MAPC,-px,-py);mctx.restore();
+ mctx.translate(C,C);mctx.rotate(phi);mctx.save();mctx.scale(zoom/MS,zoom/MS);const [px,py]=w2m(pp.x,pp.z);mctx.drawImage(MAPC,-px,-py);mctx.restore();strokeRoute(mctx,1.1,(x,z)=>[(x-pp.x)*zoom,(z-pp.z)*zoom]);mctx.restore();
  const toM=(x,z)=>{const dx=(x-pp.x)*zoom,dz=(z-pp.z)*zoom;const c=Math.cos(phi),s=Math.sin(phi);return [dx*c-dz*s,dx*s+dz*c]};
  const dot=(x,z,col,label,small)=>{let [a,b]=toM(x,z);const l=Math.hypot(a,b),lim=C-14;let edge=false;if(l>lim){a*=lim/l;b*=lim/l;edge=true}
   mctx.fillStyle=col;mctx.strokeStyle='#1E2A3B';mctx.lineWidth=3;mctx.beginPath();mctx.arc(C+a,C+b,edge?8:(small?6:11),0,7);mctx.fill();mctx.stroke();
@@ -1247,13 +1258,14 @@ function drawMini(){
  mctx.fillStyle='#fff';mctx.strokeStyle='#1E2A3B';mctx.lineWidth=4;mctx.font='800 20px "Baloo 2", Arial';mctx.textAlign='center';mctx.textBaseline='middle';{const a=phi-Math.PI/2;const nx=C+Math.cos(a)*(C-16),ny=C+Math.sin(a)*(C-16);mctx.strokeText('N',nx,ny);mctx.fillText('N',nx,ny)}
 }
 const mapc=$('mapc'),bctx=mapc.getContext('2d');
-function drawBigMap(){const W=mapc.width,k=W/MAPC.width;bctx.drawImage(MAPC,0,0,W,W);
+function drawBigMap(){const W=mapc.width,k=W/MAPC.width;bctx.drawImage(MAPC,0,0,W,W);strokeRoute(bctx,1,(x,z)=>w2m(x,z).map(v=>v*k));
  bctx.font='800 25px Nunito, Arial';bctx.textAlign='center';PLACES.forEach(([x,z],i)=>{const [a,b]=w2m(x,z);bctx.lineWidth=6;bctx.strokeStyle='rgba(0,0,0,.7)';const n=tt(S.places[i]);bctx.strokeText(n,a*k,b*k-22);bctx.fillStyle='#fff';bctx.fillText(n,a*k,b*k-22)});
  const dot=(x,z,col,label,r=15)=>{const [a,b]=w2m(x,z);bctx.fillStyle=col;bctx.strokeStyle='#1E2A3B';bctx.lineWidth=3;bctx.beginPath();bctx.arc(a*k,b*k,r,0,7);bctx.fill();bctx.stroke();if(label){bctx.fillStyle='#1E2A3B';bctx.font='800 22px Nunito, Arial';bctx.fillText(label,a*k,b*k+8)}};
  for(const m of mapTargets())dot(m.x,m.z,m.c,m.label,m.label?18:9);for(const f of [trovao,dog,SCOOTER]){const [a,b]=w2m(f.x,f.z);bctx.font='30px sans-serif';bctx.fillText(f===trovao?'🐴':f===dog?'🐕':'🛵',a*k,b*k+10)}if(waypoint)dot(waypoint.x,waypoint.z,'#c77dff','',14);
- const pp=playerPos();const hd=P.mode==='veh'?P.veh.h:P.yaw;const [a,b]=w2m(pp.x,pp.z);bctx.save();bctx.translate(a*k,b*k);bctx.rotate(Math.atan2(Math.cos(hd),Math.sin(hd)));bctx.fillStyle='#fff';bctx.strokeStyle='#1E2A3B';bctx.lineWidth=3;bctx.beginPath();bctx.scale(1.6,1.6);bctx.moveTo(13,0);bctx.lineTo(-8,-8);bctx.lineTo(-3,0);bctx.lineTo(-8,8);bctx.closePath();bctx.fill();bctx.stroke();bctx.restore()}
+ const pp=playerPos();const hd=P.mode==='veh'?P.veh.h:P.yaw;const [a,b]=w2m(pp.x,pp.z);bctx.save();bctx.translate(a*k,b*k);bctx.rotate(Math.atan2(Math.cos(hd),Math.sin(hd)));bctx.fillStyle='#fff';bctx.strokeStyle='#1E2A3B';bctx.lineWidth=3;bctx.beginPath();bctx.scale(1.6,1.6);bctx.moveTo(13,0);bctx.lineTo(-8,-8);bctx.lineTo(-3,0);bctx.lineTo(-8,8);bctx.closePath();bctx.fill();bctx.stroke();bctx.restore();
+ const on=!!(waypoint&&waypoint.nav);$('mapHintT').textContent=on?'🏁 '+nav.summary():t('mapHint');const c=$('mapClose');c.textContent=t(on?'go':'close');c.className=on?'go':'ghost'}
 mapc.addEventListener('pointerdown',e=>{const r=mapc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*WS+WX0,z=(e.clientY-r.top)/r.height*WS+WZ0;
- if(waypoint&&Math.hypot(waypoint.x-x,waypoint.z-z)<25)waypoint=null;else{waypoint={x,z};say(null,t('wp'),1200)}drawBigMap()});
+ if(waypoint&&Math.hypot(waypoint.x-x,waypoint.z-z)<25)waypoint=null;else goTo(x,z);updateNav(0);drawBigMap()});
 
 /* ================= Input ================= */
 const keys={};let jumpEdge=false;
@@ -1398,7 +1410,7 @@ function update(dt){
   if(active&&active.m.noExit&&P.mode!=='veh'){const m=active;endMission(false,S.leftRace)}}
  else{for(const m of MISSIONS){const d=Math.hypot(pp.x-m.g[0],pp.z-m.g[1]);const slow=P.mode==='foot'||Math.abs(P.veh.speed)<6;if(d<3.2&&slow&&giverLock!==m.id){giverLock=m.id;openDialog(m);break}}
   if(giverLock){const m=MISSIONS.find(q=>q.id===giverLock);if(Math.hypot(pp.x-m.g[0],pp.z-m.g[1])>6)giverLock=null}}
- if(waypoint&&Math.hypot(pp.x-waypoint.x,pp.z-waypoint.z)<10)waypoint=null;
+ if(waypoint&&!waypoint.nav&&Math.hypot(pp.x-waypoint.x,pp.z-waypoint.z)<10)waypoint=null;updateNav(dt);
  // cuias
  for(let i=cuiaObjs.length-1;i>=0;i--){const c=cuiaObjs[i];c.g.rotation.y+=dt*2;c.g.children[0].position.y=.35+Math.sin(time*3)*.1;if(Math.hypot(pp.x-c.x,pp.z-c.z)<2.2){scene.remove(c.g);cuiaObjs.splice(i,1);save.cuias.push(c.i);addMoney(20);sfx('ding');banner(t('cuia',save.cuias.length),'+'+fmt(20),GRN,2200);if(save.cuias.length===1)say('🧉',t('cuiaFact'),5000)}}
  for(const v of vehicles){v.impact=0;v.hitVeh=null}
@@ -1423,7 +1435,7 @@ $('soundBtn').onclick=()=>{soundOn=!soundOn;localStorage.setItem('sa-sound',soun
 $('newGame').onclick=()=>{if(confirm(t('confirmNew'))){localStorage.removeItem('sa-save');location.reload()}};
 function buildPause(){$('soundBtn').textContent=t(soundOn?'soundOn':'soundOff');
  $('mlist').innerHTML=MISSIONS.map(m=>`<button type="button" data-m="${m.id}" class="${save.done.includes(m.id)?'done':''}"><i>${save.done.includes(m.id)?'✓':m.num}</i><span>${esc(tt(m.title))}<small>${esc(m.who)} · ${esc(fmt(m.pay))}</small></span></button>`).join('');
- $('mlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=MISSIONS.find(q=>q.id===b.dataset.m);waypoint={x:m.g[0],z:m.g[1]};setState('map')})}
+ $('mlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=MISSIONS.find(q=>q.id===b.dataset.m);goTo(m.g[0],m.g[1]);setState('map')})}
 function keyRows(){return [['W A S D · ↑ ← ↓ →',t('k1')],['Shift',t('k2')],[lang==='pt'?'Espaço':'Space',t('k3')],['E · F',t('k4')],[t('kDrag'),t('k5')],['R · H',t('k6')],['M · Esc',t('k7')]].map(([k,v])=>`<b>${esc(k)}</b><span>${esc(v)}</span>`).join('')}
 function applyLang(){document.documentElement.lang=lang==='pt'?'pt-BR':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  document.querySelectorAll('#langSeg button,#langSeg2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));$('keys1').innerHTML=keyRows();$('keys2').innerHTML=keyRows();for(const k in hudCache)delete hudCache[k];lastPrompt='-';

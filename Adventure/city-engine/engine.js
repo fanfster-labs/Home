@@ -4,6 +4,7 @@
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
 import * as THREE from 'three';
+import {createNav,markRings} from './nav.js';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -45,7 +46,7 @@ const PAGE=`<canvas id="c" tabindex="0"></canvas>
  <div class="mlist" id="mlist"></div>
  <h3 style="margin-top:14px;font-size:22px" data-t="controls"></h3><div class="keys" id="keys2"></div>
  <div class="row"><button class="ghost" id="newGame" type="button" data-t="newGame"></button></div></div></div>
-<div id="bigmap" class="hidden"><canvas id="mapc" width="1500" height="1500"></canvas><div class="row ol"><span data-t="mapHint" style="font-weight:800"></span><button class="ghost" id="mapClose" type="button" data-t="close"></button></div></div>`;
+<div id="bigmap" class="hidden"><canvas id="mapc" width="1500" height="1500"></canvas><div class="row ol"><span id="mapHintT" data-t="mapHint" style="font-weight:800"></span><button class="ghost" id="mapClose" type="button" data-t="close"></button></div></div>`;
 
 /* Interface text, [Portuguese, English]. A city can override or add keys in city.text. */
 const TEXT={
@@ -579,6 +580,7 @@ function sfx(k){if(!AC)return;
  else if(k==='bell'){tone(2100,.25,'sine',.16);tone(2100,.4,'sine',.16,.14)}
  else if(k==='whistle'){tone(1500,.18,'sine',.14,0,2100);tone(2100,.25,'sine',.14,.2,1400)}
  else if(k==='flash'){tone(1800,.12,'square',.1);tone(1800,.12,'square',.1,.18)}
+ else if(k==='nav'){tone(784,.1,'sine',.16);tone(988,.16,'sine',.16,.11)}
  else if(k==='beep')tone(660,.15,'square',.12);
  else if(k==='go')tone(990,.5,'square',.14);
  else if(k==='bark'){tone(420,.09,'sawtooth',.16,0,210);tone(460,.1,'sawtooth',.16,.17,220)}
@@ -642,7 +644,21 @@ function route(a,b,walk,both){const okR=r=>walk?r.k!=='mw'&&r.k!=='tr':r.k!=='pd
  if(end===null)return null;const seq=[];let n=end;while(from.get(n)){const [p,e]=from.get(n);seq.push(e);n=p}let out=part(A,n);for(const e of seq.reverse())out=out.concat(e.d>0?e.r.samp:[...e.r.samp].reverse());return out.concat(part(B,end).reverse())}
 const pathLen=p=>{let l=0;if(p)for(let i=1;i<p.length;i++)l+=Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z);return l};
 let gps=null,gpsT=0,waypoint=null;
-function updateGps(dt){gpsT-=dt;if(gpsT>0)return;gpsT=1;const pp=playerPos(),w=P.mode==='foot'||P.veh.type==='bike',l=active?(active.m.noGps?[]:active.m.targets(active.d).filter(q=>!q.quiet)):waypoint?[waypoint]:[];
+/* turn-by-turn directions to a place picked on the map (waypoint.nav) */
+markRings(ROADS);
+const nets={},netOf=walk=>nets[walk]||(nets[walk]=(()=>{const u=NODES.map((_,i)=>i),f=i=>{while(u[i]!==i)i=u[i]=u[u[i]];return i};for(const r of ROADS)if(okRoad(r,walk))u[f(r.a)]=f(r.b);return f})());
+const isCar=()=>P.mode==='veh'&&P.veh.type!=='bike',okRoad=(r,walk)=>walk?r.k!=='mw'&&r.k!=='tr':r.k!=='pd'&&r.k!=='cy',meet=(a,b)=>a.a===b.a||a.a===b.b?a.a:a.b;
+const nav=createNav({THREE,scene,lift:.2,lang:()=>lang,box:document.querySelector('.tc'),sfx,say,short:cap,route,
+ pos:()=>{const q=playerPos(),c=P.mode==='veh';return {x:q.x,z:q.z,y:q.y,h:c?q.h:P.yaw,v:c?q.speed:0,mode:!c?'foot':isCar()?'car':'bike'}},
+ /* from = only streets that join up with this one */
+ snap:(x,z,walk,from)=>{let b=1e9,o=null;const g=from&&netOf(walk);for(const r of ROADS)if(okRoad(r,walk)&&(!g||g(r.a)===g(from.r.a)))for(const s of r.samp){const d=(s.x-x)**2+(s.z-z)**2;if(d<b){b=d;o=s}}return o},
+ open:(x,z)=>free(x,z,.4),
+ choice:(a,b,walk)=>NODES[meet(a,b)].out.filter(e=>okRoad(e.r,walk)&&(walk||e.r.k!=='sv'||a.k==='sv'||b.k==='sv')).length>2,
+ exits:(ring,to)=>{let n=0;for(const r of ring){const l=NODES[r.b].out.filter(e=>e.free&&!e.r.ring&&okRoad(e.r));n+=l.length?1:0;if(l.some(e=>e.r===to))return n}return 0},
+ stop:()=>{waypoint=null;gps=null;nav.clear();if(state==='map')drawBigMap()}});
+/* on a bridge or a viaduct the place is up on the deck */
+function goTo(x,z){let b=225,y;for(const r of ROADS)for(const s of r.samp){const d=(s.x-x)**2+(s.z-z)**2;if(d<b){b=d;y=s.y}}waypoint={x,z,y,nav:true};gpsT=0;updateGps(0)}
+function updateGps(dt){if(waypoint&&waypoint.nav){if(nav.update(dt,waypoint)){waypoint=null;gps=null;gpsT=0}else gps=nav.line();return}nav.clear();gpsT-=dt;if(gpsT>0)return;gpsT=1;const pp=playerPos(),w=P.mode==='foot'||P.veh.type==='bike',l=active?(active.m.noGps?[]:active.m.targets(active.d).filter(q=>!q.quiet)):waypoint?[waypoint]:[];
  // the quickest of the nearest three
  gps=null;let b=1e9;const near3=l.map(q=>[Math.hypot(q.x-pp.x,q.z-pp.z),q]).sort((a,c)=>a[0]-c[0]).slice(0,3);if(!near3.length||near3[0][0]<18)return;for(const [d,q] of near3){if(d>=b)continue;const r=route(pp,q,w),e=r?pathLen(r):1e9;if(e<b){b=e;gps=r}}}
 
@@ -726,8 +742,8 @@ const MISSIONS=city.missions(G);
 const PEOPLE=[];
 MISSIONS.forEach((m,i)=>{m.num=m.num||String(i+1);const s=spot(...m.at,{off:1,clear:.7});reserve(s.x,s.z,2.6);const px=s.x-Math.sin(s.face)*.2,pz=s.z-Math.cos(s.face)*.2;m.p=standPerson(m.look||{},px,pz,s.face);circCol(px,pz,.35);m.g={x:px+Math.sin(s.face)*1.5,z:pz+Math.cos(s.face)*1.5};m.w=R()*6;if(m.prop){const g=grp(px+Math.cos(s.face)*2.1,pz-Math.sin(s.face)*2.1,s.face);m.prop(G,g);bake(g)}});
 MISSIONS.forEach(m=>m.prep&&m.prep());
-function startMission(m){active={m,d:{}};m.start(active.d);gpsT=0;sfx('ding');banner(tt(m.title),'',YEL,2200)}
-function endMission(ok,why){const m=active.m,d=active.d;active=null;gps=null;if(m.cleanup)m.cleanup(d,ok);for(const v of vehicles)v.keep=false;
+function startMission(m){waypoint=null;active={m,d:{}};m.start(active.d);gpsT=0;sfx('ding');banner(tt(m.title),'',YEL,2200)}
+function endMission(ok,why){const m=active.m,d=active.d;active=null;gps=null;gpsT=0;if(m.cleanup)m.cleanup(d,ok);for(const v of vehicles)v.keep=false;
  if(ok){const pay=d.pay||m.pay;addMoney(pay);if(!save.done.includes(m.id))save.done.push(m.id);persist();sfx('pass');banner(t('passed'),'+'+fmt(pay),YEL,3500);
   setTimeout(()=>{if(state!=='play'||active)return;$('rTitle').textContent=tt(m.title);$('rText').textContent=t('reward',fmt(pay));$('rFact').innerHTML='<b>'+esc(t('know'))+'</b> '+esc(tt(m.fact));setState('result');if(save.done.length===MISSIONS.length&&!save.allSaid){save.allSaid=true;persist();setTimeout(()=>say('⭐',t('allDone'),6000),400)}},1600)}
  else{sfx('fail');banner(t('failed'),tt(why||m.failWhy||T.timeUp),'#FF8A7A',4000)}}
@@ -778,9 +794,9 @@ const w2m=(x,z)=>[(x-W0)*MS,(z-W0)*MS];
  const line=(l,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();l.forEach((s,i)=>i?g.lineTo(s.x,s.z):g.moveTo(s.x,s.z));g.stroke()},ord=['cy','pd','sv','rs','te','se','pr','tr','mw'],rs=[...ROADS].sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k));for(const r of rs)if(r.k!=='cy')line(r.samp,'rgba(30,34,42,.6)',r.w+3);for(const r of rs)line(r.samp,{mw:'#ff9b5a',tr:'#ffb14d',pr:'#ffc94d',se:'#ffe08a',te:'#fff',rs:'#fff',sv:'#dcd8cc',pd:'#e9c9b0',cy:'#c9604f'}[r.k],r.k==='cy'?2:r.w+.5);g.restore()}
 const mini=$('mini'),mctx=mini.getContext('2d');
 function mapTargets(){if(active)return active.m.targets(active.d);return MISSIONS.map(m=>({x:m.g.x,z:m.g.z,c:save.done.includes(m.id)?GRN:YEL,label:m.num,quiet:save.done.includes(m.id)}))}
-const guideLine=()=>active&&active.m.line?[...active.m.line(),active.m.line()[0]]:gps;
+const guideLine=()=>active&&active.m.line&&!(waypoint&&waypoint.nav)?[...active.m.line(),active.m.line()[0]]:gps;
 const icons=()=>[...SHOPS.map(s=>[s.x,s.z,city.shop.icon]),...(pet&&!pet.on?[[pet.x,pet.z,'🐕']]:[])];
-function strokeRoute(g,k,f){const l=guideLine();if(!l||l.length<2)return;for(const [c,w] of [['#1E2A3B',9],[active&&active.m.line?'#ffd45c':'#b06bff',5.5]]){g.strokeStyle=c;g.lineWidth=w*k;g.lineCap=g.lineJoin='round';g.beginPath();l.forEach((s,i)=>{const [a,b]=f(s.x,s.z);i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke()}}
+function strokeRoute(g,k,f){const l=guideLine();if(!l||l.length<2)return;for(const [c,w] of [['#1E2A3B',9],[active&&active.m.line&&!(waypoint&&waypoint.nav)?'#ffd45c':'#b06bff',5.5]]){g.strokeStyle=c;g.lineWidth=w*k;g.lineCap=g.lineJoin='round';g.beginPath();l.forEach((s,i)=>{const [a,b]=f(s.x,s.z);i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke()}}
 function drawMini(){const W=mini.width,C=W/2,zoom=W/(P.mode==='veh'?430:340),pp=playerPos(),phi=-Math.PI/2-Math.atan2(Math.cos(cam.yaw),Math.sin(cam.yaw));
  mctx.save();mctx.clearRect(0,0,W,W);mctx.beginPath();mctx.arc(C,C,C,0,7);mctx.clip();mctx.fillStyle='#6d7a62';mctx.fillRect(0,0,W,W);mctx.translate(C,C);mctx.rotate(phi);mctx.save();mctx.scale(zoom/MS,zoom/MS);const [px,py]=w2m(pp.x,pp.z);mctx.drawImage(MAPC,-px,-py);mctx.restore();strokeRoute(mctx,1.1,(x,z)=>[(x-pp.x)*zoom,(z-pp.z)*zoom]);mctx.restore();
  const cs=Math.cos(phi),sn=Math.sin(phi),toM=(x,z)=>{const dx=(x-pp.x)*zoom,dz=(z-pp.z)*zoom;return [dx*cs-dz*sn,dx*sn+dz*cs]};
@@ -796,8 +812,9 @@ function drawBigMap(){const W=mapc.width,k=W/MAPC.width,g=bctx;g.drawImage(MAPC,
  g.font='800 30px Nunito, Arial';for(const [x,z,n,dy=0] of city.places||[]){const [a,b]=w2m(x,z);g.lineWidth=7;g.strokeStyle='rgba(10,16,30,.85)';g.strokeText(tt(n),a*k,b*k-26+dy);g.fillStyle='#fff';g.fillText(tt(n),a*k,b*k-26+dy)}
  const dot=(x,z,col,label,r=15)=>{const [a,b]=w2m(x,z);g.fillStyle=col;g.strokeStyle='#1E2A3B';g.lineWidth=3;g.beginPath();g.arc(a*k,b*k,r,0,7);g.fill();g.stroke();if(label){g.fillStyle='#1E2A3B';g.font='800 22px Nunito, Arial';g.fillText(label,a*k,b*k+8)}};
  for(const m of mapTargets())dot(m.x,m.z,m.c,m.label,m.label?23:11);if(waypoint)dot(waypoint.x,waypoint.z,PUR,'',16);
- const pp=playerPos(),hd=P.mode==='veh'?P.veh.h:P.yaw,[a,b]=w2m(pp.x,pp.z);g.save();g.translate(a*k,b*k);g.rotate(Math.atan2(Math.cos(hd),Math.sin(hd)));g.fillStyle='#fff';g.strokeStyle='#1E2A3B';g.lineWidth=3;g.beginPath();g.scale(1.8,1.8);g.moveTo(13,0);g.lineTo(-8,-8);g.lineTo(-3,0);g.lineTo(-8,8);g.closePath();g.fill();g.stroke();g.restore()}
-mapc.addEventListener('pointerdown',e=>{const r=mapc.getBoundingClientRect(),b=4,x=(e.clientX-r.left-b)/(r.width-2*b)*WS+W0,z=(e.clientY-r.top-b)/(r.height-2*b)*WS+W0;if(waypoint&&Math.hypot(waypoint.x-x,waypoint.z-z)<30)waypoint=null;else{waypoint={x,z};say(null,t('wp'),1200)}gpsT=0;updateGps(0);drawBigMap()});
+ const pp=playerPos(),hd=P.mode==='veh'?P.veh.h:P.yaw,[a,b]=w2m(pp.x,pp.z);g.save();g.translate(a*k,b*k);g.rotate(Math.atan2(Math.cos(hd),Math.sin(hd)));g.fillStyle='#fff';g.strokeStyle='#1E2A3B';g.lineWidth=3;g.beginPath();g.scale(1.8,1.8);g.moveTo(13,0);g.lineTo(-8,-8);g.lineTo(-3,0);g.lineTo(-8,8);g.closePath();g.fill();g.stroke();g.restore();
+ const on=!!(waypoint&&waypoint.nav);$('mapHintT').textContent=on?'🏁 '+nav.summary():t('mapHint');const c=$('mapClose');c.textContent=t(on?'go':'close');c.className=on?'go':'ghost'}
+mapc.addEventListener('pointerdown',e=>{const r=mapc.getBoundingClientRect(),b=4,x=(e.clientX-r.left-b)/(r.width-2*b)*WS+W0,z=(e.clientY-r.top-b)/(r.height-2*b)*WS+W0;if(waypoint&&Math.hypot(waypoint.x-x,waypoint.z-z)<30){waypoint=null;gps=null;gpsT=0;updateGps(0)}else goTo(x,z);drawBigMap()});
 
 /* ================= Input ================= */
 const keys={};let jumpEdge=false;const isTouch=LOW;
@@ -893,10 +910,10 @@ function update(dt){time+=dt;updateSignals();updatePlayer(dt);
  else{const slow=P.mode==='foot'||Math.abs(P.veh.speed)<6;for(const m of MISSIONS)if(slow&&giverLock!==m.id&&Math.hypot(pp.x-m.g.x,pp.z-m.g.z)<(P.mode==='foot'?2.4:4.6)){giverLock=m.id;openDialog(m);break}}
  if(giverLock&&!active){const m=MISSIONS.find(q=>q.id===giverLock);if(Math.hypot(pp.x-m.g.x,pp.z-m.g.z)>8)giverLock=null}
  for(const m of MISSIONS){const d=Math.hypot(pp.x-m.g.x,pp.z-m.g.z);m.p.g.visible=d<260;if(d<40){m.w+=dt;m.p.armR.rotation.x=d<18?-2.5:0;m.p.armR.rotation.z=d<18?Math.sin(m.w*7)*.35:0}}
- if(waypoint&&Math.hypot(pp.x-waypoint.x,pp.z-waypoint.z)<12){waypoint=null;gps=null}
+ if(waypoint&&!waypoint.nav&&Math.hypot(pp.x-waypoint.x,pp.z-waypoint.z)<12){waypoint=null;gps=null}
  for(let i=HID.length-1;i>=0;i--){const c=HID[i],d=Math.hypot(pp.x-c.x,pp.z-c.z);c.g.visible=d<220;c.c.rotation.y+=dt*2;c.c.position.y=.5+Math.sin(time*3)*.12;if(d<2.6){scene.remove(c.g);HID.splice(i,1);save.found.push(c.i);addMoney(20);sfx('ding');banner(tt(city.hidden.name)+` ${save.found.length}/${city.hidden.spots.length}`,'+'+fmt(20),GRN,2200);if(save.found.length===1)say(city.hidden.icon,tt(city.hidden.first),5000);else if(!HID.length)say(city.hidden.icon,t('hiddenAll'),4000)}}
  for(const v of vehicles){v.impact=0;v.hitVeh=null}
- updateGps(dt);const ml=[...mapTargets()];if(waypoint)ml.push({x:waypoint.x,z:waypoint.z,c:PUR});setMarkers(ml);
+ updateGps(dt);const ml=[...mapTargets()];if(waypoint)ml.push({x:waypoint.x,y:waypoint.y,z:waypoint.z,c:PUR});setMarkers(ml);
  updateSky(dt);streamT-=dt;if(streamT<=0){streamT=.12;updateTrees(pp.x,pp.z);updateDetail(pp.x,pp.z);updatePlates(pp.x,pp.z);for(const v of vehicles)v.m.g.visible=Math.hypot(v.x-pp.x,v.z-pp.z)<420;for(const m of CULL){const b=m.boundingSphere;m.visible=Math.hypot(b.center.x-pp.x,b.center.z-pp.z)-b.radius<(LOW?260:520)}for(const s of SHOPS)s.g.visible=Math.hypot(s.x-pp.x,s.z-pp.z)<260}}
 let streamT=0;
 
@@ -911,7 +928,7 @@ $('soundBtn').onclick=()=>{soundOn=!soundOn;store('-sound',soundOn?'1':'0');init
 $('newGame').onclick=()=>{if(confirm(t('confirmNew'))){try{localStorage.removeItem(KEY+'-save')}catch(e){}location.reload()}};
 function buildPause(){$('soundBtn').textContent=t(soundOn?'soundOn':'soundOff');$('abortBtn').classList.toggle('hidden',!active);
  $('mlist').innerHTML=MISSIONS.map(m=>`<button type="button" data-m="${m.id}" class="${save.done.includes(m.id)?'done':''}"><i>${save.done.includes(m.id)?'✓':m.num}</i><span>${esc(tt(m.title))}<small>${esc(tt(m.who))} · ${esc(fmt(m.pay))}</small></span></button>`).join('');
- $('mlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=MISSIONS.find(q=>q.id===b.dataset.m);waypoint={x:m.g.x,z:m.g.z};gpsT=0;updateGps(0);setState('map')})}
+ $('mlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=MISSIONS.find(q=>q.id===b.dataset.m);goTo(m.g.x,m.g.z);setState('map')})}
 function keyRows(){return (isTouch?[['◯','k1'],['⚡','k2'],['⤒','k3'],['E','k4'],[t('kDrag'),'k5'],['📻','k6']]:[['W A S D · ↑ ← ↓ →','k1'],['Shift','k2'],[t('space'),'k3'],['E · F','k4'],[t('kDrag'),'k5'],['R · H','k6'],['M · Esc','k7']]).map(([k,v])=>`<b>${esc(k)}</b><span>${esc(t(v))}</span>`).join('')}
 for(const id of ['langSeg','langSeg2']){$(id).innerHTML=LANGS.map(([k,n])=>`<button type="button" data-l="${k}">${esc(n)}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store('-lang',lang);applyLang()})}
 function applyLang(){document.documentElement.lang=lang==='pt'?'pt-BR':lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));$('keys1').innerHTML=$('keys2').innerHTML=keyRows();for(const k in hudCache)delete hudCache[k];lastPrompt='-';if(state==='pause')buildPause()}
@@ -930,8 +947,8 @@ function step(dt){if(state==='play'){update(dt);updateCamera(dt);miniT-=dt;if(mi
 if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
 for(let i=0;i<3;i++){updateTrees(P.x,P.z,true);updateDetail(P.x,P.z,true)}updateSignals();
 /* for the smoke test: open the page with #test */
-if(TEST)window.__city={G,P,MISSIONS,ROADS,NODES,TRAINS,traffic,peds,vehicles,cam,save,renderer,scene,camera,keys,route,pathLen,SHOPS,HID,RADARS,H,ground,startMission,endMission,enterVehicle,exitVehicle,setState,update,step,spawnVehicle,free,
- get state(){return state},get active(){return active},get stars(){return stars},setLang(l){lang=l;applyLang()},setTime(h){clockH=h},setRain(v){rainWant=rainK=v;rainT=99},
+if(TEST)window.__city={G,P,MISSIONS,ROADS,NODES,TRAINS,traffic,peds,vehicles,cam,save,renderer,scene,camera,keys,route,pathLen,nav,goTo,SHOPS,HID,RADARS,H,ground,startMission,endMission,enterVehicle,exitVehicle,setState,update,step,spawnVehicle,free,
+ get state(){return state},get waypoint(){return waypoint},get active(){return active},get stars(){return stars},setLang(l){lang=l;applyLang()},setTime(h){clockH=h},setRain(v){rainWant=rainK=v;rainT=99},
  to(x,z,yaw){if(P.mode==='veh')exitVehicle(true);P.x=x;P.z=z;P.y=ground(x,z,1e3);P.air=false;if(yaw!==undefined)P.yaw=cam.yaw=yaw;cam.init=false;updateTrees(x,z,true);updateDetail(x,z,true);updatePlates(x,z)}};
 setState('start');requestAnimationFrame(frame);
 }

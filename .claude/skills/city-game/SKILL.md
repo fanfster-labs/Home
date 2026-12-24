@@ -73,3 +73,7 @@ Every city shares the engine: keep old `city.js` files working and run `play.js`
 
 ## 6. Publish
 The site is GitHub Pages: `https://fanfster-labs.github.io/Home/Adventure/<city>.html`, live once it is on the published branch. Give the user the direct link and say whether it is live yet.
+
+## Turn-by-turn directions
+
+`Adventure/city-engine/nav.js` gives directions to any place the player picks on the map (or a mission tapped in the pause menu): a panel with the next turn, the line on both maps and arrows on the pavement. Every engine city gets it with no work, in pt, en, it and fr; a city in another language needs one more entry in `TX` in that file. Serra Aberta uses the same file with `makeGraph`, because its map has no junction data. In tests, `__city.goTo(x,z)` starts it, `__city.nav.list` holds the instructions and `__city.nav.path` the route.
