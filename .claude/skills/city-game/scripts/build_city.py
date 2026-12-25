@@ -18,12 +18,13 @@ from shapely.ops import substring
 ap = argparse.ArgumentParser()
 ap.add_argument('--raw', required=True); ap.add_argument('--out', required=True); ap.add_argument('--name', required=True)
 ap.add_argument('--min-building', type=float, default=22, help='drop footprints smaller than this, m2')
-ap.add_argument('--train', default='', help='x0,z0,x1,z1: the train runs between the light rail tracks nearest to these two points (default: the longest railway run)')
+ap.add_argument('--train', default='', help='x0,z0,x1,z1: the train runs between the tracks nearest to these two points, on the light rail if there is any (default: the longest railway run)')
 ap.add_argument('--no-rail', default='', help='regex: names of railway lines to leave out, e.g. one still being built')
 ap.add_argument('--no-road', default='', help='regex: names of service roads to leave out, e.g. a street only for trams')
 ap.add_argument('--grade', type=float, default=.075, help='steepest ramp up to a viaduct')
 ap.add_argument('--streams', action='store_true', help='also write the small streams, which the map only has as lines (for the countryside)')
 ap.add_argument('--rural', action='store_true', help='countryside: the ground keeps the satellite colours, and dark texture tells forest (1) and pine plantation (2) from pasture')
+ap.add_argument('--drop', action='append', default=[], help='x,z: leave out the service road that passes within 3 m of this point, e.g. a railway track road that the map joins to a viaduct; repeat for more')
 ap.add_argument('--lane', action='append', default=[], help='x0,z0,x1,z1,...: a dirt lane that the map does not have, from the nearest street (first point) to a farm or a yard; repeat for more')
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 L = lambda n: pickle.load(open(f'{a.raw}/{n}.pkl', 'rb')) if os.path.exists(f'{a.raw}/{n}.pkl') else []
@@ -97,6 +98,7 @@ for s in L('segment'):
     k = KIND.get(s['class'])
     if k == 'sv' and a.no_road and re.search(a.no_road, nm_): continue
     if not k or (k == 'sv' and (g.length < 45 or not cs)): continue
+    if k == 'sv' and any(g.distance(Point(*map(float, q.split(',')))) < 3 for q in a.drop): print('dropped a service road of', round(g.length), 'm'); continue
     fl = [f for f in (s.get('road_flags') or [])]; has = lambda n, t: any(n in f['values'] and at([f['between'] or [0, 1]], t) for f in fl)
     link = has('is_link', .5) or (k in ('mw', 'tr', 'pr') and has('is_link', .1))
     if any(level(t) < 0 for t in (.25, .5, .75)): continue
@@ -133,6 +135,7 @@ seg = []  # (LineString, i, j, level)
 for e in edges:
     for i, j in zip(e['i'], e['i'][1:]):
         d = math.hypot(*(P[i] - P[j])); adj[i].append((j, d)); adj[j].append((i, d)); seg.append((i, j, min(lvl.get(i, 0), lvl.get(j, 0)) or (max(lvl.get(i, 0), lvl.get(j, 0)) if d > 40 else 0)))
+LIGHT = ('light_rail', 'subway', 'tram')
 sl = [LineString([P[i], P[j]]) for i, j, _ in seg]; stree = STRtree(sl)
 rl = [LineString([p, q]) for g, *_ in rails for p, q in zip(g.coords, g.coords[1:])]; rtree = STRtree(rl) if rl else None
 def relax():
@@ -305,7 +308,7 @@ for g, cs, rf, rc in rails:
     for (t0, c0), (t1, c1) in zip(cs, cs[1:]):
         e = substring(g, t0, t1, normalized=True)
         if e.geom_type != 'LineString' or not e.intersects(BOX): continue
-        if a.train and rc not in ('light_rail', 'subway', 'tram'): continue
+        if a.train and rc not in LIGHT and any(c[3] in LIGHT for c in rails): continue
         rg[c0].append((c1, e.length, e)); rg[c1].append((c0, e.length, e)); rp[c0] = e.coords[0]; rp[c1] = e.coords[-1]
 train = []
 if rg:

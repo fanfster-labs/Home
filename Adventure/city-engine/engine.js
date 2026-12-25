@@ -4,8 +4,8 @@
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
 import * as THREE from 'three';
-import {createNav,markRings} from './nav.js?v=62afb771';
-import {createLook} from './models.js?v=62afb771';
+import {createNav,markRings} from './nav.js?v=2574ef62';
+import {createLook} from './models.js?v=2574ef62';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -85,7 +85,8 @@ let lang=store('-lang')||LANGS.some(l=>l[0]===saved.lang)&&saved.lang||LANGS[0][
 const li=()=>Math.max(0,LANGS.findIndex(l=>l[0]===lang));
 const tt=e=>e==null?'':typeof e==='string'?e:e[li()]??e[0];
 const t=(k,...a)=>{const v=tt(T[k]);return typeof v==='function'?v(...a):v};
-const CUR=city.currency||['R$ ','pt-BR'],fmt=n=>CUR[0]+Math.round(n).toLocaleString(li()?'en-US':CUR[1]);
+/* currency [before, locale, after], or currencies with one of these per language */
+const CUR=city.currency||['R$ ','pt-BR'],fmt=n=>{const c=city.currencies&&city.currencies[li()];return c?c[0]+Math.round(n).toLocaleString(c[1])+(c[2]||''):CUR[0]+Math.round(n).toLocaleString(li()?'en-US':CUR[1])};
 /* look of the country: walls, tower (height from which a house is a tower), flat/tile/brick (roof and brick shares), shutters, big (facade of large buildings), noTanks, noWires, whiteLines, stone, plate */
 const STY=city.style||{},TOWH=STY.tower||13;
 const LOW=matchMedia('(pointer:coarse)').matches;
@@ -342,7 +343,7 @@ const LK=createLook({low:LOW,busStripe:city.busStripe,THREE,mesh,mat,bake,plainM
 /* animals that live in a place: G.addAnimal(kind, look, x, z, {r: how far they wander, h, big}); see updateAnimals */
 const ANIM=[],CHIM=[];
 function addAnimal(kind,look,x,z,o={}){const a=LK.animal(kind,look);a.phase=Math.random()*6;a.g.position.set(x,H(x,z)+(kerbGap(x,z)<0?.1:0),z);a.g.rotation.y=o.h??Math.random()*6.28;scene.add(a.g);const q={kind,a,g:a.g,x,z,h:a.g.rotation.y,home:{x,z,r:o.r??0},tx:x,tz:z,wait:Math.random()*5,v:0,call:4+Math.random()*20,ai:null,big:kind==='cow'||kind==='horse',far:kind==='cow'||kind==='horse'?LOW?170:270:LOW?80:140,...o.set};ANIM.push(q);return q}
-const G={TRIM,LOW,makePerson,makeVehicleMesh,addAnimal,ANIM,animal:LK.animal,gait:LK.gait,CHIM,roadMats,STREAMS,W1,THREE,scene,camera,city,D,H,ground,ROADS,NODES,roadNear,kerbGap,mark,BLD,mesh,bx,mat,grp,sign,canvasTex,glow,winMat,lampMat,glassMat,plainMat,BOX,SPH,CYL,TOR,PRISM,WHEEL,Store,BM,frame3,ribbon,meshOf,resample,circCol,obbCol,wallCol,free,findFree,spot,reserve,inPoly,bake,rng,clamp,lerp,tt,tex:drawSign};
+const G={TRIM,LOW,WATER,makePerson,makeVehicleMesh,addAnimal,ANIM,animal:LK.animal,gait:LK.gait,CHIM,roadMats,STREAMS,W1,THREE,scene,camera,city,D,H,ground,ROADS,NODES,roadNear,kerbGap,mark,BLD,mesh,bx,mat,grp,sign,canvasTex,glow,winMat,lampMat,glassMat,plainMat,BOX,SPH,CYL,TOR,PRISM,WHEEL,Store,BM,frame3,ribbon,meshOf,resample,circCol,obbCol,wallCol,free,findFree,spot,reserve,inPoly,bake,rng,clamp,lerp,tt,tex:drawSign};
 if(city.buildings)city.buildings(G);
 const GLASSC=['#ffffff','#dfeaf2','#cfe0ea','#e6e2d8','#c9d6dc','#f0e4d4','#d6e6e2'],PASTEL=STY.walls||['#efe3c8','#f6f3ec','#dfe6df','#e9cfa6','#cfdde4','#ecd0c2','#d8d2c2','#f0d99a','#c9d8c0','#e2b99a','#ffffff','#b9cfd8','#d9a58c','#c7c2ba'],TILEC=STY.tiles||['#c07050','#b5664a','#c98260','#a85c44','#b98a74'],SHEETC=['#c9ccce','#b0b4b6','#d8d8d4','#a79a8c'],TOWERC=['#f1ede4','#e6dccb','#dfe3e4','#e9d3bd','#d3c3b0','#f7f5f0','#cfd6da'];
 {const st=Store(425),V=[[0,0],[1,0],[1,1],[0,1]];
@@ -395,7 +396,7 @@ const RAILS=D.rails.map((p,i)=>{const ys=D.railsY&&D.railsY[i],r=resample(p,6,ys
  const bal=new THREE.MeshLambertMaterial({map:canvasTex(128,128,(g,W)=>{g.fillStyle='#7d7469';g.fillRect(0,0,W,W);nz(g,W,W,2600,.3);g.fillStyle='#8f8a80';for(let y=0;y<4;y++)g.fillRect(14,y*32+8,100,9)},true),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3});
  const near=s=>Math.abs(s.x)>W1||Math.abs(s.z)>W1;meshOf(RAILS.map(r=>ribbon(r.samp,3.3,.14,{v:3.2,skip:(x,z,s)=>near(s)})),bal);const st=[];for(const r of RAILS)for(const k of [-.8,.8])st.push(ribbon(r.samp,.11,.3,{off:k,skip:(x,z,s)=>near(s)}));meshOf(st,mat('#b9b4ac'));
  // walls that keep everyone off the tracks, open under the viaducts' decks only to trains
- const W=[];for(const r of RAILS)for(let i=0;i<r.samp.length-1;i++){const a=r.samp[i],b=r.samp[i+1];if(near(a)||a.up||b.up)continue;for(const sd of [1,-1]){const u=sd*3.6,x0=a.x+a.tz*u,z0=a.z-a.tx*u,x1=b.x+b.tz*u,z1=b.z-b.tx*u,mx=(x0+x1)/2,mz=(z0+z1)/2;if(gap(mx,mz,r)<4.6||kerbGap(mx,mz,null,H(mx,mz))<4)continue;const h=H(mx,mz);wallCol(x0,z0,x1,z1,.6,-1e9,h+4);W.push([mx,h,mz,Math.atan2(x1-x0,z1-z0),Math.hypot(x1-x0,z1-z0)+.1])}}
+ const W=[];for(const r of RAILS)for(let i=0;i<r.samp.length-1;i++){const a=r.samp[i],b=r.samp[i+1];if(near(a)||a.up||b.up)continue;for(const sd of [1,-1]){const u=sd*3.6,x0=a.x+a.tz*u,z0=a.z-a.tx*u,x1=b.x+b.tz*u,z1=b.z-b.tx*u,mx=(x0+x1)/2,mz=(z0+z1)/2;if(gap(mx,mz,r)<4.6||kerbGap(mx,mz,null,H(mx,mz))<4)continue;const h=H(mx,mz);let top=h+4;/* a low viaduct over the tracks stays open */for(const [px,pz] of [[x0,z0],[mx,mz],[x1,z1]]){const q=roadNear(px,pz);if(q.s&&q.s.up&&q.d<q.r.w/2+3&&q.s.y>h+1.5)top=Math.min(top,q.s.y-1)}wallCol(x0,z0,x1,z1,.6,-1e9,top);W.push([mx,h,mz,Math.atan2(x1-x0,z1-z0),Math.hypot(x1-x0,z1-z0)+.1])}}
  const o=new THREE.Object3D(),fh=STY.railFence||2.1,m=new THREE.InstancedMesh(BOX,mat(STY.railFence?'#8f979c':'#b3aea3'),W.length);W.forEach(([x,y,z,h,l],i)=>{o.position.set(x,y+fh/2-.1,z);o.rotation.set(0,h,0);o.scale.set(STY.railFence?.08:.18,fh,l);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.receiveShadow=true;scene.add(m)}
 /* railway bridges: a plain deck with pillars */
 for(const r of RAILS)for(let i=0;i<r.samp.length-1;i++){const a=r.samp[i],b=r.samp[i+1];if(!a.up&&!b.up||Math.abs(a.x)>W1||Math.abs(a.z)>W1)continue;const g=grp((a.x+b.x)/2,(a.z+b.z)/2,Math.atan2(b.x-a.x,b.z-a.z),(a.y+b.y)/2),l=Math.hypot(b.x-a.x,b.z-a.z);bx(g,4.4,1.1,l+.1,'#a39d92',0,-.5,0).rotation.x=-Math.atan2(b.y-a.y,l);const gy=H(g.position.x,g.position.z),hh=g.position.y-gy;if(i%3===1&&hh>4&&roadNear(a.x,a.z,null,false,gy).d>6)bx(g,3,hh,1.4,'#958f84',0,-hh/2-.6,0);bake(g)}

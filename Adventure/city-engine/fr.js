@@ -1,5 +1,5 @@
-/* Interface text for Canadian cities, [English, French]: spread it into city.text and set langs:[['en','English'],['fr','Français']]. */
-export default {
+/* Interface text for Canadian cities, [English, French]: spread it into city.text and set langs:[['en','English'],['fr','Français']]. FRENCH_FIRST is the same for Quebec. */
+const FR={
  langLbl:['Language','Langue'],play:['Play','Jouer'],startM:['Start mission','Commencer la mission'],notNow:['Not now','Pas maintenant'],ok:['OK!','D’accord!'],
  paused:['Paused','En pause'],resume:['Resume','Continuer'],abort:['Quit mission','Abandonner la mission'],missions:['Missions','Missions'],missionsHint:['Tap a mission to mark it on the map.','Touche une mission pour la marquer sur la carte.'],
  controls:['Controls','Commandes'],newGame:['New game','Nouvelle partie'],confirmNew:['Erase all progress and start over?','Effacer toute la progression et recommencer?'],
@@ -17,3 +17,7 @@ export default {
  getOut:['Get off the vehicle to pick it up','Descends du véhicule pour le ramasser'],aborted:['You quit. Try again whenever you like!','Tu as abandonné. Réessaie quand tu veux!'],leftRace:['You left the race.','Tu as quitté la course.'],lap:[(l,n,p)=>`Lap ${l}/${n} · position ${p}`,(l,n,p)=>`Tour ${l}/${n} · position ${p}`],
  buy:[p=>`E: buy a snack (${p})`,p=>`E : acheter une collation (${p})`],noMoney:['Not enough money! Do a mission first.','Pas assez d’argent! Fais d’abord une mission.'],rain:['It is starting to rain!','Il commence à pleuvoir!'],hiddenAll:['You found them all!','Tu les as tous trouvés!'],bikeHit:['Careful, slow down!','Attention, ralentis!'],
 };
+export default FR;
+/* the same table for a town where French comes first: langs:[['fr','Français'],['en','English']] */
+const swap=v=>Array.isArray(v)?[v[1],v[0]]:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,swap(x)]));
+export const FRENCH_FIRST=swap(FR);

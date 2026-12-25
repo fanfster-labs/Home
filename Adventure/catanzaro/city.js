@@ -1,6 +1,6 @@
 /* Catanzaro, Calabria: everything that is particular to this city. Text pairs are [Italian, English].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import IT from '../city-engine/it.js?v=62afb771';
+import IT from '../city-engine/it.js?v=2574ef62';
 const W='#f4f4f0',GR=['#c4242b','#f2b81d'];           // giallorossi
 const L={giovanni:[122,-150],chiesaGio:[129,-178],duomo:[440,297],immacolata:[444,-21],politeama:[645,170],comune:[729,274],villa:[774,204],stadio:[66,-1349],musmi:[-519,-1237],parco:[-520,-1310],stazione:[-250,-650],sala:[960,1190],funGiu:[1218,777],funSu:[690,459]};
 

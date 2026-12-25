@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ville ouverte : Beaconsfield</title>
+<meta name="description" content="Un jeu 3D en monde ouvert à Beaconsfield, au Québec : explore la ville au bord du lac Saint-Louis avec Monica, à pied, à vélo, à moto, en auto ou en camionnette. In French and English.">
+<meta name="claude:search" content="Ville ouverte: Beaconsfield, a kid-friendly 3D open-world driving and adventure game set in Beaconsfield, Quebec, Canada, in French and English. Play as Monica: walk, or ride bikes, motorcycles, cars and a pickup truck on a 1:1 map of the real town beside Lake Saint-Louis, with its marina and sailboats, Beaurepaire village, commuter train, old station and Angell Woods. Eight missions about local culture: market baskets, the forgotten vineyard, a bike race, race the train with a violin, nature clues in the woods, maple syrup delivery, a classic car parade and hockey in the snow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./city-engine/engine.css?v=2574ef62">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading">Construction de Beaconsfield…<br>Building Beaconsfield…</div>
+<script type="module">
+const box=document.getElementById('loading');
+try{
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=2574ef62'),import('./beaconsfield/city.js?v=2574ef62'),import('./beaconsfield/data.js?v=2574ef62')]);
+ await startCity(city,data,{ground:'./beaconsfield/ground.webp?v=2574ef62',far:'./beaconsfield/far.webp?v=2574ef62'});
+ box.remove();try{sessionStorage.removeItem('oc-retry')}catch(_){}
+}catch(e){console.error(e);
+ /* maybe the browser mixed files of two releases: fetch them all again and retry once */
+ let again=false;try{again=!sessionStorage.getItem('oc-retry');sessionStorage.setItem('oc-retry','1')}catch(_){}
+ if(again){const u=[...new Set([location.href,...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith(location.origin))])];await Promise.allSettled(u.map(x=>fetch(x,{cache:'reload'})));location.reload();await new Promise(()=>{})}
+ box.innerHTML='Le jeu en 3D n’a pas pu démarrer. Recharge la page ou essaie un autre navigateur.<br><br>The 3D game could not start. Reload the page or try another browser.'}
+</script>
+</body>
+</html>
