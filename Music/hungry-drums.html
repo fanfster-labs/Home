@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8EC9F0">
-<meta name="claude:search" content="Hungry Drums is a kids' rhythm game played on a real electronic drum kit over USB MIDI, or with computer keys or taps. Notes travel towards the drums and a drawing of the real kit lights up the pad to hit. Hit the matching drum on the beat to score points, build a streak and earn stars. Four skins: countryballs, where each country is one drum and its music note, hungry snacks, space planets and plain drums. Ten basic grooves from a simple kick and snare beat to rock, disco, toms, hi-hat pedal beats and a full-kit finale, ten famous songs with full melodies (Twinkle Twinkle, Jingle Bells, Old MacDonald, Frere Jacques, Ode to Joy, When the Saints, Hooray and Up She Rises, the Can-Can, William Tell, Hall of the Mountain King), free play over your own music files, three speeds, a show-me demo, free play, recording with playback and sound file export, drum sounds through the computer speakers that can be swapped and tuned, and a set-up screen that learns each pad.">
+<meta name="claude:search" content="Hungry Drums is a kids' rhythm game played on a real electronic drum kit over USB MIDI, or with computer keys or taps. Notes travel towards the drums and a drawing of the real kit lights up the pad to hit. Hit the matching drum on the beat to score points, build a streak and earn stars. Four skins: countryballs, where each country is one drum and its music note, hungry snacks, space planets and plain drums. Ten basic grooves from a simple kick and snare beat to rock, disco, toms, hi-hat pedal beats and a full-kit finale, ten famous songs with full melodies (Twinkle Twinkle, Jingle Bells, Old MacDonald, Frere Jacques, Ode to Joy, When the Saints, Hooray and Up She Rises, the Can-Can, William Tell, Hall of the Mountain King), free play over your own music files, three speeds plus an adjustable BPM for each song, a show-me demo, free play, recording with playback and sound file export, drum sounds through the computer speakers that can be swapped and tuned, and a set-up screen that learns each pad.">
 <title>Hungry Drums</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,6 +63,10 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 .seg button{border:0;background:none;min-height:46px;padding:0 16px;font-weight:800;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .seg button:focus-visible{outline-offset:-5px}
+.bpm{display:flex;align-items:center;border:3px solid var(--edge);border-radius:999px;background:#fff;overflow:hidden;white-space:nowrap}
+.bpm button{border:0;background:var(--sun);width:48px;min-height:46px;font:800 26px/1 'Baloo 2',sans-serif;cursor:pointer;touch-action:manipulation}.bpm button:disabled{opacity:.4}
+.bpm button:focus-visible{outline-offset:-5px}.bpm span{min-width:96px;text-align:center;font-size:14px}.bpm b{font:800 24px/1 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}
+#bpmReset{padding:4px 6px;font-size:15px;margin-left:-8px}
 .foot{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:15px;color:var(--soft)}
 .foot .btn{min-height:44px;padding:4px 10px;font-size:15px}
 .byDrum{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -152,13 +156,13 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
     <button class="btn" id="toSounds">Drum sounds</button>
     <button class="btn" id="toTakes">Recordings</button>
     <button class="btn" id="toSetup">Set up drums</button></div>
-  <div class="tabs"><div class="seg" id="tabs" role="group" aria-label="Beats or songs"></div><button class="btn" id="toOwn">Your own music</button><input type="file" id="ownFile" accept="audio/*" hidden></div>
+  <div class="tabs"><div class="seg" id="tabs" role="group" aria-label="Beats or songs"></div><button class="btn" id="toJam">Free play</button><button class="btn" id="toOwn">Your own music</button><input type="file" id="ownFile" accept="audio/*" hidden><span style="flex:1"></span><button class="btn spk" data-spk></button></div>
   <div id="songs"></div>
   <div class="dock">
     <div class="seg" id="speed" role="group" aria-label="Speed"></div>
+    <div class="bpm" role="group" aria-label="Tempo"><button id="bpmLess" aria-label="Slower">−</button><span aria-live="polite"><b id="bpmN"></b> BPM</span><button id="bpmMore" aria-label="Faster">+</button></div>
+    <button class="btn quiet" id="bpmReset" hidden>Reset</button>
     <button class="btn" id="show">Show me first</button>
-    <button class="btn" id="toJam">Free play</button>
-    <button class="btn spk" data-spk></button>
     <span class="sp"></span>
     <button class="btn go" id="play">Play</button>
   </div>
@@ -366,7 +370,7 @@ const BAND={pedal:'se',hat:'de',snare:'ca',crash:'kz',tom1:'in',kick:'us',tom2:'
 
 /* ---------- saved things ---------- */
 const STORE='fanfster-hungry-drums';
-const save={stars:{},best:{},map:{},speed:'ok',foot:'me',tick:'on',vol:.7,cal:0,song:0,skin:'balls',balls:{},spk:'on',dvol:1,cc:4,tone:{},v:0};
+const save={stars:{},best:{},map:{},speed:'ok',foot:'me',tick:'on',vol:.7,cal:0,song:0,skin:'balls',balls:{},spk:'on',dvol:1,cc:4,tone:{},bpm:{},v:0};
 try{const s=JSON.parse(localStorage.getItem(STORE));
  if(s&&typeof s==='object')for(const k in save)if(typeof s[k]===typeof save[k]&&s[k]!==null)save[k]=s[k]}catch(e){}
 if(save.v<2){delete save.map[44];save.v=2}
@@ -518,7 +522,7 @@ async function keepAwake(on){try{if(on&&!wake&&navigator.wakeLock){wake=await na
 
 async function startSong(demo){
  await audio();
- const rate=SPEEDS.find(s=>s[0]===save.speed)?.[2]||1,b=build(SONGS[save.song],rate);
+ const rate=bpmNow()/SONGS[save.song].bpm,b=build(SONGS[save.song],rate);
  const auto=!demo&&save.foot==='auto';rec=null;
  G={...b,demo,lanes:b.song.lanes,t0:ac.currentTime+b.lead+.15,next:0,firstOpen:0,score:0,streak:0,bestStreak:0,ate:0,offs:[],lastHit:0,autoFeet:auto,hits:[],rate,
   total:b.notes.filter(n=>!(auto&&FEET[n.lane])).length};
@@ -1008,6 +1012,17 @@ function frame(now){
 }
 
 /* ---------- menus ---------- */
+/* Tempo. save.bpm keeps a song's own "just right" speed; slow and fast scale from it. */
+const BMIN=40,BMAX=220,clampB=x=>Math.max(BMIN,Math.min(BMAX,Math.round(x)));
+const mulNow=()=>SPEEDS.find(x=>x[0]===save.speed)?.[2]||1;
+const bpmNow=()=>{const s=SONGS[save.song],b=+save.bpm[s.id];return clampB((b>0?b:s.bpm)*mulNow())};
+let tapT=0;
+function setBpm(x){
+ const s=SONGS[save.song],b=clampB(x)/mulNow();if(Math.abs(b-s.bpm)<.01)delete save.bpm[s.id];else save.bpm[s.id]=b;persist();drawBpm();
+ /* four clicks at the new speed, once the number settles */
+ clearTimeout(tapT);tapT=setTimeout(()=>{if(mode!=='menu'||!ac||ac.state!=='running')return;const q=60/bpmNow();
+  for(let i=0;i<4;i++)tone(ac.currentTime+.05+i*q,'square',i?1300:1700,i?1300:1700,.05,.2,master)},450)}
+function drawBpm(){const s=SONGS[save.song];$('bpmN').textContent=bpmNow();$('bpmLess').disabled=bpmNow()<=BMIN;$('bpmMore').disabled=bpmNow()>=BMAX;$('bpmReset').hidden=!save.bpm[s.id]}
 const isTune=i=>!!SONGS[i].tune;
 const tabList=()=>SONGS.map((s,i)=>i).filter(i=>isTune(i)===isTune(save.song));
 function drawMenu(){
@@ -1015,9 +1030,16 @@ function drawMenu(){
  $('tabs').innerHTML=[['Beats',false],['Songs',true]].map(([t,v])=>`<button data-v="${v?1:0}" aria-pressed="${v===tn}">${t}</button>`).join('');
  $('songs').innerHTML=SONGS.map((s,i)=>{if(isTune(i)!==tn)return'';const n=Math.min(3,save.stars[s.id]|0);return`<button class="song" data-i="${i}" aria-pressed="${i===save.song}"><b>${s.name}</b><span class="st" role="img" aria-label="${n} of 3 stars"><u>${'★'.repeat(n)}</u>${'★'.repeat(3-n)}</span><span class="who" aria-hidden="true">${s.lanes.map(pic).join('')}</span></button>`}).join('');
  $('speed').innerHTML=SPEEDS.map(s=>`<button data-v="${s[0]}" aria-pressed="${s[0]===save.speed}">${s[1]}</button>`).join('');
+ drawBpm();
  kitStatus();
 }
 $('songs').onclick=e=>{const b=e.target.closest('.song');if(!b)return;const i=+b.dataset.i;if(i===save.song&&e.detail===2){startSong(false);return}save.song=i;persist();drawMenu();$('songs').querySelector(`[data-i="${i}"]`).focus({preventScroll:true})};
+/* one tap moves by 2, holding keeps going */
+[['bpmLess',-2],['bpmMore',2]].forEach(([id,d])=>{const b=$(id);let t=0;const stop=()=>clearTimeout(t);
+ b.onclick=e=>{if(!e.detail)setBpm(bpmNow()+d)};
+ b.onpointerdown=e=>{if(e.button)return;let w=420;const go1=()=>{setBpm(bpmNow()+d);if(!b.disabled)t=setTimeout(go1,w);w=80};stop();go1()};
+ ['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,stop))});
+$('bpmReset').onclick=()=>{setBpm(SONGS[save.song].bpm*mulNow());$('bpmMore').focus({preventScroll:true})};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v==='1';if(v!==isTune(save.song)){save.song=SONGS.findIndex(s=>!!s.tune===v);persist();drawMenu()}$('tabs').children[v?1:0].focus({preventScroll:true})};
 $('toOwn').onclick=()=>$('ownFile').click();$('ownFile').onchange=e=>{const f=e.target.files[0];e.target.value='';playOwn(f)};
 $('speed').onclick=e=>{const b=e.target.closest('button');if(b){save.speed=b.dataset.v;persist();drawMenu()}};
