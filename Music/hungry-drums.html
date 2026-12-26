@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8EC9F0">
-<meta name="claude:search" content="Hungry Drums is a kids' rhythm game played on a real electronic drum kit over USB MIDI, or with computer keys or taps. Notes travel towards the drums and a drawing of the real kit lights up the pad to hit. Hit the matching drum on the beat to score points, build a streak and earn stars. Four skins: countryballs, where each country is one drum and its music note, hungry snacks, space planets and plain drums. Ten basic grooves from a simple kick and snare beat to rock, disco, toms, hi-hat pedal beats and a full-kit finale, three speeds, a show-me demo, free play, recording with playback and sound file export, drum sounds through the computer speakers that can be swapped and tuned, and a set-up screen that learns each pad.">
+<meta name="claude:search" content="Hungry Drums is a kids' rhythm game played on a real electronic drum kit over USB MIDI, or with computer keys or taps. Notes travel towards the drums and a drawing of the real kit lights up the pad to hit. Hit the matching drum on the beat to score points, build a streak and earn stars. Four skins: countryballs, where each country is one drum and its music note, hungry snacks, space planets and plain drums. Ten basic grooves from a simple kick and snare beat to rock, disco, toms, hi-hat pedal beats and a full-kit finale, ten famous songs with full melodies (Twinkle Twinkle, Jingle Bells, Old MacDonald, Frere Jacques, Ode to Joy, When the Saints, Hooray and Up She Rises, the Can-Can, William Tell, Hall of the Mountain King), free play over your own music files, three speeds, a show-me demo, free play, recording with playback and sound file export, drum sounds through the computer speakers that can be swapped and tuned, and a set-up screen that learns each pad.">
 <title>Hungry Drums</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,6 +47,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 .kit{display:inline-flex;align-items:center;gap:8px;font-size:15px}
 .kit i{width:14px;height:14px;border-radius:50%;background:#C9CED6;border:2px solid var(--edge)}
 .kit.on i{background:#4DB848}
+#menu .top{margin-bottom:8px}.tabs{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}.tabs .seg button{padding:0 26px;font-size:18px}.tabs .btn{min-height:46px;padding:4px 18px}
 #songs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .song{text-align:left;background:#fff;border:3px solid var(--line);border-radius:20px;padding:12px 14px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:142px}
 .song b{font:800 clamp(18px,2vw,23px)/1.05 'Baloo 2',sans-serif}
@@ -145,12 +146,13 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 </div></section>
 
 <section class="screen" id="menu" hidden><div class="panel">
-  <div class="top"><div style="flex:1 1 auto"><h1>Pick a beat</h1>
+  <div class="top"><div style="flex:1 1 auto"><h1 id="pickT">Pick a beat</h1>
     <span class="kit" id="kit"><i></i><span id="kitTxt">No drum kit found</span></span></div>
     <button class="btn" id="toSkins">Skins</button>
     <button class="btn" id="toSounds">Drum sounds</button>
     <button class="btn" id="toTakes">Recordings</button>
     <button class="btn" id="toSetup">Set up drums</button></div>
+  <div class="tabs"><div class="seg" id="tabs" role="group" aria-label="Beats or songs"></div><button class="btn" id="toOwn">Your own music</button><input type="file" id="ownFile" accept="audio/*" hidden></div>
   <div id="songs"></div>
   <div class="dock">
     <div class="seg" id="speed" role="group" aria-label="Speed"></div>
@@ -177,7 +179,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 
 <section class="screen" id="paused" hidden><div class="panel small">
   <h2 style="font-size:48px">Snack break</h2>
-  <div class="acts"><button class="btn go" id="resume">Keep playing</button><button class="btn" id="quit">Pick another beat</button></div>
+  <div class="acts"><button class="btn go" id="resume">Keep playing</button><button class="btn" id="quit">Pick another</button></div>
 </div></section>
 
 <section class="screen" id="results" hidden><div class="panel small">
@@ -185,7 +187,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
   <h2 id="rTitle" style="font-size:clamp(28px,5vw,42px)"></h2>
   <div class="big" id="rScore">0</div>
   <div id="rBest"></div>
-  <div class="acts"><button class="btn" id="again"></button><button class="btn go" id="next"></button><button class="btn" id="rMenu">All beats</button></div>
+  <div class="acts"><button class="btn" id="again"></button><button class="btn go" id="next"></button><button class="btn" id="rMenu">All songs</button></div>
   <div class="acts"><button class="btn" id="rHear">Hear it back</button><button class="btn" id="rKeep">Save recording</button></div>
 </div></section>
 
@@ -291,7 +293,60 @@ const SONGS=[
  {id:'feast',name:'The Grand Feast',bpm:92,key:60,mode:'maj',prog:[0,4,5,3],bass:'x.xxx.xx',
   lead:['4.7.9.7.','8.6.4.6.','7.5.7.9.','a.9.7.5.'],
   bars:{A:{crash:'x.......',hat:'..x.x.x.',kick:K13,snare:S24},B:{hat:Q,kick:K13,snare:S24},R:{crash:'x.......',ride:'..x.x.x.',kick:K13,snare:S24},S:{ride:Q,kick:K13,snare:S24},F:{tom1:'x.x.....',tom2:'....x...',tom3:'......x.'},Z:{crash:'x.......',kick:'x.......'}},
-  form:'ABBFABBFRSSFRSSFABBFZ'}
+  form:'ABBFABBFRSSFRSSFABBFZ'},
+ /* Famous tunes, all old enough to belong to everyone.
+    tune: letters are notes, lower case an octave up, a comma an octave down, ^ sharp, _ flat, z silence;
+    the number is the length in half beats. chords: one or two to a bar. */
+ {id:'twinkle',name:'Twinkle, Twinkle',bpm:88,home:'C',bass:'x...x...',times:2,
+  tune:'C2C2G2G2|A2A2G4|F2F2E2E2|D2D2C4|G2G2F2F2|E2E2D4|G2G2F2F2|E2E2D4|C2C2G2G2|A2A2G4|F2F2E2E2|D2D2C4',
+  chords:'C|F C|F C|G C|C F|C G|C F|C G|C|F C|F C|G C',
+  bars:{A:{kick:K13},B:{kick:K13,snare:S24},C:{hat:Q,snare:S24},Z:{kick:'x.......',snare:'x.......'}},
+  form:'AAAABBBBBBBBBBBBCCCCCCCCZ'},
+ {id:'jingle',name:'Jingle Bells',bpm:100,home:'C',bass:'x...x...',times:2,
+  tune:'E2E2E4|E2E2E4|E2G2C3D|E8|F2F2F3F|F2E2E2EE|E2D2D2E2|D4G4|E2E2E4|E2E2E4|E2G2C3D|E8|F2F2F3F|F2E2E2EE|G2G2F2D2|C8',
+  chords:'C|C|C|C|F|C|D|G|C|C|C|C|F|C|G|C',
+  bars:{A:{hat:Q},B:{hat:Q,snare:S24},C:{hat:Q,kick:K13,snare:S24},F:{snare:'x.x.xxx.'},Z:{crash:'x.......',kick:'x.......'}},
+  form:'AAAAAAAABBBBBBBBCCCCCCCFCCCCCCCFZ'},
+ {id:'farm',name:'Old MacDonald',bpm:104,home:'C',bass:'x...x...',times:2,
+  tune:'c2c2c2G2|A2A2G4|e2e2d2d2|c6G2|c2c2c2G2|A2A2G4|e2e2d2d2|c6GG|c2c2c2GG|c2c2c4|ccc2ccc2|cccc c2c2|c2c2c2G2|A2A2G4|e2e2d2d2|c8',
+  chords:'C|F C|C G|C|C|F C|C G|C|C|C|C|C|C|F C|C G|C',
+  bars:{A:{kick:K13,snare:S24},H:{kick:'xx..xx..',snare:S24},T:{tom1:'x.......',tom2:'..x.....',tom3:'....x.x.'},Z:{kick:'x.......',tom3:'x.......'}},
+  form:'AAAAAAAAHHTTAAAAAAATAAATHHTTAAATZ'},
+ {id:'jacques',name:'Frère Jacques',bpm:88,home:'C',bass:'x...x...',times:3,
+  tune:'C2D2E2C2|C2D2E2C2|E2F2G4|E2F2G4|GAGFE2C2|GAGFE2C2|C2G,2C4|C2G,2C4',
+  chords:'C|C|C|C|C|C|G C|G C',
+  bars:{A:{tom3:K13},B:{tom1:'x.......',tom2:'..x.....',tom3:'....x.x.'},C:{kick:K13,tom3:'..x...x.'},D:{tom1:'xx......',tom2:'..xx....',tom3:'....x.x.'},Z:{kick:'x.......',tom3:'x.......'}},
+  form:'AAAAAAAABBAABBAACCCCDDCCZ'},
+ {id:'joy',name:'Ode to Joy',bpm:100,home:'C',bass:'x.x.x.x.',times:2,
+  tune:'E2E2F2G2|G2F2E2D2|C2C2D2E2|E3DD4|E2E2F2G2|G2F2E2D2|C2C2D2E2|D3CC4|D2D2E2C2|D2EFE2C2|D2EFE2D2|C2D2G,4|E2E2F2G2|G2F2E2D2|C2C2D2E2|D3CC4',
+  chords:'C|G|C|C G|C|G|C|G C|G C|G C|G C|C G|C|G|C|G C',
+  bars:{A:{kick:K13,snare:S24},B:{hat:Q,kick:K13,snare:S24},F:{tom1:'x.x.....',tom2:'....x...',tom3:'......x.'},Z:{crash:'x.......',kick:'x.......'}},
+  form:'AAAAAAAFBBBFBBBFBBBFBBBFBBBFBBBFZ'},
+ {id:'saints',name:'When the Saints',bpm:108,home:'C',bass:'x.x.x.x.',times:1,
+  tune:'z2C2E2F2|G8|z2C2E2F2|G8|z2C2E2F2|G4E4|C4E4|D8|z2E2E2D2|C6C2|E4G4|G2F6|z4E2F2|G4E4|C4D4|C8|z2C2E2F2|G8|z2C2E2F2|G8|z2C2E2F2|G4E4|C4E4|D8|z2E2E2D2|C6C2|E4G4|G2F6|z4E2F2|G4E4|C4D4|C8',
+  chords:'C|C|C|C|C|C|C|G|G|C|C|F|F|C|G|C|C|C|C|C|C|C|C|G|G|C|C|F|F|C|G|C',
+  bars:{A:{snare:S24},B:{kick:K13,snare:S24},R:{ride:Q,snare:S24},S:{ride:Q,kick:K13,snare:S24},Z:{crash:'x.......',kick:'x.......'}},
+  form:'AAAABBBBBBBBBBBBRRRRRRRRSSSSSSSSZ'},
+ {id:'shanty',name:'Hooray and Up She Rises',bpm:108,home:'Dm',bass:'x.x.x.x.',times:4,
+  tune:'A2AAA2AA|A2D2F2A2|G2GGG2GG|G2C2E2G2|A2AAA2AA|A2B2c2d2|c2A2G2E2|D4D4',
+  chords:'Dm|Dm|C|C|Dm|Dm|C|Dm',
+  bars:{A:{kick:K13,tom3:S24},B:{kick:'xx..xx..',snare:S24},C:{hat:Q,kick:K13,snare:S24},F:{snare:'xxxx....',tom2:'....x...',tom3:'......x.'},Z:{crash:'x.......',kick:'x.......'}},
+  form:'AAAAAAAABBBBBBBFCCCCCCCFCCCFCCCFZ'},
+ {id:'cancan',name:'The Can-Can',bpm:112,home:'C',bass:'x.x.x.x.',times:4,
+  tune:'C4DFED|G2G2GAEF|D2D2DFED|cCBAGFED|C4DFED|G2G2GAEF|D2D2DFED|CGDEC4',
+  chords:'C G|C|G|C G|C G|C|G|G C',
+  bars:{A:{kick:K13},B:{kick:K13,snare:S24},C:{hat:Q,kick:K13,snare:S24},F:{tom1:'xx......',tom2:'..xx....',tom3:'....x.x.'},Z:{crash:'x.......',kick:'x.......'}},
+  form:'AAAABBBBBBBFBBBFCCCFCCCFCCCFCCCFZ'},
+ {id:'tell',name:'William Tell Gallop',bpm:112,home:'F',up:5,bass:'x.x.x.x.',times:4,
+  tune:'G,2G,G,G,2G,G,|C2D2E2G,G,|G,2G,G,C2EE|D2B,2G,2G,G,|G,2G,G,G,2G,G,|C2D2E2CE|G5FED|C2E2C2G,G,',
+  chords:'C|C|C|G|C|C|G|C',
+  bars:{A:{kick:K13},B:{kick:K13,snare:'x.xxx.xx'},C:{snare:'x.xxx.xx',kick:K13},D:{hat:Q,kick:K13,snare:S24},F:{snare:'xxxx....',tom1:'....xx..',tom3:'......x.'},Z:{crash:'x.......',kick:'x.......'}},
+  form:'AAAAAAAADDDDDDDFBBBBBBBFDDDFBBBFZ'},
+ {id:'king',name:'Hall of the Mountain King',bpm:92,home:'Am',bass:'x...x...',times:1,
+  tune:Array(2).fill('ABcdece2|^dB^d2=d_B=d2|ABcdecea|geceg4').concat(Array(2).fill('E^FGABGB2|^A^F^A2=A=F=A2|E^FGABGBe|dBGBd4'),Array(2).fill('ABcdece2|^dB^d2=d_B=d2|ABcdecea|gecea4')).join('|'),
+  chords:'Am|B Bb|Am|C|Am|B Bb|Am|C|Em|F# F|Em|G|Em|F# F|Em|G|Am|B Bb|Am|C|Am|B Bb|Am|Am',
+  bars:{A:{tom3:K13},B:{tom3:Q},C:{kick:K13,tom3:S24},D:{kick:K13,snare:S24,hat:Q},E:{crash:'x.......',kick:K13,snare:S24},F:{tom1:'xx......',tom2:'..xx....',tom3:'....xx..',snare:'......xx'},Z:{crash:'x.......',kick:'x.......'}},
+  form:'AAAABBBBCCCCCCCFEDDDEDDFZ'}
 ];
 const SCALE={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10]};
 const SPEEDS=[['slow','🐢 Slow',.75],['ok','🐇 Just right',1],['fast','🐆 Fast',1.25]];
@@ -411,12 +466,26 @@ function rawOffset(now){
 function syncClock(now){const r=rawOffset(now);if(!offSet||Math.abs(r-off)>.06){off=r;offSet=true}else off+=(r-off)*.08}
 
 /* ---------- building a song ---------- */
+/* 'C2^d' -> [[midi or null, start, length], ...] in half beats */
+function readBar(bar){let x=0;return[...bar.matchAll(/([_^=]?)([A-Ga-gz])(,?)(\d*)/g)].map(([,a,l,o,n])=>{
+ const len=+n||1,at=x;x+=len;if(l==='z')return[null,at,len];
+ return[60+{c:0,d:2,e:4,f:5,g:7,a:9,b:11}[l.toLowerCase()]+(l>='a'?12:0)-(o?12:0)+(a==='^'?1:a==='_'?-1:0),at,len]})}
+function chord(c){const r={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[c[0]]+(c[1]==='#'?1:c[1]==='b'?-1:0);return{r,third:c.endsWith('m')?3:4}}
 function build(song,rate){
  const spb=60/song.bpm/rate,step=spb/2,notes=[],ev=[],sc=SCALE[song.mode];
  const deg=d=>song.key+sc[((d%7)+7)%7]+12*Math.floor(d/7);
  [...song.form].forEach((b,i)=>{
-  const bt=i*4*spb,bar=song.bars[b],last=b==='Z',root=last?0:song.prog[i%4];
+  const bt=i*4*spb,bar=song.bars[b],last=b==='Z',root=last||song.tune?0:song.prog[i%4];
   for(const l in bar)[...bar[l]].forEach((c,j)=>{if(c!=='.')notes.push({t:bt+j*step,lane:l,open:c==='o',state:0})});
+  if(song.tune){
+   const up=song.up||0,low=x=>{x+=36+up;while(x<34)x+=12;while(x>45)x-=12;return x},mid=x=>{x+=48+up;while(x<55)x+=12;while(x>66)x-=12;return x};
+   if(last){const c=chord(song.home);c.r=song.up?0:c.r;ev.push([bt,'n',low(c.r),spb*2.5,.34,'triangle',900]);[0,c.third,7,12].forEach(d=>ev.push([bt,'n',mid(c.r)+d,spb*2.5,.09,'triangle',2400]));return}
+   const T=song.tune.split('|'),k=i%T.length,cs=song.chords.split('|')[k].split(' ').map(chord),c=j=>cs[cs.length>1&&j>=4?1:0];
+   [...song.bass].forEach((x,j)=>{if(x==='x')ev.push([bt+j*step,'n',low(c(j).r+(j===4&&cs.length<2?7:0)),step*1.5,.3,'triangle',900])});
+   [2,6].forEach(j=>[0,c(j).third,7].forEach(d=>ev.push([bt+j*step,'n',mid(c(j).r)+d,step*.9,.045,'sawtooth',1500])));
+   readBar(T[k]).forEach(([m,at,len])=>{if(m===null)return;m+=up;const d=len*step*.92;ev.push([bt+at*step,'n',m,d,.12,'square',2400],[bt+at*step,'n',m+(i>=T.length?12:0),d,.13,'triangle',4000])});
+   if(save.tick==='on')for(let q=0;q<4;q++)ev.push([bt+q*spb,'tick',q===0]);
+   return}
   let r=deg(root)-24;while(r<33)r+=12;while(r>45)r-=12;
   if(last){ev.push([bt,'n',r,spb*2.5,.34,'triangle',900]);[0,2,4,7].forEach(d=>ev.push([bt,'n',deg(d),spb*2.5,.08,'triangle',2400]));return}
   [...song.bass].forEach((c,j)=>{if(c==='x')ev.push([bt+j*step,'n',r,step*.85,.34,'triangle',900])});
@@ -535,19 +604,30 @@ function finish(){
  $('rScore').textContent=G.score.toLocaleString();
  $('rBest').textContent=(G.score>old&&old?'New best score! ':'')+`${G.ate} of ${G.total} ${skin().ate}. Longest streak: ${G.bestStreak}`;
  const last=save.song===SONGS.length-1;
- $('again').innerHTML=pic('snare')+'Play again';$('next').innerHTML=pic('tom3')+(last?'Free play':'Next beat');
+ $('again').innerHTML=pic('snare')+'Play again';$('next').innerHTML=pic('tom3')+(last?'Free play':(isTune(save.song+1)?'Next song':'Next beat'));
  $('rKeep').disabled=kept;$('rKeep').textContent=kept?'Saved to recordings':'Save recording';
  go('results');if(stars===3)party=1;
 }
 function nextSong(){if(save.song===SONGS.length-1){startJam();return}save.song++;persist();startSong(false)}
-async function startJam(){await audio();G=null;rec=null;recUI();restartClock();layout();$('bar').hidden=true;$('score').textContent='Hit anything!';$('mult').hidden=true;$('pause').textContent='Done';go('jam');keepAwake(true)}
+/* A music file from this computer, played under Free play. It never leaves the browser. */
+let own=null;
+function stopOwn(){if(own){own.src.onended=null;try{own.src.stop()}catch(e){}own=null}}
+async function playOwn(file){
+ if(!file)return;toast('Opening your music…');let buf;
+ try{await audio();buf=await ac.decodeAudioData(await file.arrayBuffer())}catch(e){toast('That file would not open. Try an MP3, M4A or WAV.');return}
+ if(mode!=='menu')return;
+ await startJam();const src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;g.gain.value=.9;src.connect(g);g.connect(musicBus);
+ const t0=ac.currentTime+.8;src.start(t0);own={src,t0,len:buf.duration};
+ src.onended=()=>{own=null;$('bar').hidden=true;if(rec)stopRec();else toast('The music has finished.')};
+ $('bar').hidden=false;$('score').textContent=file.name.replace(/\.[^.]+$/,'').slice(0,28)}
+async function startJam(){await audio();stopOwn();G=null;rec=null;recUI();restartClock();layout();$('bar').hidden=true;$('score').textContent='Hit anything!';$('mult').hidden=true;$('pause').textContent='Done';go('jam');keepAwake(true)}
 
 /* The player is sitting at the kit, so the drums also work the menus. */
 function drumNav(lane,now){
  if(now-sinceMode<(mode==='results'?1800:500))return;
  if(mode==='menu'){
   if(lane==='snare')startSong(false);
-  else if(lane==='tom1'||lane==='tom3'){save.song=(save.song+(lane==='tom3'?1:SONGS.length-1))%SONGS.length;persist();drawMenu()}
+  else if(lane==='tom1'||lane==='tom3'){const L=tabList();save.song=L[(L.indexOf(save.song)+(lane==='tom3'?1:L.length-1))%L.length];persist();drawMenu()}
  }else if(lane==='snare')startSong(false);else if(lane==='tom3')nextSong();
 }
 
@@ -558,6 +638,7 @@ function pause(){
  resuming++;if(!G.wait)G.frozen=songTime(performance.now());ac.suspend();go('paused');
 }
 function leave(){
+ stopOwn();
  resuming++;keepAwake(false);const back=G&&G.replay?G.back:'menu';
  if(rec)stopRec();
  if(mode!=='results'&&G&&!G.replay&&recOn&&G.hits.length){const t=mode==='paused'||G.wait?G.frozen:songTime(performance.now());if(t>1)keepTake(takeOf(G,Math.min(t,G.end)))}
@@ -878,7 +959,7 @@ function frame(now){
  const dt=Math.min(.05,(now-lastFrame)/1000||.016);lastFrame=now;
  let t=0,spb=.6;const playing=mode==='play'&&G,held=mode==='paused'||(G&&G.wait);
  if(playing&&!held){syncClock(now);advance(now)}
- else if(mode==='jam'){syncClock(now);if(rec){const x=off+now/1000-rec.t0;$('recTxt').textContent=clock(x);if(x>600)stopRec()}}
+ else if(mode==='jam'){syncClock(now);if(own)$('bar').firstElementChild.style.transform=`scaleX(${Math.min(1,Math.max(0,(ac.currentTime-own.t0)/own.len))})`;if(rec){const x=off+now/1000-rec.t0;$('recTxt').textContent=clock(x);if(x>600)stopRec()}}
  if(G){spb=G.spb;t=held?G.frozen:mode==='play'?songTime(now):G.end+2}
  else{menuT+=mode==='jam'?dt*.6:0;t=menuT}
  const beat=t/spb,ph=beat-Math.floor(beat);
@@ -927,12 +1008,18 @@ function frame(now){
 }
 
 /* ---------- menus ---------- */
+const isTune=i=>!!SONGS[i].tune;
+const tabList=()=>SONGS.map((s,i)=>i).filter(i=>isTune(i)===isTune(save.song));
 function drawMenu(){
- $('songs').innerHTML=SONGS.map((s,i)=>{const n=Math.min(3,save.stars[s.id]|0);return`<button class="song" data-i="${i}" aria-pressed="${i===save.song}"><b>${s.name}</b><span class="st" role="img" aria-label="${n} of 3 stars"><u>${'★'.repeat(n)}</u>${'★'.repeat(3-n)}</span><span class="who" aria-hidden="true">${s.lanes.map(pic).join('')}</span></button>`}).join('');
+ const tn=isTune(save.song);$('pickT').textContent=tn?'Pick a song':'Pick a beat';
+ $('tabs').innerHTML=[['Beats',false],['Songs',true]].map(([t,v])=>`<button data-v="${v?1:0}" aria-pressed="${v===tn}">${t}</button>`).join('');
+ $('songs').innerHTML=SONGS.map((s,i)=>{if(isTune(i)!==tn)return'';const n=Math.min(3,save.stars[s.id]|0);return`<button class="song" data-i="${i}" aria-pressed="${i===save.song}"><b>${s.name}</b><span class="st" role="img" aria-label="${n} of 3 stars"><u>${'★'.repeat(n)}</u>${'★'.repeat(3-n)}</span><span class="who" aria-hidden="true">${s.lanes.map(pic).join('')}</span></button>`}).join('');
  $('speed').innerHTML=SPEEDS.map(s=>`<button data-v="${s[0]}" aria-pressed="${s[0]===save.speed}">${s[1]}</button>`).join('');
  kitStatus();
 }
-$('songs').onclick=e=>{const b=e.target.closest('.song');if(!b)return;const i=+b.dataset.i;if(i===save.song&&e.detail===2){startSong(false);return}save.song=i;persist();drawMenu();$('songs').children[i].focus({preventScroll:true})};
+$('songs').onclick=e=>{const b=e.target.closest('.song');if(!b)return;const i=+b.dataset.i;if(i===save.song&&e.detail===2){startSong(false);return}save.song=i;persist();drawMenu();$('songs').querySelector(`[data-i="${i}"]`).focus({preventScroll:true})};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v==='1';if(v!==isTune(save.song)){save.song=SONGS.findIndex(s=>!!s.tune===v);persist();drawMenu()}$('tabs').children[v?1:0].focus({preventScroll:true})};
+$('toOwn').onclick=()=>$('ownFile').click();$('ownFile').onchange=e=>{const f=e.target.files[0];e.target.value='';playOwn(f)};
 $('speed').onclick=e=>{const b=e.target.closest('button');if(b){save.speed=b.dataset.v;persist();drawMenu()}};
 $('keysHint').textContent='No kit? Play with A S D F, Space, J K L. Z is the hi-hat pedal, Q an open hi-hat. Or tap the drums.';
 $('start').onclick=()=>{audio().then(warm);go('menu');connect()};
