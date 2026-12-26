@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fanfster Labs</title>
-<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, adventure, and countryballs, each with a play card, including Flag Band, a flag maker where moving any piece plays a melody and flags jam together on a stage, Countryball Zoo, where countryballs visit and you bring each its national animal and build the right habitat, Serra Aberta, a 3D open-world adventure in the Brazilian town of Bocaina do Sul with missions about local traditions, Open City Calgary, a 3D open-world adventure in Calgary, Canada, with Stampede pancakes, the C-Train and a lost beaver, Countryball Diplomats, a 3D countryball game across the Americas where you win territories with trade deals, races, quizzes and votes instead of fighting, a countryball postman game where you fly letters to capital cities, a times-table drum circle that turns multiples into rhythms, a 3D catapult physics game, a countryball endless runner countryball chess against the computer and a countryball map puzzle about neighbouring countries. Works like a playful kids' game portal or arcade lobby.">
+<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, adventure, and countryballs, each with a play card, including Hungry Drums, a rhythm game for a real USB drum kit where countryballs or snacks are the notes, Flag Band, a flag maker where moving any piece plays a melody and flags jam together on a stage, Countryball Zoo, where countryballs visit and you bring each its national animal and build the right habitat, Serra Aberta, a 3D open-world adventure in the Brazilian town of Bocaina do Sul with missions about local traditions, Open City Calgary, a 3D open-world adventure in Calgary, Canada, with Stampede pancakes, the C-Train and a lost beaver, Countryball Diplomats, a 3D countryball game across the Americas where you win territories with trade deals, races, quizzes and votes instead of fighting, a countryball postman game where you fly letters to capital cities, a times-table drum circle that turns multiples into rhythms, a 3D catapult physics game, a countryball endless runner countryball chess against the computer and a countryball map puzzle about neighbouring countries. Works like a playful kids' game portal or arcade lobby.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -173,7 +173,8 @@ footer svg{width:64px;height:64px;display:block;margin:0 auto 8px}
 {
 const B='https://fanfster-labs.github.io/';
 const rooms=[
- {id:'music',name:'Music room',blurb:'Draw, trace and pick shapes, then hear them play.',c:'#C2338F',games:[
+ {id:'music',name:'Music room',blurb:'Draw, trace, drum and pick shapes, then hear them play.',c:'#C2338F',games:[
+  {t:'Hungry Drums',g:'🥁',a:'#C92A2A',u:'Home/Music/hungry-drums.html',d:'Plug in a USB drum kit, or use the keys, and hit the right drum on the beat to score. Countryballs, hungry snacks or planets are the notes, and a picture of the kit shows which pad is next. Eight beats, from boom clap to a full-kit feast.',n:1},
   {t:'RiffBox',g:'♫',a:'#B8722C',u:'Home/Music/riffbox.html',d:'Pick a mood, tap squares and press play. Every note on the board is chosen to sound good together.'},
   {t:'Border Melody',g:'◯',a:'#3F8A6B',u:'Home/Music/border-melody.html',d:'Pick a country, watch its border being traced, then play the outline as music.'},
   {t:'Doodle Melody',g:'♪',a:'#C73E9C',u:'Home/Music/doodle-melody.html',d:'Draw anything, then press play. Higher lines sing higher notes, longer lines hold them longer.'},
@@ -222,6 +223,7 @@ const all=rooms.flatMap(r=>r.games);
 const tips=[
  "Hi, I'm Fanfan! Pick a game, and I'll keep watch.",
  `There are ${all.length} games in the lab. Can you try them all?`,
+ 'Brand new: Hungry Drums! Every countryball is a drum. Hit the right one on the beat and fill up the stars.',
  'Brand new: Flag Band! Make a flag, give it a wiggle and hear it play. Then put your flags on stage together.',
  'Brand new: Open City Calgary! Deliver Stampede pancakes, race the C-Train and drive a lost beaver home. Howdy!',
  'Brand new: Countryball Zoo! Can you build a home for Brazil\'s jaguar and China\'s panda?',
