@@ -19,7 +19,7 @@ const bale=(G,g,x,y,z,r=.75,w=1.3)=>{G.mesh(g,G.CYL,HAY,x,y,z,r,w,r).rotation.z=
 const pinha=(G,g)=>{G.mesh(g,G.SPH,'#6b4a2a',0,.32,0,.3,.34,.3);G.mesh(g,G.SPH,'#8a6a3a',0,.56,0,.17,.14,.17);for(let i=0;i<14;i++){const a=i*2.4,y=1-i/7;G.mesh(g,G.SPH,i%2?'#8a6236':'#5a3c20',Math.cos(a)*Math.sqrt(1-y*y)*.29,.32+y*.31,Math.sin(a)*Math.sqrt(1-y*y)*.29,.07,.06,.07)}};
 
 export default {
- id:'bocaina',title:['Serra Aberta','Bocaina do Sul'],langs:[['pt','Português'],['en','English']],clock:9,rain:true,frost:true,araucaria:true,waterColor:'#5b8a98',
+ id:'bocaina',grade:{tint:[1,1.01,.98],sat:1.04},title:['Serra Aberta','Bocaina do Sul'],langs:[['pt','Português'],['en','English']],clock:9,rain:true,frost:true,araucaria:true,waterColor:'#5b8a98',
  /* players of the first version of this game keep their money, missions, cuias and language */
  migrate(get){const o=JSON.parse(get('sa-save')||'null'),l=get('sa-lang');return {...(o?{money:o.money||0,done:o.done||[],found:o.cuias||[],allSaid:o.allSaid}:{}),...(l?{lang:l}:{})}},
  hero:{name:'',look:{shirt:'#2f8a4c',pants:'#3a3a44',scarf:'#c42020',hat:'#3a2414',shoes:'#4a3020',helmet:'#c42020'}},

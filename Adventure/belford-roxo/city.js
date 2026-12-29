@@ -27,7 +27,7 @@ const loadOn=(G,v)=>{drop(v);v.load=new G.THREE.Group();v.m.g.add(v.load);return
 const rise=(G,x,z,r,w,l)=>{let t=0;const y=G.H(x,z);for(const u of [-1,0,1])for(const v of [-1,0,1])t=Math.max(t,G.H(x+Math.cos(r)*u*w+Math.sin(r)*v*l,z-Math.sin(r)*u*w+Math.cos(r)*v*l)-y);return t};
 
 export default {
- id:'belford-roxo',title:['Cidade Aberta','Belford Roxo'],clock:9,rain:true,hilly:true,gridAngle:.75,
+ id:'belford-roxo',grade:{tint:[1.025,1,.97],sat:1.05},title:['Cidade Aberta','Belford Roxo'],clock:9,rain:true,hilly:true,gridAngle:.75,
  hero:{name:'Duda',look:{shirt:RED,stripe:W,pants:'#2f4a78',long:true,curly:true,hair:'#1a1210',skin:'#8a5a3c',shoes:W,helmet:RED,backpack:YEL}},
  text:{
   sub:['Um jogo de mundo aberto com a Duda, em Belford Roxo, na Baixada Fluminense','An open-world game with Duda, in Belford Roxo, near Rio de Janeiro, Brazil'],

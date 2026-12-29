@@ -1,6 +1,6 @@
 /* Catanzaro, Calabria: everything that is particular to this city. Text pairs are [Italian, English].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import IT from '../city-engine/it.js?v=2155edb8';
+import IT from '../city-engine/it.js?v=6549bccf';
 const W='#f4f4f0',GR=['#c4242b','#f2b81d'];           // giallorossi
 const L={giovanni:[122,-150],chiesaGio:[129,-178],duomo:[440,297],immacolata:[444,-21],politeama:[645,170],comune:[729,274],villa:[774,204],stadio:[66,-1349],musmi:[-519,-1237],parco:[-520,-1310],stazione:[-250,-650],sala:[960,1190],funGiu:[1218,777],funSu:[690,459]};
 
@@ -25,7 +25,7 @@ const board=(text,bg,fg,flags)=>(G,g)=>{if(text){G.mesh(g,G.CYL,'#6d7278',0,1.2,
 const face=(G,x,z)=>{const q=G.roadNear(x,z,null,true).s||G.roadNear(x,z).s;return q?Math.atan2(q.x-x,q.z-z):0};
 
 export default {
- id:'catanzaro',title:['Città Aperta','Catanzaro'],langs:[['it','Italiano'],['en','English']],currency:['€ ','it-IT'],clock:9,rain:true,hilly:true,
+ id:'catanzaro',grade:{tint:[1.03,1,.96],sat:1.04},title:['Città Aperta','Catanzaro'],langs:[['it','Italiano'],['en','English']],currency:['€ ','it-IT'],clock:9,rain:true,hilly:true,
  hero:{name:'Luca',look:{shirt:'#ffcf33',stripe:'#c4242b',pants:'#2f4a78',cap:'#d8342c',skin:'#c98d62',hair:'#2a1c14',shoes:'#f4f4f0',helmet:'#d8342c',backpack:'#1f4e8c'}},
  text:{...IT,
   sub:['Un gioco a mondo aperto con Luca, a Catanzaro, in Calabria','An open-world game with Luca, in Catanzaro, Calabria, Italy'],

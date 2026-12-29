@@ -16,7 +16,7 @@ const drop=v=>{if(v&&v.load){v.m.g.remove(v.load);v.load=null}};
 const flag=(G,v)=>{if(!v)return;drop(v);const g=new G.THREE.Group();G.mesh(g,G.CYL,WOOD,0,2.75,-.4,.04,1.7,.04);G.bx(g,.05,.9,1.1,'#7a2f8c',0,3.1,.18);G.bx(g,.06,.5,.6,YEL,0,3.1,.18);[RED,YEL,BLUE,GREEN].forEach((c,i)=>G.bx(g,.03,.8,.1,c,.02,2.35,-.2+i*.24));G.bake(g);v.m.g.add(g);v.load=g};
 
 export default {
- id:'nova-iguacu',title:['Cidade Aberta','Nova Iguaçu'],clock:9,rain:true,hilly:true,gridAngle:.44,
+ id:'nova-iguacu',grade:{tint:[1.025,1,.97],sat:1.05},title:['Cidade Aberta','Nova Iguaçu'],clock:9,rain:true,hilly:true,gridAngle:.44,
  hero:{name:'Tião',look:{shirt:ORANGE,stripe:W,pants:'#2f4a78',cap:'#2f4a78',skin:'#8a5a3c',hair:'#1a1210',curly:true,shoes:W,helmet:ORANGE,backpack:GREEN}},
  text:{
   sub:['Um jogo de mundo aberto com o Tião, em Nova Iguaçu, na Baixada Fluminense','An open-world game with Tião, in Nova Iguaçu, near Rio de Janeiro, Brazil'],

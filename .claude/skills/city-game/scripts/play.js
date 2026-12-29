@@ -17,7 +17,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  const t0=Date.now();await page.goto(`http://127.0.0.1:${srv.address().port}/${path.basename(file)}#test`);
  try{await page.waitForFunction(()=>window.__city&&!document.getElementById('loading')||/could not start/.test(document.body.innerText),null,{timeout:150000})}catch(e){bad.push('did not load')}
  console.log('loaded in',Date.now()-t0,'ms');
- const shot=async n=>{await page.evaluate(()=>{const c=window.__city;c.renderer.render(c.scene,c.camera)});await page.screenshot({path:path.join(out,n+'.png')})};
+ const shot=async n=>{await page.evaluate(()=>{const c=window.__city;c.draw(1/60)});await page.screenshot({path:path.join(out,n+'.png')})};
  if(!bad.length||has('force')){await page.evaluate(()=>{window.__city.manual=true;/* run n seconds of game time without drawing */window.run=(s,f)=>{const c=window.__city;for(let i=0;i<s*30;i++){c.step(1/30);if(f&&f(c))return i/30}return s}});
   try{if(opt('script'))await require(path.resolve(opt('script')))(page,{shot,out});else await smoke(page,shot,bad)}catch(e){bad.push('script '+e.stack)}}
  bad.forEach(e=>console.log('PROBLEM',e));console.log(bad.length?'FAILED':'OK');await b.close();srv.close();process.exitCode=bad.length?1:0})();

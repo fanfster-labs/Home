@@ -11,7 +11,7 @@ const LITTER=[['Garrafa PET: lixeira vermelha','Plastic bottle: red bin'],['Lati
 function plane(G,g,y=0){const {bx,mesh,CYL}=G,w='#e9dcb8',b='#8a5f36';bx(g,.5,.45,8.4,b,0,y+1.5,-1);bx(g,10,.1,1.9,w,0,y+2,1.2);for(const s of [-1,1]){for(let k=1;k<5;k++)bx(g,.05,.14,1.95,b,s*k*1.2,y+2.02,1.2);bx(g,.05,1.7,.05,'#555',s*1.4,y+2.6,1.2).rotation.z=s*1.1;mesh(g,G.WHEEL,'#222',s*.9,y+.45,1.3,.1,.45,.45);bx(g,.07,1.2,.07,b,s*.6,y+1,1.3).rotation.z=-s*.4}bx(g,3,.08,1.2,w,0,y+1.8,-4.8);bx(g,.08,1.2,1.1,w,0,y+2.4,-4.9);bx(g,.14,2.3,.09,'#6b4423',0,y+1.5,3.35);bx(g,.45,.4,.6,'#5a5f63',0,y+1.55,2.9);bx(g,.06,1.1,.06,b,0,y+2.5,1.2)}
 
 export default {
- id:'osasco',title:['Cidade Aberta','Osasco'],clock:9,gridAngle:.42,rain:true,
+ id:'osasco',grade:{tint:[1.01,1,.99],sat:1.03},title:['Cidade Aberta','Osasco'],clock:9,gridAngle:.42,rain:true,
  hero:{name:'Bob',look:{shirt:'#ffcf33',stripe:'#1f4e8c',pants:'#2f4a78',cap:'#d8342c',skin:'#c98d62',hair:'#2a1c14',shoes:'#f4f4f0',helmet:'#d8342c',backpack:'#1f4e8c'}},
  text:{
   sub:['Um jogo de mundo aberto com o Bob, em Osasco, São Paulo','An open-world game with Bob, in Osasco, São Paulo, Brazil'],

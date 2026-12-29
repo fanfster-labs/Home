@@ -1,6 +1,6 @@
 /* Calgary, Alberta: everything that is particular to this city. Text pairs are [English, French].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import FR from '../city-engine/fr.js?v=2155edb8';
+import FR from '../city-engine/fr.js?v=6549bccf';
 const W='#f4f4f0',RED='#c8202c',HAT='#f6f3ea';
 const L={tower:[61,188],saddle:[831,956],bow:[144,-209],library:[629,59],hall:[462,-7],municipal:[523,61],music:[760,155],dome:[-106,-589],grand:[599,1357],sunnyside:[-1432,-1126],cityHall:[500,-34],stampede:[404,815]};
 const RIDE={wheel:null,cabins:[],carousel:null,hills:null};
@@ -16,7 +16,7 @@ const face=(G,x,z)=>{const q=G.roadNear(x,z,null,true).s||G.roadNear(x,z).s;retu
 const bar=(G,g,a,b,w,c)=>{const {THREE}=G,d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length(),m=G.bx(g,w,l+w*.5,w,c,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m};
 
 export default {
- id:'calgary',title:['Open City','Calgary'],langs:[['en','English'],['fr','Français']],currency:['$','en-CA'],clock:9,rain:true,waterColor:'#4f93a6',
+ id:'calgary',grade:{tint:[.985,1,1.025]},title:['Open City','Calgary'],langs:[['en','English'],['fr','Français']],currency:['$','en-CA'],clock:9,rain:true,waterColor:'#4f93a6',
  hero:{name:'Gordie',look:{shirt:'#c8202c',stripe:'#f4f4f0',pants:'#2f4a78',cap:'#1f4e8c',skin:'#d9a27a',hair:'#3a2418',shoes:'#6b4423',helmet:'#c8202c',backpack:'#1f4e8c'}},
  text:{...FR,
   sub:['An open-world game with Gordie, in Calgary, Alberta, Canada','Un jeu en monde ouvert avec Gordie, à Calgary, en Alberta, au Canada'],

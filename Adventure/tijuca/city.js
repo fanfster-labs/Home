@@ -40,7 +40,7 @@ function mural(G,x,z,art){let b=null,d=110;for(const q of G.BLD){if(q.skip||q.po
  const m=new G.THREE.Mesh(new G.THREE.PlaneGeometry(w,h),new G.THREE.MeshLambertMaterial({map:t}));const p=b.o.f(0,h/2+.05,b.d/2+.14);m.position.set(...p);m.rotation.y=b.face;(X.mur=X.mur||[]).push({x:p[0],y:p[1],z:p[2],f:b.face,w,h});G.scene.add(m)}
 
 export default {
- id:'tijuca',title:['Cidade Aberta','Tijuca'],clock:9,rain:true,hilly:true,gridAngle:.9,
+ id:'tijuca',grade:{tint:[1.02,1.005,.97],sat:1.06},title:['Cidade Aberta','Tijuca'],clock:9,rain:true,hilly:true,gridAngle:.9,
  hero:{name:'Nina',look:{shirt:TEAL,stripe:YEL,pants:'#34406a',long:true,curly:true,hair:'#1a1210',skin:'#6e4630',shoes:W,helmet:YEL,backpack:RED}},
  text:{
   sub:['Um jogo de mundo aberto com a Nina, na Tijuca, Rio de Janeiro','An open-world game with Nina, in Tijuca, Rio de Janeiro, Brazil'],

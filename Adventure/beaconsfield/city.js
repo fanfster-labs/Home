@@ -1,6 +1,6 @@
 /* Beaconsfield, Quebec: everything that is particular to this town. Text pairs are [French, English].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import {FRENCH_FIRST} from '../city-engine/fr.js?v=2155edb8';
+import {FRENCH_FIRST} from '../city-engine/fr.js?v=6549bccf';
 const W='#f4f4f0',BLUE='#1f4e8c',GREEN='#1f6b4a',RED='#c8202c',WOOD='#8a6242',GRAPE='#6b3a8c',LEAF='#4f8a3a';
 const L={arena:[195,195],library:[190,350],hall:[451,431],club:[608,325],station:[1622,-818],church:[-916,947],shack:[-1452,-120],vines:[-1368,-470],rink:[430,320],market:[-930,905]};
 const X={boats:[],rink:null,skaters:[]};
@@ -26,7 +26,7 @@ const sailboat=(G,c,k=1)=>{const {THREE,mesh,bx,SPH,CYL}=G,g=new THREE.Group(),b
  G.bake(b);return g};
 
 export default {
- id:'beaconsfield',title:['Ville ouverte','Beaconsfield'],langs:[['fr','Français'],['en','English']],currencies:[['','fr-CA',' $'],['$','en-CA']],clock:9,rain:true,frost:true,waterColor:'#4a83a0',
+ id:'beaconsfield',grade:{tint:[.985,1,1.02]},title:['Ville ouverte','Beaconsfield'],langs:[['fr','Français'],['en','English']],currencies:[['','fr-CA',' $'],['$','en-CA']],clock:9,rain:true,frost:true,waterColor:'#4a83a0',
  hero:{name:'Monica',look:{shirt:'#2a8fa8',stripe:W,pants:'#34466b',long:true,skin:'#d9a27a',hair:'#4a2a1a',shoes:'#f0eee6',helmet:'#e8742a',backpack:'#e8742a'}},
  text:{...FRENCH_FIRST,
   sub:['Un jeu en monde ouvert avec Monica, à Beaconsfield, au Québec','An open-world game with Monica, in Beaconsfield, Quebec'],
