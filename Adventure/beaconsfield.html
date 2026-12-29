@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./city-engine/engine.css?v=5367e0c1">
+<link rel="stylesheet" href="./city-engine/engine.css?v=89d1b59a">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -17,8 +17,8 @@
 <script type="module">
 const box=document.getElementById('loading');
 try{
- const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=5367e0c1'),import('./beaconsfield/city.js?v=5367e0c1'),import('./beaconsfield/data.js?v=5367e0c1')]);
- await startCity(city,data,{ground:'./beaconsfield/ground.webp?v=5367e0c1',far:'./beaconsfield/far.webp?v=5367e0c1'});
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=89d1b59a'),import('./beaconsfield/city.js?v=89d1b59a'),import('./beaconsfield/data.js?v=89d1b59a')]);
+ await startCity(city,data,{ground:'./beaconsfield/ground.webp?v=89d1b59a',far:'./beaconsfield/far.webp?v=89d1b59a'});
  box.remove();try{sessionStorage.removeItem('oc-retry')}catch(_){}
 }catch(e){console.error(e);
  /* maybe the browser mixed files of two releases: fetch them all again and retry once */

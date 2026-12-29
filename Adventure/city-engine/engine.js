@@ -4,8 +4,8 @@
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
 import * as THREE from 'three';
-import {createNav,markRings} from './nav.js?v=5367e0c1';
-import {createLook} from './models.js?v=5367e0c1';
+import {createNav,markRings} from './nav.js?v=89d1b59a';
+import {createLook} from './models.js?v=89d1b59a';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -620,6 +620,8 @@ const TUNES={
   play(t0,s,b,st,q){if(s===0||s===10)rNote(t0,q.root[b%4]-12,.7,.5,'bass');if(s===0)q.ch[b%4].forEach(n=>rNote(t0,n,2.4,.13,'ep'));if(s===0||s===7||s===10)hit(t0,110,.2,.8,radioOut,'lowpass');if(s===4||s===12)hit(t0,1800,.14,.28,radioOut);if(s%2===0)hit(t0+(s%4?st*.25:0),7500,.04,.08,radioOut)}},
  forro:{bpm:150,len:8,mel:mel(77,8,8,[[67,71,74,77,79],[72,76,79],[67,71,74,77],[74,69,66,72]],.6),ch:[[55,59,62],[60,64,67],[55,59,62],[57,60,66]],root:[43,48,43,38],
   play(t0,s,b,st,q){if(s===0||s===3)hit(t0,95,.28,.9,radioOut,'lowpass');if(s===6)hit(t0,900,.06,.3,radioOut);if(s%2===0)rNote(t0,96,.12,.05,'ep');if(s===0)rNote(t0,q.root[b%4],.3,.5,'bass');if(s===2||s===6)q.ch[b%4].forEach(n=>rNote(t0,n,st*1.3,.06,'acc'))},lead:'acc'},
+ reggae:{bpm:74,len:16,mel:mel(33,8,16,[[69,72,76],[67,71,74],[65,69,72],[67,71,74,79]],.2),ch:[[57,60,64],[55,59,62],[53,57,60],[55,59,62]],root:[45,43,41,43],
+  play(t0,s,b,st,q){const r=q.root[b%4]-12;if(s%8===4){q.ch[b%4].forEach(n=>rNote(t0,n+12,.11,.11,'pl'));hit(t0,4200,.04,.1,radioOut)}if([2,6,10,14].includes(s))q.ch[b%4].forEach(n=>rNote(t0,n,st*.8,.025,'acc'));if(s===8){hit(t0,105,.24,.85,radioOut,'lowpass');hit(t0,1900,.1,.26,radioOut)}if(s%4===2)hit(t0,7600,.035,.08,radioOut);const k={0:0,3:0,6:7,10:5,12:7,14:0}[s];if(k!==undefined)rNote(t0,r+k+12,.34,.5,'bass')}},
  vanerao:{bpm:150,len:8,mel:mel(77,8,8,[[67,71,74,79],[66,69,72,74],[66,69,72,78],[67,71,74],[67,72,76,79],[67,71,74,79],[66,69,74,78],[67,71,74]],.72),ch:[[55,59,62],[54,57,60],[54,57,60],[55,59,62]],root:[43,38,38,43],
   play(t0,s,b,st,q){if(s===0)rNote(t0,q.root[b%4],.3,.5,'bass');if(s===4)rNote(t0,q.root[b%4]+7,.3,.45,'bass');if(s===2||s===6){q.ch[b%4].forEach(n=>rNote(t0,n,st*1.4,.06,'acc'));hit(t0,3600,.05,.14,radioOut)}if(s===0||s===4)hit(t0,110,.14,.45,radioOut,'lowpass')},lead:'acc'},
  viola:{bpm:84,len:16,mel:mel(5,8,16,[[0]],0),ch:[[50],[45],[45],[50],[43],[50],[45],[50]],root:[50,45,45,50,43,50,45,50],
