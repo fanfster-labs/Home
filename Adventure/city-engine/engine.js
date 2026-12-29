@@ -4,8 +4,8 @@
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
 import * as THREE from 'three';
-import {createNav,markRings} from './nav.js?v=89d1b59a';
-import {createLook} from './models.js?v=89d1b59a';
+import {createNav,markRings} from './nav.js?v=2155edb8';
+import {createLook} from './models.js?v=2155edb8';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -367,7 +367,7 @@ const GLASSC=['#ffffff','#dfeaf2','#cfe0ea','#e6e2d8','#c9d6dc','#f0e4d4','#d6e6
   const sp=Math.min(w,d),q=rr();b.top=h;const flatRoof=(c0,k='slab')=>{st.quad(o,k,[[-w/2,h,d/2],[w/2,h,d/2],[w/2,h,-d/2],[-w/2,h,-d/2]],c0,[[0,0],[w/9,0],[w/9,d/9],[0,d/9]])};
   if(tower){flatRoof('#bdb9b0');const t0=Math.min(3.6,sp*.3);st.cube(o,'plain',-t0,t0,h,h+3.2,-t0*.8,t0*.8,wall);for(const [x0,x1,z0,z1] of [[-w/2,w/2,d/2-.2,d/2],[-w/2,w/2,-d/2,-d/2+.2],[-w/2,-w/2+.2,-d/2,d/2],[w/2-.2,w/2,-d/2,d/2]])st.cube(o,'plain',x0,x1,h-.1,h+1,z0,z1,wall)}
   else if(big){if(q<.7){const rh=clamp(sp*.09,.8,3.4);st.gable(o,w,d,h,rh,.4,STY.big&&h>5.5?'tile':'sheet',(STY.big&&h>5.5?TILEC:SHEETC)[Math.floor(rr()*4)],'plain',wall);b.top=h+rh}else flatRoof('#d4d1c8')}
-  else if(sp<3.4||q<(STY.flat??.3)){flatRoof(['#c9c5bb','#b3aea4','#c4a596'][Math.floor(rr()*3)]);b.flat=true}
+  else if(sp<3.4||q<(b.flatK??STY.flat??.3)){flatRoof(['#c9c5bb','#b3aea4','#c4a596'][Math.floor(rr()*3)]);b.flat=true}
   else if(q<(STY.tile??.8)||STY.wood&&key==='wood'){const rh=clamp(sp*.24,.8,2.4);st.gable(o,w,d,h,rh,Math.min(.45,.2+Math.max(0,road)*.1),'tile',TILEC[Math.floor(rr()*5)],'plain',wall1);b.top=h+rh}
   else{const c0=SHEETC[Math.floor(rr()*4)];st.quad(o,'sheet',[[-w/2,h+.05,d/2],[w/2,h+.05,d/2],[w/2,h+.9,-d/2],[-w/2,h+.9,-d/2]],c0,[[0,0],[w*.35,0],[w*.35,1],[0,1]]);b.top=h+.9}
   if(b.smoke||STY.chimneys&&!big&&!tower&&A>36&&rr()<STY.chimneys){const px=w*.3,pz=-d*.22;st.cube(o,'brick',px-.32,px+.32,h-.4,b.top+.7,pz-.32,pz+.32,'#fff');const q=o.f(px,b.top+.8,pz);CHIM.push({x:q[0],y:q[1],z:q[2],acc:rr(),b})}}
