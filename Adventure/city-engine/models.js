@@ -143,9 +143,17 @@ function tractor(color){const g=new THREE.Group(),W=[],F=fine(g,60),dk='#26282b'
  mesh(g,slab('xs',poly([[-.42,1.22],[-.42,1.32],[-.85,1.32],[-1.0,1.75],[-1.08,1.74],[-.98,1.22]]),.5,.04),'#2b2320',0,0,0);tube(g,[0,1.38,.0],[0,1.62,-.22],.025,dk);const w=mesh(g,TORX,dk,0,1.63,-.24,.19,.19,.19);w.rotation.x=-.9;tube(g,[.24,1.38,.95],[.24,2.15,.95],.035,'#4a4d50');
  for(const s of [-1,1]){wheel2(g,.78,.4,s*.78,.78,-.72,W,{steel:st});wheel2(g,.42,.22,s*.62,.42,1.12,W,{steel:st})}tube(g,[-.6,.42,1.12],[.6,.42,1.12],.05,'#3a3d41');
  return {g,wheels:W}}
+/* the angular steel pickup: flat panels, one light bar at each end */
+function cyber(color){const g=new THREE.Group(),W=[],st=color||'#b7bcc2',dk='#1d1f22',tum=(y)=>1-.24*Math.max(0,(y-1.12)/.83);g.userData.color=st;
+ mesh(g,slab('yb',under([[2.62,.5],[2.78,.62],[2.82,.98],[.3,1.94],[-2.78,1.36],[-2.74,.62],[-2.6,.5]],[1.75,-1.75],.54,.5),2.02,.02,tum),st,0,0,0);
+ mesh(g,slab('yw',poly([[1.62,1.2],[.36,1.74],[-.35,1.6],[-1.28,1.34],[-1.28,1.2]]),2.035,.01,tum),glass,0,0,0);for(const s of [-1,1])for(const z of [.18])sb(g,.02,.6,.07,st,s*.93,1.42,z,.005).rotation.z=s*.24;
+ const a=Math.atan2(.96,2.52),ws=sb(g,1.52,.03,1.62,glass,0,1.655,1.09,.01);ws.rotation.x=a;const e=Math.atan2(.58,3.08),bed=sb(g,1.5,.03,1.75,'#34373b',0,1.565,-1.73,.01);bed.rotation.x=-e;const rf=sb(g,1.42,.03,.95,glass,0,1.835,-.3,.01);rf.rotation.x=-e;
+ sb(g,1.96,.05,.05,headMat,0,.985,2.815,.01);sb(g,1.9,.05,.05,tailMat,0,1.29,-2.78,.01);for(const z of [2.74,-2.74])sb(g,1.96,.2,.14,dk,0,.6,z,.03);sb(g,1.7,.4,4.6,dk,0,.62,0,.03);
+ for(const s of [-1,1]){sb(g,.05,.12,2.3,dk,s*1.0,.54,0,.02);for(const z of [1.75,-1.75]){mesh(g,slab('ya'+z,poly([[z-.66,.5],[z-.5,.98],[z-.28,1.1],[z+.28,1.1],[z+.5,.98],[z+.66,.5],[z+.54,.5],[z+.42,.9],[z+.22,.99],[z-.22,.99],[z-.42,.9],[z-.54,.5]]),.08,.01),dk,s*1.0,0,0);wheel2(g,.45,.28,s*.87,.45,z,W,{steel:'#2a2c30'})}}
+ return {g,wheels:W}}
 const TORX=new THREE.TorusGeometry(1,.12,5,16);
 function bakeAll(g){bake(g);g.traverse(o=>{if(o.isLOD)o.traverse(q=>{q.castShadow=false})})}
-function vehicle(type,color,o){let r;if(type==='taxi')r=autoCar(o.model||'car',o.body,o);else if(type==='bus')r=bus(color,o);else if(DEF[type]||type==='police')r=autoCar(type,color);else if(type==='vespa'||type==='moto')r=two(type,color);else if(type==='horse'){const a=animal('horse',typeof color==='object'?color:{color});return {g:a.g,wheels:[],horse:a}}else r=type==='lorry'?truck(color,'open'):type==='logtruck'?truck(color,'logs'):{bike,ape,truck,tractor}[type](color);bakeAll(r.g);const wh=new Set(r.wheels.map(w=>w.m));r.g.traverse(o=>{if(o.isMesh&&o.material===plainMat&&!wh.has(o.parent))o.material=gloss});return r}
+function vehicle(type,color,o){let r;if(type==='taxi')r=autoCar(o.model||'car',o.body,o);else if(type==='bus')r=bus(color,o);else if(DEF[type]||type==='police')r=autoCar(type,color);else if(type==='vespa'||type==='moto')r=two(type,color);else if(type==='horse'){const a=animal('horse',typeof color==='object'?color:{color});return {g:a.g,wheels:[],horse:a}}else r=type==='lorry'?truck(color,'open'):type==='logtruck'?truck(color,'logs'):{bike,ape,truck,tractor,cyber}[type](color);bakeAll(r.g);const wh=new Set(r.wheels.map(w=>w.m));r.g.traverse(o=>{if(o.isMesh&&o.material===plainMat&&!wh.has(o.parent))o.material=gloss});return r}
 
 /* people: same joints (hips, legL, legR, armL, armR, hel), rounder parts */
 const lathe=(key,pts,seg=low?11:16,a=0,l=Math.PI*2)=>{const k='L'+key;if(!cache.has(k))cache.set(k,new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(...q)),seg,a,l));return cache.get(k)};

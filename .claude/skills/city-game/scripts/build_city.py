@@ -23,6 +23,7 @@ ap.add_argument('--no-rail', default='', help='regex: names of railway lines to 
 ap.add_argument('--no-road', default='', help='regex: names of service roads to leave out, e.g. a street only for trams')
 ap.add_argument('--grade', type=float, default=.075, help='steepest ramp up to a viaduct')
 ap.add_argument('--streams', action='store_true', help='also write the small streams, which the map only has as lines (for the countryside)')
+ap.add_argument('--lot', action='append', default=[], help='x0,z0,x1,z1 of a car park to pave (repeat)')
 ap.add_argument('--lawns', action='store_true', help='American suburb: the open ground between the houses is grass, only the brightest sand stays bare')
 ap.add_argument('--rural', action='store_true', help='countryside: the ground keeps the satellite colours, and dark texture tells forest (1) and pine plantation (2) from pasture')
 ap.add_argument('--lush', action='store_true', help='forest hills around the city: lift the nearly black green of the satellite image on the horizon to the green of the ground')
@@ -379,8 +380,9 @@ if a.rural:
     q[..., 2] *= .86; lum = q @ np.array([.3, .59, .11]); q = lum[..., None] + (q - lum[..., None]) * .66 + np.array([9, 5, 0]); img = Image.fromarray(np.clip(q + rs.normal(0, 4, (PX, PX, 1)), 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(img); print('rural classes', np.bincount(cls.ravel()), 'cut', round(cut))
 mask = Image.new('L', (CN, CN), 0); md = ImageDraw.Draw(mask); tc = lambda p: [((x + HS) / S * CN, (z + HS) / S * CN) for x, z in p.coords]
 pitches, parks = [], []
-C = dict(pitch='#5f9a48', stadium='#7f8a72', cemetery='#8f9a80', railway='#8b8075', golf_course='#79a653', construction='#a58d70', industrial='#96928a')
-order = ['cemetery', 'park', 'garden', 'pitch'] if a.rural else ['industrial', 'construction', 'railway', 'cemetery', 'golf_course', 'park', 'garden', 'grass', 'wood', 'forest', 'scrub', 'stadium', 'pitch']
+for q in a.lot: q = [float(v) for v in q.split(',')]; paint([box(*q)], '#77777a')
+C = dict(pitch='#5f9a48', stadium='#7f8a72', cemetery='#8f9a80', railway='#8b8075', golf_course='#79a653', construction='#a58d70', industrial='#96928a', fairway='#74ab4c', green='#93cf63', tee='#86bd58', bunker='#eadbb2')
+order = ['cemetery', 'park', 'garden', 'pitch'] if a.rural else ['industrial', 'construction', 'railway', 'cemetery', 'golf_course', 'park', 'garden', 'grass', 'wood', 'forest', 'scrub', 'fairway', 'tee', 'green', 'bunker', 'stadium', 'pitch']
 for want in order:
     for u in land:
         if u['class'] != want: continue
