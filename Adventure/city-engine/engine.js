@@ -3,10 +3,10 @@
    map file written by .claude/skills/city-game/scripts/build_city.py. Several cities share this file:
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
-import {THREE,createGfx,PLAIN as GPLAIN} from './gfx.js?v=77c63930';
-import {FLEET} from './fleet.js?v=77c63930';
-import {createNav,markRings} from './nav.js?v=77c63930';
-import {createLook} from './models.js?v=77c63930';
+import {THREE,createGfx,PLAIN as GPLAIN} from './gfx.js?v=dece6895';
+import {FLEET} from './fleet.js?v=dece6895';
+import {createNav,markRings} from './nav.js?v=dece6895';
+import {createLook} from './models.js?v=dece6895';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -43,7 +43,7 @@ const PAGE=`<canvas id="c" tabindex="0"></canvas>
  <div class="row"><button class="go" id="rOk" type="button" data-t="ok"></button></div></div></div>
 <div id="pause" class="screen hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="pTitle">
  <a class="back" href="https://fanfster-labs.github.io/Home/">← Fanfster Labs</a><h2 id="pTitle" data-t="paused"></h2>
- <div class="row"><button class="go" id="resume" type="button" data-t="resume"></button><button class="ghost" id="soundBtn" type="button"></button><button class="ghost" id="gfxBtn" type="button"></button><button class="ghost" id="abortBtn" type="button" data-t="abort"></button><div class="seg" id="langSeg2"></div></div>
+ <div class="row"><button class="go" id="resume" type="button" data-t="resume"></button><button class="ghost" id="soundBtn" type="button"></button><button class="ghost" id="assistBtn" type="button"></button><button class="ghost" id="gfxBtn" type="button"></button><button class="ghost" id="abortBtn" type="button" data-t="abort"></button><div class="seg" id="langSeg2"></div></div>
  <h3 style="margin-top:14px;font-size:22px" data-t="missions"></h3><p style="font-size:13px;margin:0;color:var(--soft)" data-t="missionsHint"></p>
  <div class="mlist" id="mlist"></div>
  <h3 style="margin-top:14px;font-size:22px" data-t="controls"></h3><div class="keys" id="keys2"></div>
@@ -55,7 +55,7 @@ const TEXT={
  langLbl:['Idioma','Language'],play:['Jogar','Play'],startM:['Começar missão','Start mission'],notNow:['Agora não','Not now'],ok:['Beleza!','OK!'],
  paused:['Pausado','Paused'],resume:['Continuar','Resume'],abort:['Desistir da missão','Quit mission'],missions:['Missões','Missions'],missionsHint:['Toque numa missão para marcar no mapa.','Tap a mission to mark it on the map.'],
  controls:['Controles','Controls'],newGame:['Novo jogo','New game'],confirmNew:['Apagar todo o progresso e começar de novo?','Erase all progress and start over?'],
- soundOn:['🔊 Som ligado','🔊 Sound on'],soundOff:['🔇 Som desligado','🔇 Sound off'],gfx:{auto:['✨ Gráficos: automático','✨ Graphics: auto'],high:['✨ Gráficos: alto','✨ Graphics: high'],medium:['✨ Gráficos: médio','✨ Graphics: medium'],low:['✨ Gráficos: leve','✨ Graphics: light']},mapHint:['Clique ou toque para marcar um destino','Click or tap to set a destination'],close:['Fechar','Close'],
+ assistOn:['🛟 Ajuda ao dirigir: ligada','🛟 Driving assist: on'],assistOff:['🛟 Ajuda ao dirigir: desligada','🛟 Driving assist: off'],assistTip:['A ajuda ao dirigir está ligada: solte a direção e o veículo segue a rua. Dá para desligar no menu de pausa.','Driving assist is on: let go of the steering and your ride follows the street. You can turn it off in the pause menu.'],soundOn:['🔊 Som ligado','🔊 Sound on'],soundOff:['🔇 Som desligado','🔇 Sound off'],gfx:{auto:['✨ Gráficos: automático','✨ Graphics: auto'],high:['✨ Gráficos: alto','✨ Graphics: high'],medium:['✨ Gráficos: médio','✨ Graphics: medium'],low:['✨ Gráficos: leve','✨ Graphics: light']},mapHint:['Clique ou toque para marcar um destino','Click or tap to set a destination'],close:['Fechar','Close'],
  k1:['Andar / dirigir / pedalar','Walk / drive / pedal'],k2:['Correr · pedalar forte','Run · sprint on the bike'],k3:['Pular · freio de mão','Jump · handbrake'],k4:['Entrar / sair do veículo','Get on / off a vehicle'],k5:['Olhar em volta','Look around'],k6:['Rádio · buzina','Radio · horn'],k7:['Mapa · pausa','Map · pause'],kDrag:['Arrastar','Drag'],space:['Espaço','Space'],
  enter:{car:['E: entrar no carro','E: get in the car'],moto:['E: subir na moto','E: get on the motorcycle'],bike:['E: subir na bicicleta','E: get on the bike'],kombi:['E: entrar na Kombi','E: get in the Kombi van'],fusca:['E: entrar no Fusca','E: get in the Beetle'],pickup:['E: entrar na picape','E: get in the pickup truck'],cyber:['E: entrar na Cybertruck','E: get in the Cybertruck'],horse:['E: montar no cavalo','E: ride the horse'],tractor:['E: subir no trator','E: climb on the tractor'],lorry:['E: entrar no caminhão','E: get in the truck']},
  vname:{car:['Carro','Car'],moto:['Moto','Motorcycle'],bike:['Bicicleta','Bike'],kombi:['Kombi','Kombi van'],fusca:['Fusca','Beetle'],pickup:['Picape','Pickup truck'],cyber:['Cybertruck','Cybertruck'],horse:['Cavalo','Horse'],tractor:['Trator','Tractor'],lorry:['Caminhão','Truck'],police:['Viatura','Police car']},
@@ -531,7 +531,7 @@ function stepVehicle(v,thr,str,hb,dt){const p=v.p;v.hbk=hb;let s=v.speed;const r
  if(thr>.05)s+=(s<-.3?p.brake:p.acc*(1-Math.max(0,s)/(maxS*1.15)))*thr*dt;else if(thr<-.05)s-=(s>.3?p.brake:p.acc*.7)*(-thr)*dt;else s-=Math.sign(s)*Math.min(Math.abs(s),(p.pedal?1.4:1.8)*dt);
  if(hb)s-=Math.sign(s)*Math.min(Math.abs(s),p.brake*1.1*dt);if(s>maxS)s=Math.max(maxS,s-8*dt);if(s<-p.rev)s=-p.rev;const fx=Math.sin(v.h),fz=Math.cos(v.h);
  const sl=clamp((ground(v.x+fx*1.5,v.z+fz*1.5,v.y+.5)-ground(v.x-fx*1.5,v.z-fz*1.5,v.y+.5))/3,-.35,.35);if(Math.abs(s)>.4||thr)s-=sl*9.8*(p.pedal?.3:.35)*dt;
- const back=Math.abs(str)<Math.abs(v.steer)||str*v.steer<0,rate=(back?6.5:(p.two?4.2:3.3)/(1+Math.abs(s)*.035))*dt;v.steer+=v.type==='police'?(str-v.steer)*Math.min(1,dt*8):clamp(str-v.steer,-rate,rate);
+ const back=Math.abs(str)<Math.abs(v.steer)||str*v.steer<0,rate=(v.soft?.62:1)*(back?6.5:(p.two?4.2:3.3)/(1+Math.abs(s)*.035))*dt;v.steer+=v.type==='police'?(str-v.steer)*Math.min(1,dt*8):clamp(str-v.steer,-rate,rate);
  const sp=Math.abs(s),gmax=(v.type==='kombi'||v.type==='ape'?7.5:v.type==='police'?11:9.8)*(hb?1.35:1),yr=v.steer*Math.min(sp/p.rad,gmax/Math.max(sp,1))*(s>=0?1:-1);v.h=wrapA(v.h-yr*dt);v.speed=s;v.x+=Math.sin(v.h)*s*dt;v.z+=Math.cos(v.h)*s*dt;collideVehicle(v)}
 function collideVehicle(v){const fx=Math.sin(v.h),fz=Math.cos(v.h);let hitN=null;for(const [cx,cz,r] of vCircles(v)){const q=resolve(cx,cz,r,v.y);if(q.n){v.x+=q.x-cx;v.z+=q.z-cz;hitN=q.n}}
  for(const l of [vehicles,traffic])for(const o of l){if(o===v||o.ghost>0||Math.abs(o.x-v.x)>14||Math.abs(o.z-v.z)>14||Math.abs(o.y-v.y)>2.5)continue;for(const [ax,az,ar] of vCircles(v))for(const [b0,b1,br] of vCircles(o)){const dx=ax-b0,dz=az-b1,d=Math.hypot(dx,dz),m=ar+br;if(d<m&&d>.001){const nx=dx/d,nz=dz/d,pen=m-d,share=o.isTraffic?1:.5;v.x+=nx*pen*share;v.z+=nz*pen*share;if(!o.isTraffic){o.x-=nx*pen*.5;o.z-=nz*pen*.5}else if(Math.abs(v.speed)>4){if(o.bump>0)o.ghost=4;else o.hit=1;o.bump=5}/* a second bump lets you squeeze past */hitN={x:nx,z:nz,veh:o}}}}
@@ -902,6 +902,21 @@ function axes(){let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLe
 /* ================= Player update ================= */
 /* pavements and streets are drawn slightly above the terrain */
 function lift(x,z,y){const q=roadNear(x,z,null,false,y);if(!q.r)return 0;const e=q.d-q.r.w/2;return e<0?.1:e<1.95&&!['mw','cy','pd','sv'].includes(q.r.k)&&!q.r.l&&!q.r.d&&!(STY.verge&&q.r.k==='tr')?.2:0}
+/* Driving assistance (pause menu, on by default): calmer steering at speed; when the player lets go of the steering the vehicle
+   follows its own side of the street; it slows down behind other vehicles and before sharp bends. Steering always wins at once. */
+let assistOn=store('-assist')!=='0',assistW=0;
+/* the point `ahead` metres further along the street, on our side of it; null when the street is not clear (a corner to choose, off the road) */
+function laneAhead(v,ahead){const q=roadNear(v.x,v.z,null,false,v.y);if(!q.s||!drivable(q.r)&&q.r.k!=='cy'||q.d>q.r.w/2+.8)return null;let r=q.r,i=q.s.i;const fx=Math.sin(v.h),fz=Math.cos(v.h),c0=q.s.tx*fx+q.s.tz*fz;if(Math.abs(c0)<.78)return null;let d=c0>0?1:-1;
+ const off=(v.x-q.s.x)*-q.s.tz*d+(v.z-q.s.z)*q.s.tx*d,side=r=>r.o||r.k==='cy'?clamp(off,-r.w/2+1.3,r.w/2-1.3):v.p.pedal?Math.max(r.w/2-1.1,.8):Math.max(r.w/4,1.35);
+ let left=ahead,s=r.samp[i];for(let g=0;g<60&&left>0;g++){let j=i+d;if(j<0||j>=r.samp.length){const n=d>0?r.b:r.a;let b=null,bc=.72;for(const e of NODES[n].out){if(e.r===r||!drivable(e.r)&&e.r.k!=='cy'||!e.r.samp.length)continue;const p=e.d>0?e.r.samp[0]:e.r.samp[e.r.samp.length-1],c=(p.tx*s.tx+p.tz*s.tz)*e.d*d;if(c>bc){bc=c;b=e}}if(!b)return null;r=b.r;d=b.d;i=d>0?0:r.samp.length-1;j=i}else i=j;const p=r.samp[j];left-=Math.hypot(p.x-s.x,p.z-s.z);s=p}
+ const L=side(r);return {x:s.x-s.tz*d*L,z:s.z+s.tx*d*L,h:Math.atan2(s.tx*d,s.tz*d)}}
+function assist(v,thr,str,dt){v.soft=assistOn;if(!assistOn)return [thr,str];const s=Math.abs(v.speed),mine=Math.abs(str)>.1;str*=1/(1+Math.max(0,s-3)*.05);assistW=mine||s<1.5||v.speed<0?0:Math.min(1,assistW+dt*2.2);if(v.speed<1.5)return [thr,str];
+ if(assistW>0){const a=laneAhead(v,4+s*.55);if(a){const df=wrapA(Math.atan2(a.x-v.x,a.z-v.z)-v.h);if(Math.abs(df)<.75)str=assistW*clamp(-df*1.7,-.6,.6)}}
+ if(thr>0){let cap=99;const far=laneAhead(v,8+s*1.3);if(!far&&!v.p.pedal&&laneAhead(v,3))cap=12;/* the street ends or splits: arrive at a speed that lets you turn */if(far&&!v.p.pedal){const bend=Math.abs(wrapA(far.h-v.h));if(bend>.5)cap=Math.max(7,20-bend*11)}
+  /* something slower right in front: ease off, but never quite stop, so that nobody gets stuck behind a parked van */
+  const fx=Math.sin(v.h),fz=Math.cos(v.h);if(!mine)for(const l of [traffic,vehicles])for(const o of l){if(o===v||o.ghost>0||l===traffic&&!o.m.g.visible)continue;const ex=o.x-v.x,ez=o.z-v.z,ah=ex*fx+ez*fz;if(ah<=0||ah>34||Math.abs(o.y-v.y)>2.5||Math.abs(ex*fz-ez*fx)>(v.p.wid+o.p.wid)/2+.15||wrapA(o.h-v.h)**2>2.5&&o.speed>1)continue;const gap=ah-(v.p.len+o.p.len)/2;cap=Math.min(cap,Math.max(2.5,Math.abs(o.speed)+(gap-2)*.6))}
+  if(s>cap+3)thr=-.7;else if(s>cap)thr=0}
+ return [thr,str]}
 let lastPrompt='',liftY=0;
 function updatePlayer(dt){const {ix,iy,run,hb}=axes();P.snack=Math.max(0,P.snack-dt);
  if(P.mode==='foot'){const g=P.mesh;
@@ -914,7 +929,7 @@ function updatePlayer(dt){const {ix,iy,run,hb}=axes();P.snack=Math.max(0,P.snack
   r=resolve(P.x,P.z,.42,P.y);P.x=r.x;P.z=r.z;liftY+=(lift(P.x,P.z,P.y)-liftY)*Math.min(1,dt*14);g.g.position.set(P.x,P.y+liftY,P.z);g.g.rotation.y=P.yaw;animPerson(g,dt,P.speed);
   const v=nearestFreeVehicle();setPrompt(atShop()?t('buy',fmt(city.shop.price)):v&&P.down<=0?tt(T.enter[v.type==='police'?'car':v.type]):'')}
  else{const v=P.veh;let thr=iy,str=ix;if(raceFreeze){thr=0;str=0}if(v.p.pedal||v.p.animal){v.boost=run&&v.stam>2&&thr>0&&!raceFreeze;v.stam=clamp(v.stam+(v.boost?(P.snack>0?-10:-20):11)*dt,0,100)}
-  stepVehicle(v,thr,str,hb,dt);
+  [thr,str]=assist(v,thr,str,dt);stepVehicle(v,thr,str,hb,dt);if(assistOn&&v.speed>3&&!subBusy()&&!store('-tip')){store('-tip','1');say('🛟',t('assistTip'),6500)}
   if(v.impact>3){sfx('thud');cam.shake=Math.min(.6,v.impact*.06);const hv=v.hitVeh;if(hv&&hv===policeV){if(v.impact>8)addStar(1)}else if(hv&&hv.isTraffic&&v.impact>6){addStar(1);say('😠',t('barbeiro'),2000)}else if(v.p.pedal&&!subBusy())say('🚲',t('bikeHit'),1500)}
   setPrompt('');radarCD-=dt;if(!light(v)&&radarCD<=0)for(const q of RADARS){const k=Math.round(Math.abs(v.speed)*KMH);if(Math.hypot(v.x-q.x,v.z-q.z)<9&&Math.abs(v.y-q.y)<3&&k>q.lim+5){radarCD=5;$('flash').style.transition='none';$('flash').style.opacity=.85;requestAnimationFrame(()=>{$('flash').style.transition='opacity .6s';$('flash').style.opacity=0});sfx('flash');addStar(1);say('📸',t('radar',k,q.lim),2600)}}}
  jumpEdge=false}
@@ -1015,7 +1030,8 @@ $('soundBtn').onclick=()=>{soundOn=!soundOn;store('-sound',soundOn?'1':'0');init
 /* light and the other levels build different surfaces: then the page starts again, unless a mission is running */
 $('gfxBtn').onclick=()=>{const L=['auto','high','medium','low'],again=gfx.choose(L[(L.indexOf(gfx.choice)+1)%4]);buildPause();clearTimeout(gfxT);if(again&&!active)gfxT=setTimeout(()=>{persist();location.reload()},1600)};let gfxT=0;
 $('newGame').onclick=()=>{if(confirm(t('confirmNew'))){store('-save','{}');location.reload()}};
-function buildPause(){$('gfxBtn').textContent=tt(T.gfx[gfx.choice]);$('soundBtn').textContent=t(soundOn?'soundOn':'soundOff');$('abortBtn').classList.toggle('hidden',!active);
+$('assistBtn').onclick=()=>{assistOn=!assistOn;store('-assist',assistOn?'1':'0');buildPause()};
+function buildPause(){$('assistBtn').textContent=t(assistOn?'assistOn':'assistOff');$('assistBtn').setAttribute('aria-pressed',assistOn);$('gfxBtn').textContent=tt(T.gfx[gfx.choice]);$('soundBtn').textContent=t(soundOn?'soundOn':'soundOff');$('abortBtn').classList.toggle('hidden',!active);
  $('mlist').innerHTML=MISSIONS.map(m=>`<button type="button" data-m="${m.id}" class="${save.done.includes(m.id)?'done':''}"><i>${save.done.includes(m.id)?'✓':m.num}</i><span>${esc(tt(m.title))}<small>${esc(tt(m.who))} · ${esc(fmt(m.pay))}</small></span></button>`).join('');
  $('mlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=MISSIONS.find(q=>q.id===b.dataset.m);goTo(m.g.x,m.g.z);setState('map')})}
 function keyRows(){return (isTouch?[['◯','k1'],['⚡','k2'],['⤒','k3'],['E','k4'],[t('kDrag'),'k5'],['📻','k6']]:[['W A S D · ↑ ← ↓ →','k1'],['Shift','k2'],[t('space'),'k3'],['E · F','k4'],[t('kDrag'),'k5'],['R · H','k6'],['M · Esc','k7']]).map(([k,v])=>`<b>${esc(k)}</b><span>${esc(t(v))}</span>`).join('')}
@@ -1038,7 +1054,7 @@ if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready
 for(let i=0;i<3;i++){updateTrees(P.x,P.z,true);updateDetail(P.x,P.z,true)}updateSignals();
 /* for the smoke test: open the page with #test */
 if(TEST)window.__city={gfx,draw,wet(v){wetK=v},ANIM,pet,frost:()=>[frostK,snowK],THREE,makePerson,makeVehicleMesh,animPerson,POSE,G,P,MISSIONS,ROADS,NODES,TRAINS,traffic,peds,vehicles,cam,save,renderer,scene,camera,keys,route,pathLen,nav,goTo,SHOPS,HID,RADARS,H,ground,startMission,endMission,enterVehicle,exitVehicle,setState,update,step,spawnVehicle,free,
- get state(){return state},get waypoint(){return waypoint},get active(){return active},get stars(){return stars},setLang(l){lang=l;applyLang()},setTime(h){clockH=h},setRain(v){rainWant=rainK=v;rainT=99},
+ assist:()=>assistOn,get state(){return state},get waypoint(){return waypoint},get active(){return active},get stars(){return stars},setLang(l){lang=l;applyLang()},setTime(h){clockH=h},setRain(v){rainWant=rainK=v;rainT=99},
  to(x,z,yaw){if(P.mode==='veh')exitVehicle(true);P.x=x;P.z=z;P.y=ground(x,z,1e3);P.air=false;if(yaw!==undefined)P.yaw=cam.yaw=yaw;cam.init=false;updateTrees(x,z,true);updateDetail(x,z,true);updatePlates(x,z)}};
 setState('start');requestAnimationFrame(frame);
 }

@@ -101,6 +101,10 @@ The chevrons on the pavement also show the way during missions (`nav.guide`), al
 
 A `trip` can have chapters (`steps`), places to look for (`seek`) and signs beside the people (`prop`): the residence permit mission in `catanzaro/city.js` uses all of them.
 
+## Driving assist
+
+`assist()` in `engine.js` is on by default in every city (pause menu, texts `assistOn assistOff assistTip`): calmer steering at speed, lane keeping when the steering is released, slowing for bends, dead ends and vehicles ahead. The player's steering always wins.
+
 ## Before every commit
 
 Run `python3 .claude/skills/city-game/scripts/stamp.py`. It puts a version on every file the pages load; without it a phone with cached files can mix two releases and the game does not start.
