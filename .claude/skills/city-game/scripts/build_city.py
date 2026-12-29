@@ -24,6 +24,7 @@ ap.add_argument('--no-road', default='', help='regex: names of service roads to 
 ap.add_argument('--grade', type=float, default=.075, help='steepest ramp up to a viaduct')
 ap.add_argument('--streams', action='store_true', help='also write the small streams, which the map only has as lines (for the countryside)')
 ap.add_argument('--rural', action='store_true', help='countryside: the ground keeps the satellite colours, and dark texture tells forest (1) and pine plantation (2) from pasture')
+ap.add_argument('--lush', action='store_true', help='forest hills around the city: lift the nearly black green of the satellite image on the horizon to the green of the ground')
 ap.add_argument('--drop', action='append', default=[], help='x,z: leave out the service road that passes within 3 m of this point, e.g. a railway track road that the map joins to a viaduct; repeat for more')
 ap.add_argument('--lane', action='append', default=[], help='x0,z0,x1,z1,...: a dirt lane that the map does not have, from the nearest street (first point) to a farm or a yard; repeat for more')
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
@@ -279,6 +280,10 @@ for e, ok in zip(edges, alive):
     if not ok: continue
     ii = e['i']; up = any(RAISED[i] for i in ii)
     q = [(P[i][0], P[i][1]) for i in ii]
+    if not up and e['k'] not in ('mw', 'tr'):   # streets stop at the edge: beyond it the coarse far relief does not match the ground
+        c = LineString(q).intersection(box(14 - HS, 14 - HS, HS - 14, HS - 14))
+        if c.is_empty: continue
+        if c.geom_type == 'LineString' and c.length > 1: q = list(c.coords)
     if not up and len(q) > 2: q = list(LineString(q).simplify(.5).coords)
     if e['n'] not in nid: nid[e['n']] = len(names); names.append(e['n'])
     r = dict(k=e['k'], w=e['w'], a=nodes.setdefault(ii[0], len(nodes)), b=nodes.setdefault(ii[-1], len(nodes)), p=flat(q))
@@ -394,6 +399,8 @@ cls[np.asarray(md2) == 1] = 6
 img.save(f'{a.out}/ground.webp', quality=62, method=6)
 fr = N('far_rgb').astype(np.uint8); hole = fr.sum(2) == 0
 if hole.any(): fr = fr.copy(); src = np.array(fr[~hole]); fr[hole] = src[rs.integers(0, len(src), hole.sum())]
+if a.lush:
+    q = fr.astype(float); lum = q.mean(2); t = np.clip((75 - lum) / 30, 0, 1)[..., None] * (q[..., 1] >= q[..., 0] - 2)[..., None]; q = q * (1 - .8 * t) + .8 * t * (np.array([70, 100, 42]) + (lum[..., None] - 25) * .7); fr = np.clip(q, 0, 255).astype(np.uint8)
 Image.fromarray(fr).filter(ImageFilter.GaussianBlur(.6)).save(f'{a.out}/far.webp', quality=52, method=6)
 
 # ---------------------------------------------------------------- street furniture

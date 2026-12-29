@@ -4,8 +4,8 @@
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
 import * as THREE from 'three';
-import {createNav,markRings} from './nav.js?v=2574ef62';
-import {createLook} from './models.js?v=2574ef62';
+import {createNav,markRings} from './nav.js?v=f4f55d71';
+import {createLook} from './models.js?v=f4f55d71';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -546,10 +546,12 @@ const laneOf=(r,o)=>r.o?(r.w>=7?(o.lane-.5)*r.w*.46:0):Math.max(r.w/4,1.35);
 function aim(o){const r=o.r,f=clamp(o.s/r.step,0,r.samp.length-1.001),i=Math.floor(f),u=f-i,a=r.samp[i],b=r.samp[i+1],L=laneOf(r,o),tx=lerp(a.tx,b.tx,u)*o.d,tz=lerp(a.tz,b.tz,u)*o.d;return {x:lerp(a.x,b.x,u)-tz*L,z:lerp(a.z,b.z,u)+tx*L,y:lerp(a.y,b.y,u),tx,tz}}
 let closed=false;/* streets closed for a race */
 const hideT=o=>{o.m.g.visible=false;o.x=o.z=1e6;o.speed=0};
-function newTraffic(o){let dirt=0;for(const q of traffic)if(q!==o&&q.m.g.visible&&q.r&&q.r.d)dirt++;/* country roads stay quiet */const s=ringSample(o.fresh?35:120,LOW?200:270,s=>drivable(s.r)&&s.r.len>20&&(!s.r.d||dirt<3)&&(o.type!=='bus'||['se','pr','tr'].includes(s.r.k))&&(o.type!=='truck'&&o.type!=='logtruck'||major(s.r))&&!traffic.some(q=>q!==o&&q.m.g.visible&&Math.hypot(q.x-s.x,q.z-s.z)<16)&&!vehicles.some(q=>Math.hypot(q.x-s.x,q.z-s.z)<12));if(!s||closed){hideT(o);return false}
+/* city.quiet: names of streets with little traffic, such as a long dead end */
+const calm=r=>r.d||!!city.quiet&&city.quiet.includes(r.name);
+function newTraffic(o){let dirt=0;for(const q of traffic)if(q!==o&&q.m.g.visible&&q.r&&calm(q.r))dirt++;/* country roads stay quiet */const s=ringSample(o.fresh?35:120,LOW?200:270,s=>drivable(s.r)&&s.r.len>20&&(!calm(s.r)||dirt<3)&&(o.type!=='bus'||['se','pr','tr'].includes(s.r.k))&&(o.type!=='truck'&&o.type!=='logtruck'||major(s.r))&&!traffic.some(q=>q!==o&&q.m.g.visible&&Math.hypot(q.x-s.x,q.z-s.z)<16)&&!vehicles.some(q=>Math.hypot(q.x-s.x,q.z-s.z)<12));if(!s||closed){hideT(o);return false}
  o.r=s.r;o.d=s.r.o||Math.random()<.5?1:-1;o.s=s.i*s.r.step;o.lane=Math.random()<.5?0:1;const a=aim(o);o.x=a.x;o.z=a.z;o.y=a.y;o.h=Math.atan2(a.tx,a.tz);o.speed=SPEED[o.r.k]*.5;o.block=0;o.hit=0;o.m.g.visible=true;o.fresh=false;orient(o.m.g,o,0);return true}
 function addTraffic(type,color,rider){const m=makeVehicleMesh(type,color||(type==='bus'?city.busColor||'#2f7d4f':type==='moto'?['#c62b2b','#222','#2f5f9e'][Math.floor(R()*3)]:type==='fusca'?['#6fb3d8','#e8d9a8','#b8463a','#7fae7a'][Math.floor(R()*4)]:type==='vespa'?['#8fc7b5','#d8483c','#f0e4c0','#6f9fc4'][Math.floor(R()*4)]:type==='cinque'?['#e9d9a0','#b8d0c0','#c8443a','#9fc0d8','#f3f0e6'][Math.floor(R()*5)]:type==='ape'?['#7fa9c4','#8fae7a','#e6e0cc'][Math.floor(R()*3)]:type==='tractor'?'#2f8a3c':type==='logtruck'?['#b8392c','#e8e6de','#e0a11b'][Math.floor(R()*3)]:CCOL[Math.floor(R()*10)]));if(VT[type].two){const p=makePerson({shirt:['#c62b2b','#333','#2f8a4c'][Math.floor(R()*3)],pants:'#2f3440',helmet:['#222','#c62b2b','#eee'][Math.floor(R()*3)],bag:type==='moto'&&R()<.6?'#d33a2c':null,...rider});sit(p,type);p.hel.visible=true;animPerson(p,0,0,POSE[type]);m.g.add(p.g)}scene.add(m.g);const o={isTraffic:true,type,p:VT[type],m,x:0,z:0,y:0,h:0,q:new THREE.Quaternion(),speed:0,steer:0,s:0,d:1,r:null,lane:0,fresh:true,k:.85+R()*.25,p0:0};traffic.push(o);return o}
-function nextEdge(o){const n=o.d>0?o.r.b:o.r.a,a=aim(o),l=NODES[n].out.filter(e=>e.free&&e.r!==o.r&&drivable(e.r)&&(e.r.len>8||NODES[e.to].out.length>1));if(!l.length)return false;const w=l.map(e=>{const s=e.d>0?e.r.samp[0]:e.r.samp[e.r.samp.length-1],c=(s.tx*a.tx+s.tz*a.tz)*e.d;return [e,Math.max(.02,(c>.8?3:c>-.2?1:.05)*(e.r.k===o.r.k?2:major(e.r)?1:.5)*((o.type==='bus'||o.type==='logtruck')&&!major(e.r)?.05:1))]});const e=pick(w);o.r=e.r;o.d=e.d;o.s=e.d>0?0:e.r.len;return true}
+function nextEdge(o){const n=o.d>0?o.r.b:o.r.a,a=aim(o),l=NODES[n].out.filter(e=>e.free&&e.r!==o.r&&drivable(e.r)&&(e.r.len>8||NODES[e.to].out.length>1));if(!l.length)return false;const w=l.map(e=>{const s=e.d>0?e.r.samp[0]:e.r.samp[e.r.samp.length-1],c=(s.tx*a.tx+s.tz*a.tz)*e.d;return [e,Math.max(.02,(c>.8?3:c>-.2?1:.05)*(e.r.k===o.r.k?2:major(e.r)?1:.5)*((o.type==='bus'||o.type==='logtruck')&&!major(e.r)?.05:1)*(!e.r.d&&calm(e.r)?.05:1))]});const e=pick(w);o.r=e.r;o.d=e.d;o.s=e.d>0?0:e.r.len;return true}
 function updateTraffic(dt){const pp=playerPos();for(const o of traffic){if(!o.r||!o.m.g.visible){if(Math.random()<dt*2||o.fresh)newTraffic(o);continue}const dp=Math.hypot(o.x-pp.x,o.z-pp.z);if(dp>(LOW?260:340)){newTraffic(o);continue}
   let a=aim(o);let dx=a.x-o.x,dz=a.z-o.z,D0=Math.hypot(dx,dz);const lead=clamp(3+o.speed*.45,3.5,9)+(o.p.len>7?3:0);
   let guard=0;while(D0<lead&&guard++<6){o.s+=o.d*1.2;if(o.s<0||o.s>o.r.len){if(!nextEdge(o)){o.fresh=dp>60;if(dp>60){newTraffic(o);break}o.d*=-1;if(o.r.o){hideT(o);break}o.s=clamp(o.s,0,o.r.len)}}a=aim(o);dx=a.x-o.x;dz=a.z-o.z;D0=Math.hypot(dx,dz)}if(!o.m.g.visible)continue;
@@ -663,6 +665,7 @@ function route(a,b,walk,both){const okR=r=>walk?r.k!=='mw'&&r.k!=='tr':r.k!=='pd
  const st=(n,l)=>{const c=cost(A.r,l);if(c<(g.get(n)??1e9)){g.set(n,c);from.set(n,null);push(n,c)}};st(A.r.b,(A.r.samp.length-1-A.i)*A.r.step);if(walk||both||!A.r.o)st(A.r.a,A.i*A.r.step);
  const ends=new Map();if(walk||both||!B.r.o)ends.set(B.r.b,(B.r.samp.length-1-B.i)*B.r.step);ends.set(B.r.a,Math.min(ends.get(B.r.a)??1e9,B.i*B.r.step));
  let best=1e9,end=null;while(heap.length){const [f,n,c]=pop();if(f>=best)break;if(c>g.get(n))continue;if(ends.has(n)){const q=c+cost(B.r,ends.get(n));if(q<best){best=q;end=n}}for(const e of NODES[n].out){if(!okR(e.r)||!walk&&!both&&!e.free)continue;const q=c+cost(e.r,e.r.len)*(both&&!e.free?6:1)+(walk?0:1.2);if(q<(g.get(e.to)??1e9)){g.set(e.to,q);from.set(e.to,[n,e]);push(e.to,q)}}}
+ if(same&&cost(A.r,same.length*A.r.step)<=best)return same;/* straight along one long road */
  if(end===null)return null;const seq=[];let n=end;while(from.get(n)){const [p,e]=from.get(n);seq.push(e);n=p}let out=part(A,n);for(const e of seq.reverse())out=out.concat(e.d>0?e.r.samp:[...e.r.samp].reverse());return out.concat(part(B,end).reverse())}
 const pathLen=p=>{let l=0;if(p)for(let i=1;i<p.length;i++)l+=Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z);return l};
 let gps=null,gpsT=0,waypoint=null;
