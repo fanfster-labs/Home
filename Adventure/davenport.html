@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open City: Davenport</title>
+<meta name="description" content="A 3D open-world game in Davenport, Florida: explore a small town of orange groves and lakes with Daisy, on foot, by bike, motorcycle, car, van or pickup truck.">
+<meta name="claude:search" content="Open City: Davenport, a kid-friendly 3D open-world driving and adventure game set in Davenport, Florida, USA, in English and Spanish. Play as Daisy: walk, or ride bikes, motorcycles, cars, a van and a pickup truck on a 1:1 map of the real town with its orange groves, lakes, freight railroad and old downtown. Nine missions about local culture: orange juice deliveries, lost citrus crate labels, key lime pie, a race against a freight train, a bike race, softball night, piraguas, moving a gopher tortoise and a rocket launch at dusk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./city-engine/engine.css?v=1c84df1d">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading">Building Davenport…<br>Construyendo Davenport…</div>
+<script type="module">
+const box=document.getElementById('loading');
+try{
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=1c84df1d'),import('./davenport/city.js?v=1c84df1d'),import('./davenport/data.js?v=1c84df1d')]);
+ await startCity(city,data,{ground:'./davenport/ground.webp?v=1c84df1d',far:'./davenport/far.webp?v=1c84df1d'});
+ box.remove();try{sessionStorage.removeItem('oc-retry')}catch(_){}
+}catch(e){console.error(e);
+ /* maybe the browser mixed files of two releases: fetch them all again and retry once */
+ let again=false;try{again=!sessionStorage.getItem('oc-retry');sessionStorage.setItem('oc-retry','1')}catch(_){}
+ if(again){const u=[...new Set([location.href,...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith(location.origin))])];await Promise.allSettled(u.map(x=>fetch(x,{cache:'reload'})));location.reload();await new Promise(()=>{})}
+ box.innerHTML='The 3D game could not start. Reload the page or try another browser.<br><br>El juego en 3D no pudo empezar. Recarga la página o prueba otro navegador.'}
+</script>
+</body>
+</html>

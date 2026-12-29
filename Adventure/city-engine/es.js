@@ -1,0 +1,21 @@
+/* Interface text for cities in English and Spanish, [English, Spanish]: spread it into city.text and set langs:[['en','English'],['es','Español']]. */
+const ES={
+ langLbl:['Language','Idioma'],play:['Play','Jugar'],startM:['Start mission','Empezar misión'],notNow:['Not now','Ahora no'],ok:['OK!','¡Dale!'],
+ paused:['Paused','En pausa'],resume:['Resume','Continuar'],abort:['Quit mission','Dejar la misión'],missions:['Missions','Misiones'],missionsHint:['Tap a mission to mark it on the map.','Toca una misión para marcarla en el mapa.'],
+ controls:['Controls','Controles'],newGame:['New game','Juego nuevo'],confirmNew:['Erase all progress and start over?','¿Borrar todo el progreso y empezar de nuevo?'],
+ gfx:{auto:['✨ Graphics: auto','✨ Gráficos: automáticos'],high:['✨ Graphics: high','✨ Gráficos: altos'],medium:['✨ Graphics: medium','✨ Gráficos: medios'],low:['✨ Graphics: light','✨ Gráficos: ligeros']},
+ soundOn:['🔊 Sound on','🔊 Sonido activado'],soundOff:['🔇 Sound off','🔇 Sonido apagado'],mapHint:['Click or tap to set a destination','Haz clic o toca para elegir un destino'],close:['Close','Cerrar'],
+ k1:['Walk / drive / pedal','Caminar / manejar / pedalear'],k2:['Run · sprint on the bike','Correr · pedalear fuerte'],k3:['Jump · handbrake','Saltar · freno de mano'],k4:['Get on / off a vehicle','Subir / bajar del vehículo'],k5:['Look around','Mirar alrededor'],k6:['Radio · horn','Radio · bocina'],k7:['Map · pause','Mapa · pausa'],kDrag:['Drag','Arrastrar'],space:['Space','Espacio'],
+ enter:{car:['E: get in the car','E: subir al carro'],moto:['E: get on the motorcycle','E: subir a la moto'],bike:['E: get on the bike','E: subir a la bici'],kombi:['E: get in the van','E: subir a la van'],fusca:['E: get in the Beetle','E: subir al escarabajo'],pickup:['E: get in the pickup truck','E: subir a la camioneta']},
+ vname:{car:['Car','Carro'],moto:['Motorcycle','Moto'],bike:['Bike','Bicicleta'],kombi:['Van','Van'],fusca:['Beetle','Escarabajo'],pickup:['Pickup truck','Camioneta'],police:['Police car','Patrulla']},
+ slowDown:['Stop to get out','Detente para bajarte'],noPolice:['That is the police car. Better not!','Esa es la patrulla. ¡Mejor no!'],helmet:['Helmet on, and off we go!','¡Casco puesto y nos vamos!'],
+ radioOff:['📻 Radio off (R)','📻 Radio apagada (R)'],radar:[(k,l)=>`Speed camera! ${k} mph in a ${l} zone`,(k,l)=>`¡Radar! ${k} mph donde el límite es ${l}`],
+ hitPed:['Hey! Watch where you are going!','¡Oye! ¡Mira por dónde vas!'],barbeiro:['Who gave you a driving licence?','¿Quién te dio la licencia?'],knocked:['Ouch! Watch out for the cars!','¡Ay! ¡Cuidado con los carros!'],
+ fined:['FINED','¡MULTA!'],finedSub:[n=>`The police gave you a ${n} ticket. Drive slowly in town!`,n=>`La policía te puso una multa de ${n}. ¡Maneja despacio!`],lost:['You lost the police.','La policía te perdió de vista.'],police:['Police','Policía'],
+ passed:['MISSION PASSED','MISIÓN CUMPLIDA'],failed:['MISSION FAILED','MISIÓN FALLIDA'],reward:[n=>`Reward: ${n}`,n=>`Recompensa: ${n}`],rewardUp:[n=>`Reward: up to ${n}`,n=>`Recompensa: hasta ${n}`],done:['done','hecha'],know:['Did you know?','¿Sabías que…?'],
+ go:['Go!','¡Ya!'],wp:['Destination set','Destino marcado'],allDone:['Every mission done!','¡Todas las misiones cumplidas!'],timeUp:['Time is up!','¡Se acabó el tiempo!'],
+ getIn:{car:['Get in the car','Súbete al carro'],moto:['Get on the motorcycle','Súbete a la moto'],bike:['Get on the bike','Súbete a la bici'],kombi:['Get in the van','Súbete a la van'],fusca:['Get in the Beetle','Súbete al escarabajo'],pickup:['Get in the pickup truck','Súbete a la camioneta']},
+ getOut:['Get off the vehicle to pick it up','Bájate del vehículo para recogerlo'],aborted:['You quit. Try again whenever you like!','Lo dejaste. ¡Inténtalo cuando quieras!'],leftRace:['You left the race.','Dejaste la carrera.'],lap:[(l,n,p)=>`Lap ${l}/${n} · position ${p}`,(l,n,p)=>`Vuelta ${l}/${n} · posición ${p}`],
+ buy:[p=>`E: buy a snack (${p})`,p=>`E: comprar algo rico (${p})`],noMoney:['Not enough money! Do a mission first.','¡No te alcanza el dinero! Haz una misión primero.'],rain:['It is starting to rain!','¡Empezó a llover!'],hiddenAll:['You found them all!','¡Los encontraste todos!'],bikeHit:['Careful, slow down!','¡Cuidado, más despacio!'],
+};
+export default ES;

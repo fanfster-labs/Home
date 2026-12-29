@@ -43,6 +43,11 @@ export const FLEET={
   [{id:'cz',low:true,dest:['LIDO','CENTRO','GERMANETO','SANTA MARIA','PONTEGRANDE','SALA'],draw(p){all(p,W);p.poly([[-6,.2],[-6,3.3],[-3.6,3.3],[-2.6,1.3,0,.92],[3,.6,6,.6],[6,.2]],'#c8232c');p.poly([[-3.6,3.3],[-2.6,1.3,0,.92],[3,.6,6,.6],[6,.8],[3,.8,.2,1.1],[-2.2,1.5,-3.1,3.3]],'#f6c21c')}},3],
   [{id:'cz0',low:true,dest:['SAN LEONARDO','GAGLIANO','SIANO','LIDO'],draw(p){all(p,'#f08a1d');p.rect(-6,6,.2,.5,'#5b5f64')}},1]],
   taxi:[[{id:'it',body:W,sign:['TAXI','#ffffff','#17181a'],draw(p){p.poly([[.2,.86],[.5,.86],[.5,.68],[.48,.56,.35,.5],[.22,.56,.2,.68]],'#c8232c');p.poly([[.35,.86],[.5,.86],[.5,.68],[.48,.56,.35,.5]],'#f6c21c')}},1]]},
+ /* Davenport, Florida: a white county bus with green and orange, and the yellow school bus */
+ davenport:{bus:[
+  [{id:'polk',low:true,rack:true,dest:['HAINES CITY','DAVENPORT','LAKE EVA','WINTER HAVEN'],draw(p){all(p,W);p.poly([[-6,.2],[-6,3.3],[-3.4,3.3],[-2.4,1.3,.2,.95],[3,.62,6,.62],[6,.2]],'#2f8f46');p.poly([[-3.4,3.3],[-2.4,1.3,.2,.95],[3,.62,6,.62],[6,.84],[3,.84,.4,1.14],[-2,1.5,-2.8,3.3]],'#f58a1f')}},1],
+  [{id:'school',doors:[4.85],pod:'#f4b21a',dest:['SCHOOL BUS'],hub:'#26282c',draw(p){all(p,'#f4b21a');for(const y of [.62,1.1,1.62])p.rect(-6,6,y,y+.07,'#1b1c1f');p.text('SCHOOL BUS',-1.4,1.38,.34,'#1b1c1f',{max:6})}},1]],
+  taxi:[[{id:'fl',body:'#f6c81a',sign:['TAXI','#ffffff','#17181a'],draw(p){p.checks(-1.6,1.6,.56,.7,26,'#17181a','#ffffff')}},1]]},
  /* Bocaina do Sul: the coach from Lages, white with red, blue and grey */
  bocaina:{bus:[[{id:'sc',coach:true,pod:'#e4e6e8',dest:['LAGES','URUBICI','FLORIANÓPOLIS'],draw(p){all(p,W);p.poly([[-6,.3],[-6,3.3],[-4.1,3.3],[-3.2,1.5,.2,1.0],[2.5,.7,6,.72],[6,.3]],'#23468c');p.poly([[-4.1,3.3],[-3.2,1.5,.2,1.0],[2.5,.7,6,.72],[6,.9],[2.6,.9,.5,1.16],[-2.6,1.6,-3.6,3.3]],'#cf2430');p.poly([[-3.2,3.3],[-2.2,1.75,.8,1.32],[2.5,1.1,4.5,1.12],[2.5,1.2,.9,1.42],[-1.9,1.85,-2.8,3.3]],'#a9aeb4')}},1]],
   taxi:[[{id:'sc',body:W,sign:BR,draw(p){p.text('TÁXI',.35,.68,.2,'#1b1c1f')}},1]]}

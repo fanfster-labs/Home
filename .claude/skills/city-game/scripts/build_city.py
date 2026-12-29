@@ -23,6 +23,7 @@ ap.add_argument('--no-rail', default='', help='regex: names of railway lines to 
 ap.add_argument('--no-road', default='', help='regex: names of service roads to leave out, e.g. a street only for trams')
 ap.add_argument('--grade', type=float, default=.075, help='steepest ramp up to a viaduct')
 ap.add_argument('--streams', action='store_true', help='also write the small streams, which the map only has as lines (for the countryside)')
+ap.add_argument('--lawns', action='store_true', help='American suburb: the open ground between the houses is grass, only the brightest sand stays bare')
 ap.add_argument('--rural', action='store_true', help='countryside: the ground keeps the satellite colours, and dark texture tells forest (1) and pine plantation (2) from pasture')
 ap.add_argument('--lush', action='store_true', help='forest hills around the city: lift the nearly black green of the satellite image on the horizon to the green of the ground')
 ap.add_argument('--drop', action='append', default=[], help='x,z: leave out the service road that passes within 3 m of this point, e.g. a railway track road that the map joins to a viaduct; repeat for more')
@@ -365,6 +366,7 @@ def paint(ps, c):
 nv = np.asarray(Image.fromarray(nd.astype(np.float32)).resize((PX, PX), Image.BICUBIC)); sat = Image.fromarray(N('rgb')).resize((PX, PX), Image.BICUBIC).filter(ImageFilter.GaussianBlur(6))
 col = np.asarray(img).astype(float); st = np.asarray(sat).astype(float); col = col * .72 + st * .28 * 1.15
 t = np.clip((nv - .28) / .25, 0, 1)[..., None]; green = np.stack([92 + 26 * (.8 - nv), 118 + 22 * (.8 - nv), 58 + 10 * (.8 - nv)], -1); col = col * (1 - t) + green * t
+if a.lawns: w = .78 * (1 - t) * np.clip((205 - st.mean(2, keepdims=True)) / 40, .25, 1); col = col * (1 - w) + np.array([126, 156, 82]) * w
 rs = np.random.default_rng(3); col += rs.normal(0, 5, (PX, PX, 1)); img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(img)
 cls = np.zeros((CN, CN), np.uint8); cls[nd > .3] = 3; cls[nd > .52] = 1
 if a.rural:
