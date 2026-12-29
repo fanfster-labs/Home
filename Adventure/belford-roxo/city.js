@@ -43,7 +43,7 @@ export default {
  start:{at:[-76,-6],look:[-59,-14]},orbit:{at:[60,40],r:430,h:190,a:.5},
  stations:[{at:[-20,-60],name:'Belford Roxo'},{at:[1305,1627],name:'Coelho da Rocha'}],dwell:14,train:{cars:4,color:'#2f6fb5',speed:18},
  radio:[['reggae','Brejo FM · reggae'],['samba','Rádio Baixada · samba'],['lofi','Calçadão FM · lo-fi']],
- traffic:[['car',10],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],busColor:'#e9e6dc',busStripe:BLUE,parkMix:['car','moto','car','bike','car','fusca'],
+ traffic:[['taxi',1],['car',10],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],parkMix:['car','moto','car','bike','car','fusca'],
  trees:['b0','p','b1','b2','b0','y','r'],woods:['b0','b1','b2','b1','b0','p'],
  radars:[[-600,-535,50],[-110,-680,50],[380,670,50],[-600,190,40],[800,60,50]],
  parked:[['bike',-126,-56],['bike',-160,-95],['moto',-60,-45],['car',-100,60],['bike',20,70],['kombi',-930,335],['car',-900,-700],['moto',-560,-1000],['pickup',-420,-960],['bike',-640,-1080],['car',470,120],['moto',330,265],['fusca',430,230],['bike',300,290],['kombi',-250,300],['car',-330,400],['moto',100,1160],['car',720,960],['bike',-30,350],['car',1180,-350],['moto',-1230,-140],['car',300,-1200],['bike',-420,-1430],['moto',1230,1560]],

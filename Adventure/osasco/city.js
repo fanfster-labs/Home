@@ -27,7 +27,7 @@ export default {
  start:{at:[62,-596],look:[20,-560]},orbit:{at:[60,-560],r:230,h:120,a:2.2},
  stations:[{at:L.estacao,name:'Osasco'},{at:L.altino,name:'Presidente Altino'}],dwell:16,train:{cars:7,color:'#b3202a',speed:18},
  radio:[['samba','Rádio Calçadão · samba'],['lofi','Garoa FM · lo-fi'],['forro','Forró do Largo']],
- traffic:[['car',10],['moto',5],['bus',2],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,16],busColor:'#1f6fb0',busStripe:'#f3f3ef',
+ traffic:[['taxi',2],['car',10],['moto',5],['bus',2],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,16],
  trees:['b0','b1','b2','b0','b1','y','r','p'],
  radars:[[330,520,50],[760,660,50],[1050,560,50],[-520,-330,50],[-700,120,40]],
  parked:[['bike',70,-600],['bike',44,-585],['moto',96,-592],['car',40,-640],['bike',-150,-250],['moto',-190,-650],['car',-240,-640],['car',-1110,-450],['moto',800,800],['kombi',500,-1090],['bike',-1400,600],['bike',430,610],['car',-500,570],['fusca',400,770]],

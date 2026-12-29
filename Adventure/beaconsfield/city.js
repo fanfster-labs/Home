@@ -1,6 +1,6 @@
 /* Beaconsfield, Quebec: everything that is particular to this town. Text pairs are [French, English].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import {FRENCH_FIRST} from '../city-engine/fr.js?v=6549bccf';
+import {FRENCH_FIRST} from '../city-engine/fr.js?v=b86a9093';
 const W='#f4f4f0',BLUE='#1f4e8c',GREEN='#1f6b4a',RED='#c8202c',WOOD='#8a6242',GRAPE='#6b3a8c',LEAF='#4f8a3a';
 const L={arena:[195,195],library:[190,350],hall:[451,431],club:[608,325],station:[1622,-818],church:[-916,947],shack:[-1452,-120],vines:[-1368,-470],rink:[430,320],market:[-930,905]};
 const X={boats:[],rink:null,skaters:[]};
@@ -38,7 +38,7 @@ export default {
  start:{at:[-1010,885],look:[-930,870]},orbit:{at:[430,330],r:520,h:210,a:.6},gridAngle:.2,
  stations:[{at:[-1425,10],name:'Beaurepaire'},{at:[1640,-810],name:'Beaconsfield'}],dwell:14,train:{cars:5,color:'#3f4650',speed:17},
  radio:[['country','Radio du Lac · country'],['disco','Ouest FM · disco'],['lofi','Nuit d’érable · lo-fi']],
- traffic:[['car',12],['pickup',3],['bus',1],['truck',1],['fusca',1],['moto',1]],trafficN:[32,14],busColor:'#f2f4f6',busStripe:'#1f7fc4',parkMix:['car','pickup','car','bike','car','fusca'],
+ traffic:[['taxi',1],['car',12],['pickup',3],['bus',1],['truck',1],['fusca',1],['moto',1]],trafficN:[32,14],parkMix:['car','pickup','car','bike','car','fusca'],
  trees:['b0','b1','s','b2','b1'],woods:['b0','b1','b2','b1','s','b0'],
  style:{walls:['#e9e4d6','#d8cdb8','#c9b8a0','#dfe3e2','#b9c4c6','#a8584a','#96503f','#efe9dc','#cfd8cc','#d9c4a8','#c2ccd6','#f2efe6','#b56a50'],tiles:['#5f646a','#74695f','#4f555c','#7e726a','#66706c','#84746a'],tower:22,big:'office',flat:.03,tile:.94,brick:.3,noTanks:true,whiteLines:true,stone:true,chimneys:.35,railFence:1,plate:[GREEN,'#fff'],polyRoof:['#6d7278','#7e7670','#5f666c','#8a8d8f']},
  radars:[[520,215,40],[-540,760,40],[345,-407,40],[1200,-672,40]],

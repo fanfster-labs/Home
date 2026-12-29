@@ -36,7 +36,7 @@ export default {
  },
  start:{at:[-376,-560],look:[-364,-500]},orbit:{at:[-40,-60],r:420,h:170,a:2.4},gridAngle:-.15,
  radio:[['vanerao','Rádio Coxilha FM · vanerão'],['viola','Serra AM · moda de viola']],
- traffic:[['car',9],['pickup',6],['fusca',3],['kombi',1],['moto',2],['logtruck',4],['tractor',1]],trafficN:[16,9],parkMix:['car','pickup','fusca','bike','car','pickup','moto'],
+ traffic:[['taxi',1],['bus',1],['car',9],['pickup',6],['fusca',3],['kombi',1],['moto',2],['logtruck',4],['tractor',1]],trafficN:[16,9],parkMix:['car','pickup','fusca','bike','car','pickup','moto'],
  trees:['b0','b1','b2'],woods:['b0','b1','b2'],
  /* forest with araucárias, a pinhal south of town, planted pines, open fields; clearings at the fair, the track and the corral */
  treeAt(x,z,c,u,w){if(inEll(x,z,17)||x>808&&x<876&&z>255&&z<352||inCorral(x,z,8)||Math.hypot(x-775,z+745)<46||Math.hypot(x-671,z-1173)<48||Math.hypot(x-L.farm[0],z-L.farm[1])<30||Math.hypot(x+761,z-425)<34||Math.hypot(x,z)<17)return null;const a=w<.5?'a0':'a1';

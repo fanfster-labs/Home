@@ -56,7 +56,7 @@ export default {
  start:{at:[205,-135],look:[285,-190]},orbit:{at:[180,-60],r:520,h:260,a:2.6},
  stations:[{at:[118,-1850],name:'Maracanã'},{at:[1204,-1820],name:'São Cristóvão'}],dwell:14,train:{cars:4,color:'#2f6fb5',speed:18},
  radio:[['samba','Rádio Três Escolas · samba'],['disco','Matoso FM · soul'],['reggae','Rádio do Morro · reggae'],['lofi','Floresta FM · lo-fi']],
- traffic:[['car',11],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],busColor:'#e9e6dc',busStripe:BLUE,parkMix:['car','moto','car','bike','car','fusca'],
+ traffic:[['taxi',3],['car',11],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],parkMix:['car','moto','car','bike','car','fusca'],
  trees:['b0','p','b1','b2','b0','y','r'],woods:['b0','b1','b2','b1','b0','p'],
  radars:[[-300,440,50],[-1920,1800,50],[-1500,-30,50],[1500,-510,50],[430,-810,50],[700,-1330,60]],
  parked:[['bike',215,-110],['bike',170,-190],['moto',240,-150],['car',140,-110],['moto',-990,-480],['car',-900,-430],['kombi',-620,320],['moto',-1610,1415],['moto',-1970,1370],['bike',-880,440],['car',-910,640],['pickup',-860,1715],['moto',-845,1735],['car',-1110,1480],['bike',830,295],['moto',690,372],['fusca',480,-260],['car',1690,-830],['moto',1660,-810],['bike',1610,-890],['bike',560,-1180],['car',300,-1390],['moto',900,-1500],['bike',-290,430],['car',-540,630]],

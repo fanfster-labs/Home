@@ -73,11 +73,18 @@ export function createNav(o){const L=()=>TX[o.lang()]||TX.en,short=o.short||(s=>
   arrows=new TH.InstancedMesh(g,new TH.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,toneMapped:false,fog:false,side:TH.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),NA);arrows.frustumCulled=false;arrows.visible=false;arrows.renderOrder=3;arrows.setColorAt(0,new TH.Color(1,1,1));o.scene.add(arrows)}
  const M=TH&&new TH.Matrix4(),Q=TH&&new TH.Quaternion(),V=TH&&new TH.Vector3(),W=TH&&new TH.Vector3(),EU=TH&&new TH.Euler(0,0,0,'YXZ'),CV=TH&&new TH.Color('#b06bff'),CY=TH&&new TH.Color('#ffd45c'),CC=TH&&new TH.Color();
  const spotAt=(d,j)=>{const T=cum[cum.length-1];d=Math.max(0,Math.min(T,d));while(j<p.length-2&&cum[j+1]<d)j++;while(j>0&&cum[j]>d)j--;const a=p[j],b=p[Math.min(j+1,p.length-1)],f=(d-cum[j])/((cum[Math.min(j+1,p.length-1)]-cum[j])||1);return {x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,y:a.y+(b.y-a.y)*f,j,r:a.r}};
- const lane=(r)=>r.k==='cy'||r.k==='pd'||r.k==='path'||r.ring||mode==='car'&&r.o?0:mode==='car'?r.w/4:Math.max(0,r.w/2-1.3);
- function paint(dt){if(!arrows)return;tick+=dt;arrows.visible=!!p&&cur!=='direct';if(!arrows.visible)return;const T=cum[cum.length-1],s0=Math.ceil((s+5)/GAP)*GAP;for(let i=0;i<NA;i++){const d=s0+i*GAP;let k=0;if(d<T-1){const c=spotAt(d,ix),a=spotAt(d-3.5,c.j),b=spotAt(d+3.5,c.j),dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,off=(lane(a.r)+lane(c.r)+lane(b.r))/3,h=Math.atan2(dx,dz);
+ const lane=(r)=>!r||loop||r.k==='cy'||r.k==='pd'||r.k==='path'||r.ring||mode==='car'&&r.o?0:mode==='car'?r.w/4:Math.max(0,r.w/2-1.3);
+ function paint(dt){if(!arrows)return;tick+=dt;arrows.visible=!!p&&cur!=='direct';if(!arrows.visible)return;const T=cum[cum.length-1],e0=gd?T%GAP:0,s0=Math.ceil((s+5-e0)/GAP)*GAP+e0;/* on a mission the route is found again every second: counting from its end keeps the arrows still */for(let i=0;i<NA;i++){const d=s0+i*GAP;let k=0;if(d<T-1){const c=spotAt(d,ix),a=spotAt(d-3.5,c.j),b=spotAt(d+3.5,c.j),dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,off=(lane(a.r)+lane(c.r)+lane(b.r))/3,h=Math.atan2(dx,dz);
     const turn=ms.some(m=>d>cum[m.i]-9&&d<cum[m.last]+9),wave=calm?0:Math.max(0,Math.sin(tick*5-i*.7)),fade=Math.min(1,(NA-i)/4);k=(1+wave*.18)*fade*(mode==='car'?1:.7);
-    EU.set(-Math.atan2(b.y-a.y,l),h,0);Q.setFromEuler(EU);V.set(c.x-dz/l*off,c.y+(o.lift??.2),c.z+dx/l*off);W.set(k,1,k);CC.copy(turn?CY:CV).lerp(WH,wave*.25);arrows.setColorAt(i,CC)}
+    EU.set(-Math.atan2(b.y-a.y,l),h,0);Q.setFromEuler(EU);V.set(c.x-dz/l*off,c.y+(o.lift??.2),c.z+dx/l*off);W.set(k,1,k);CC.copy(turn||loop?CY:CV).lerp(WH,wave*.25);arrows.setColorAt(i,CC)}
    if(!k)W.set(0,0,0);M.compose(V,Q,W);arrows.setMatrixAt(i,M)}arrows.instanceMatrix.needsUpdate=true;arrows.instanceColor.needsUpdate=true}
+ /* arrows only, along a route found by the game (missions). ring: the route is a closed loop, as in a race */
+ let gd=null,loop=0;
+ function guide(dt,l,ring){if(!l||l.length<2){if(gd)nav.clear();return}const q=o.pos();if(gd!==l||mode!==q.mode){const same=gd===l;gd=l;mode=q.mode;cur=null;let a=ring?[...l,...l]:l;a=a.filter((v,i)=>!i||Math.hypot(v.x-a[i-1].x,v.z-a[i-1].z)>.05);if(a.length<2){nav.clear();return}
+   p=a;cum=[0];for(let i=1;i<p.length;i++)cum.push(cum[i-1]+Math.hypot(p[i].x-p[i-1].x,p[i].z-p[i-1].z));loop=ring?p.length/2:0;ms=ring||p.some(v=>!v.r)?[]:maneuvers(p,cum,o,q.h,mode!=='car');if(!same)ix=0}
+  const find=(a,b)=>{let m=1e9,k=ix;for(let i=a;i<b;i++){const d=Math.hypot(p[i].x-q.x,p[i].z-q.z)+Math.abs(cum[i]-cum[ix])*.05;if(d<m){m=d;k=i}}return k};
+  let hi=ix;while(hi<p.length&&cum[hi]<cum[ix]+60)hi++;ix=find(Math.max(0,ix-8),hi);if(Math.hypot(p[ix].x-q.x,p[ix].z-q.z)>40)ix=find(0,p.length);if(loop&&ix>=loop)ix-=Math.floor(loop);
+  const nx=p[Math.min(p.length-1,ix+1)],pv=p[Math.max(0,ix-1)],gl=Math.hypot(nx.x-pv.x,nx.z-pv.z)||1;s=Math.max(0,cum[ix]+Math.max(-4,Math.min(4,((q.x-p[ix].x)*(nx.x-pv.x)+(q.z-p[ix].z)*(nx.z-pv.z))/gl)));paint(dt)}
  const WH=TH&&new TH.Color(1,1,1);
  /* one look at where the player is: picks the instruction and fills the panel */
  function step(dt,w){const q=o.pos();if(w!==wp){wp=w;plan(q)}else if(q.mode!==mode)plan(q);
@@ -99,13 +106,14 @@ export function createNav(o){const L=()=>TX[o.lang()]||TX.en,short=o.short||(s=>
     show(icon(m),d<15?l.now:dist(d),word(m),(n2&&cum[n2.i]-cum[m.last]<60?l.then+': '+word(n2)+' · ':'')+total);return false}
    retry+=dt;if(retry>4)plan(q);const a=wrap(Math.atan2(wp.x-q.x,wp.z-q.z)-q.h);cur='direct';show(arrow(a,'free'),dist(D),l.direct,'');return false}
  const nav={
+  guide,
   /* call it every frame; returns true on arrival */
-  update(dt,w){const r=step(dt,w);if(!r)paint(dt);return r},
+  update(dt,w){if(gd)nav.clear();const r=step(dt,w);if(!r)paint(dt);return r},
   /* what is left of the route, for the line on the maps */
   line(){if(!p)return null;const q=o.pos();return [{x:q.x,z:q.z},...p.slice(Math.min(ix+1,p.length-1))]},
   /* "Centre Street · 850 m" for the map screen */
   summary(){if(!wp)return '';const e=p&&p[p.length-1];let nm='';if(e)for(let i=p.length-1;i>=0&&cum[cum.length-1]-cum[i]<40;i--)if(p[i].r.name){nm=short(p[i].r.name);break}return (nm?nm+' · ':'')+dist(p?cum[cum.length-1]-s:Math.hypot(wp.x-o.pos().x,wp.z-o.pos().z))},
-  clear(){wp=p=cur=null;ms=[];el.classList.add('hidden');if(arrows)arrows.visible=false},
+  clear(){wp=p=cur=gd=null;loop=0;ms=[];el.classList.add('hidden');if(arrows)arrows.visible=false},
   get list(){return ms.map(m=>({...m,d:cum[m.i],x:p[m.i].x,z:p[m.i].z,text:word(m)}))},get cur(){return cur},get path(){return p},get at(){return s}};
  return nav}
 

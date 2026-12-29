@@ -3,9 +3,10 @@
    map file written by .claude/skills/city-game/scripts/build_city.py. Several cities share this file:
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
-import {THREE,createGfx,PLAIN as GPLAIN} from './gfx.js?v=6549bccf';
-import {createNav,markRings} from './nav.js?v=6549bccf';
-import {createLook} from './models.js?v=6549bccf';
+import {THREE,createGfx,PLAIN as GPLAIN} from './gfx.js?v=b86a9093';
+import {FLEET} from './fleet.js?v=b86a9093';
+import {createNav,markRings} from './nav.js?v=b86a9093';
+import {createLook} from './models.js?v=b86a9093';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -341,11 +342,13 @@ for(const b of BLD){if(b.roofOnly)continue;const R0=Math.hypot(b.a,b.b)/2+12,i0=
  if(hit){if(a<3||d<3){b.skip=true;TRIM.gone++}else{Object.assign(b,{x,z,a,b:d});TRIM.cut++}}}
 /* a city claims a mapped building: skip = the city models it, or wall/kind/sign to dress it */
 const mark=(x,z,o={},min=60)=>{let b=null,d=1e9;for(const q of BLD){if(q.a*q.b<min||q.mark)continue;const e=q.poly&&inPoly(q.poly,x,z)?0:Math.hypot(q.x-x,q.z-z);if(e<d){d=e;b=q}}if(!b)return null;b.mark=true;Object.assign(b,o);return b};
-const LK=createLook({low:LOW,busStripe:city.busStripe,THREE,mesh,mat,bake,plainMat,headMat,tailMat,glassMat,lampMat,sirenR,sirenB,SPH}),makePerson=o=>LK.person(o),makeVehicleMesh=(type,color)=>LK.vehicle(type,color);
+/* the buses and taxis of the city: see fleet.js */
+const FL=city.fleet||FLEET[city.id]||{},fleet=k=>{const l=FL[k];if(!l)return k==='taxi'?{id:'t0',body:'#f3f3f0',sign:['TAXI','#ffffff','#1b1c1f']}:undefined;let s=0;for(const q of l)s+=q[1];let x=Math.random()*s;for(const q of l)if((x-=q[1])<0)return q[0];return l[0][0]};
+const LK=createLook({canvasTex,low:LOW,busStripe:city.busStripe,THREE,mesh,mat,bake,plainMat,headMat,tailMat,glassMat,lampMat,sirenR,sirenB,SPH}),makePerson=o=>LK.person(o),makeVehicleMesh=(type,color,o)=>LK.vehicle(type,color,o||fleet(type));
 /* animals that live in a place: G.addAnimal(kind, look, x, z, {r: how far they wander, h, big}); see updateAnimals */
 const ANIM=[],CHIM=[];
 function addAnimal(kind,look,x,z,o={}){const a=LK.animal(kind,look);a.phase=Math.random()*6;a.g.position.set(x,H(x,z)+(kerbGap(x,z)<0?.1:0),z);a.g.rotation.y=o.h??Math.random()*6.28;scene.add(a.g);const q={kind,a,g:a.g,x,z,h:a.g.rotation.y,home:{x,z,r:o.r??0},tx:x,tz:z,wait:Math.random()*5,v:0,call:4+Math.random()*20,ai:null,big:kind==='cow'||kind==='horse',far:kind==='cow'||kind==='horse'?LOW?170:270:LOW?80:140,...o.set};ANIM.push(q);return q}
-const G={TRIM,LOW,WATER,makePerson,makeVehicleMesh,addAnimal,ANIM,animal:LK.animal,gait:LK.gait,CHIM,roadMats,STREAMS,W1,THREE,scene,camera,city,D,H,ground,ROADS,NODES,roadNear,kerbGap,mark,BLD,mesh,bx,mat,grp,sign,canvasTex,glow,winMat,lampMat,glassMat,plainMat,BOX,SPH,CYL,TOR,PRISM,WHEEL,Store,BM,frame3,ribbon,meshOf,resample,circCol,obbCol,wallCol,free,findFree,spot,reserve,inPoly,bake,rng,clamp,lerp,tt,tex:drawSign};
+const G={TRIM,LOW,WATER,makePerson,makeVehicleMesh,FL,addAnimal,ANIM,animal:LK.animal,gait:LK.gait,CHIM,roadMats,STREAMS,W1,THREE,scene,camera,city,D,H,ground,ROADS,NODES,roadNear,kerbGap,mark,BLD,mesh,bx,mat,grp,sign,canvasTex,glow,winMat,lampMat,glassMat,plainMat,BOX,SPH,CYL,TOR,PRISM,WHEEL,Store,BM,frame3,ribbon,meshOf,resample,circCol,obbCol,wallCol,free,findFree,spot,reserve,inPoly,bake,rng,clamp,lerp,tt,tex:drawSign};
 if(city.buildings)city.buildings(G);
 const GLASSC=['#ffffff','#dfeaf2','#cfe0ea','#e6e2d8','#c9d6dc','#f0e4d4','#d6e6e2'],PASTEL=STY.walls||['#efe3c8','#f6f3ec','#dfe6df','#e9cfa6','#cfdde4','#ecd0c2','#d8d2c2','#f0d99a','#c9d8c0','#e2b99a','#ffffff','#b9cfd8','#d9a58c','#c7c2ba'],TILEC=STY.tiles||['#c07050','#b5664a','#c98260','#a85c44','#b98a74'],SHEETC=['#c9ccce','#b0b4b6','#d8d8d4','#a79a8c'],TOWERC=['#f1ede4','#e6dccb','#dfe3e4','#e9d3bd','#d3c3b0','#f7f5f0','#cfd6da'];
 {const st=Store(425),V=[[0,0],[1,0],[1,1],[0,1]];
@@ -506,7 +509,7 @@ const VT={car:{max:30,acc:9,brake:18,rev:6,turn:2.1,off:.7,len:4,wid:1.8,rad:5.4
  moto:{max:33,acc:12,brake:19,rev:2,off:.62,len:2.1,wid:.8,rad:4,cam:6.4,two:true,eng:72},bike:{max:9.5,acc:5,brake:12,rev:1.5,off:.8,len:1.8,wid:.6,rad:2.6,cam:5.4,two:true,pedal:true},
  vespa:{max:25,acc:9.5,brake:17,rev:2,off:.62,len:1.8,wid:.7,rad:3.4,cam:6.2,two:true,eng:84},ape:{max:16.5,acc:5,brake:13,rev:4,off:.75,len:3.1,wid:1.5,rad:4.2,cam:7.4,eng:62},cinque:{max:24,acc:7,brake:15,rev:6,off:.72,len:3,wid:1.4,rad:4.4,cam:7,eng:48},
  pickup:{max:28,acc:7.5,brake:16,rev:6,off:.88,len:5,wid:1.95,rad:6,cam:9,eng:38},
- police:{max:27.5,acc:9,brake:16,rev:7,off:.75,len:4.3,wid:1.85,rad:5.2,cam:8},bus:{max:15,len:11.5,wid:2.6},truck:{max:20,len:8.5,wid:2.5}};
+ police:{max:27.5,acc:9,brake:16,rev:7,off:.75,len:4.3,wid:1.85,rad:5.2,cam:8},taxi:{max:30,len:4,wid:1.8,cam:8,eng:44,p:1},bus:{max:15,len:11.5,wid:2.6},truck:{max:20,len:8.5,wid:2.5}};
 const vehicles=[],UP=new THREE.Vector3(0,1,0),_n=new THREE.Vector3(),_qa=new THREE.Quaternion(),_qy=new THREE.Quaternion();
 function orient(obj,o,dt,roll=0){const e=1.2,{x,z}=o,y=o.y;_n.set(ground(x-e,z,y)-ground(x+e,z,y),2*e,ground(x,z-e,y)-ground(x,z+e,y));if(Math.abs(_n.x)>1.6)_n.x=0;if(Math.abs(_n.z)>1.6)_n.z=0;_n.normalize();_qa.setFromUnitVectors(UP,_n);_qy.setFromAxisAngle(UP,o.h);_qa.multiply(_qy);if(roll){_qy.setFromAxisAngle(new THREE.Vector3(0,0,1),roll);_qa.multiply(_qy)}if(dt<=0)o.q.copy(_qa);else o.q.slerp(_qa,Math.min(1,dt*10));obj.quaternion.copy(o.q)}
 const VCOL={car:'#c8302c',fusca:'#6fb3d8',kombi:'#d9572b',moto:'#d12f2f',vespa:'#8fc7b5',ape:'#7fa9c4',cinque:'#e9d9a0',bike:'#1f8a5a',pickup:'#2f5f8e',tractor:'#2f8a3c',lorry:'#c9a12b',horse:'#7a4a2a',police:'#fff'};
@@ -687,7 +690,8 @@ const nav=createNav({THREE,scene,lift:.2,lang:()=>lang,box:document.querySelecto
  stop:()=>{waypoint=null;gps=null;nav.clear();if(state==='map')drawBigMap()}});
 /* on a bridge or a viaduct the place is up on the deck */
 function goTo(x,z){let b=225,y;for(const r of ROADS)for(const s of r.samp){const d=(s.x-x)**2+(s.z-z)**2;if(d<b){b=d;y=s.y}}waypoint={x,z,y,nav:true};gpsT=0;updateGps(0)}
-function updateGps(dt){if(waypoint&&waypoint.nav){if(nav.update(dt,waypoint)){waypoint=null;gps=null;gpsT=0}else gps=nav.line();return}nav.clear();gpsT-=dt;if(gpsT>0)return;gpsT=1;const pp=playerPos(),w=P.mode==='foot'||light(P.veh),l=active?(active.m.noGps?[]:active.m.targets(active.d).filter(q=>!q.quiet)):waypoint?[waypoint]:[];
+function updateGps(dt){if(waypoint&&waypoint.nav){if(nav.update(dt,waypoint)){waypoint=null;gps=null;gpsT=0}else gps=nav.line();return}findGps(dt);nav.guide(dt,active&&active.m.line?active.m.line():gps,!!(active&&active.m.line))}
+function findGps(dt){gpsT-=dt;if(gpsT>0)return;gpsT=1;const pp=playerPos(),w=P.mode==='foot'||light(P.veh),l=active?(active.m.noGps?[]:active.m.targets(active.d).filter(q=>!q.quiet)):waypoint?[waypoint]:[];
  // the quickest of the nearest three
  gps=null;let b=1e9;const near3=l.map(q=>[Math.hypot(q.x-pp.x,q.z-pp.z),q]).sort((a,c)=>a[0]-c[0]).slice(0,3);if(!near3.length||near3[0][0]<18)return;for(const [d,q] of near3){if(d>=b)continue;const r=route(pp,q,w),e=r?pathLen(r):1e9;if(e<b){b=e;gps=r}}}
 

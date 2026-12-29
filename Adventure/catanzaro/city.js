@@ -1,6 +1,6 @@
 /* Catanzaro, Calabria: everything that is particular to this city. Text pairs are [Italian, English].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import IT from '../city-engine/it.js?v=6549bccf';
+import IT from '../city-engine/it.js?v=b86a9093';
 const W='#f4f4f0',GR=['#c4242b','#f2b81d'];           // giallorossi
 const L={giovanni:[122,-150],chiesaGio:[129,-178],duomo:[440,297],immacolata:[444,-21],politeama:[645,170],comune:[729,274],villa:[774,204],stadio:[66,-1349],musmi:[-519,-1237],parco:[-520,-1310],stazione:[-250,-650],sala:[960,1190],funGiu:[1218,777],funSu:[690,459]};
 
@@ -37,7 +37,7 @@ export default {
  start:{at:[418,20],look:[432,90]},orbit:{at:[430,120],r:260,h:150,a:2.4},
  stations:[{at:L.stazione,name:'Catanzaro Città'},{at:[123,-446],name:'Piazza Matteotti'},{at:[985,1240],name:'Catanzaro Sala'}],dwell:14,train:{cars:2,color:'#1f6fb0',speed:14},
  radio:[['tarantella','Radio Tre Colli · tarantella'],['disco','Onda Jonica · disco'],['lofi','Notte di Vento · lo-fi']],
- traffic:[['car',10],['cinque',3],['vespa',4],['moto',2],['ape',2],['bus',2],['truck',1]],trafficN:[34,15],busColor:'#d98a2b',busStripe:'#f3f3ef',parkMix:['car','vespa','cinque','bike','car','ape','moto'],
+ traffic:[['taxi',1],['car',10],['cinque',3],['vespa',4],['moto',2],['ape',2],['bus',2],['truck',1]],trafficN:[34,15],parkMix:['car','vespa','cinque','bike','car','ape','moto'],
  trees:['o','o','u','c','b1','o','c'],woods:['b0','b1','o','b2','u'],
  style:{walls:['#f0dcb4','#ecc998','#f5ecd8','#f2e2c2','#ebc2a4','#f7f2e6','#e4b190','#f1dfc4','#efd3bd','#e9dec6','#f3e9d2','#e8d6b8'],tiles:['#e2b79c','#d9a88a','#ecc9ae','#cfa28c','#d8bfa8'],tower:27,big:'house',flat:.16,tile:.93,brick:.03,shutters:true,noTanks:true,noWires:true,whiteLines:true,stone:true,plate:['#f3f1ea','#2a2a2e'],polyRoof:['#c98f70','#d6cfc0','#cc9c80','#d9d3c6']},
  noPillars:[[-223,98,197]],

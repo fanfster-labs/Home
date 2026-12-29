@@ -1,6 +1,6 @@
 /* Calgary, Alberta: everything that is particular to this city. Text pairs are [English, French].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import FR from '../city-engine/fr.js?v=6549bccf';
+import FR from '../city-engine/fr.js?v=b86a9093';
 const W='#f4f4f0',RED='#c8202c',HAT='#f6f3ea';
 const L={tower:[61,188],saddle:[831,956],bow:[144,-209],library:[629,59],hall:[462,-7],municipal:[523,61],music:[760,155],dome:[-106,-589],grand:[599,1357],sunnyside:[-1432,-1126],cityHall:[500,-34],stampede:[404,815]};
 const RIDE={wheel:null,cabins:[],carousel:null,hills:null};
@@ -28,7 +28,7 @@ export default {
  start:{at:[330,55],look:[400,40]},orbit:{at:[60,60],r:560,h:260,a:2.7},gridAngle:.045,
  stations:[{at:L.sunnyside,name:'Sunnyside'},{at:[-600,-88],name:'6 Street SW'},{at:[-14,-60],name:'1 Street SW'},{at:L.cityHall,name:'City Hall'},{at:L.stampede,name:'Stampede'}],dwell:12,train:{cars:4,color:RED,speed:14},
  radio:[['country','Chinook Radio · country'],['disco','Two Rivers FM · disco'],['lofi','Northern Lights · lo-fi']],
- traffic:[['car',10],['pickup',5],['bus',2],['truck',2],['moto',1]],trafficN:[36,16],busColor:'#f2f2f0',busStripe:RED,parkMix:['car','pickup','bike','car','moto','pickup'],
+ traffic:[['taxi',1],['car',10],['pickup',5],['bus',2],['truck',2],['moto',1]],trafficN:[36,16],parkMix:['car','pickup','bike','car','moto','pickup'],
  trees:['b0','s','b1','s','b2'],woods:['b0','b1','s','b2','b1'],
  style:{walls:['#dfe3e2','#c9d3d6','#e9e4d6','#d8cdb8','#b9c4c6','#e6dcc6','#cfd8cc','#c2ccd6','#efe9dc','#d9c4a8','#b8a894','#d6dade','#c4b8a6','#e2ddd2'],tiles:['#8c989e','#7e8a90','#a39a90','#74828c','#98908a'],tower:22,glass:42,big:'office',flat:.24,tile:.86,brick:.12,noTanks:true,noWires:true,stone:true,railFence:1,plate:['#1f4e8c','#fff'],polyRoof:['#b9bcbe','#a9adb0','#c6c3bb','#9da3a6']},
  noPillars:[[-1045,-877,66]],

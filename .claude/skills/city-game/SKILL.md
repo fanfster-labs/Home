@@ -88,7 +88,13 @@ Every city gets these with no work: procedural noise, normal maps and roughness 
 ## 6. Publish
 The site is GitHub Pages: `https://fanfster-labs.github.io/Home/Adventure/<city>.html`, live once it is on the published branch. Give the user the direct link and say whether it is live yet.
 
+## Buses and taxis
+
+`Adventure/city-engine/fleet.js` holds the liveries of each city (`FLEET[city id]`), drawn after the real buses and taxis: look up the colours, the stripes, the shape, the roof sign and the bus destinations, and copy them without logos or company names. A livery paints one side of the body with `p.rect/poly/line/text/checks`; the engine wraps it around nose, tail and roof. Put `['taxi',1]` and `['bus',2]` in `traffic`. Say in the reply which liveries could not be confirmed.
+
 ## Turn-by-turn directions
+
+The chevrons on the pavement also show the way during missions (`nav.guide`), along the same line as on the map: violet on a route, yellow through a turn and in races. Nothing to set up per city; they stop 18 m from the target and stay away where no street leads.
 
 `Adventure/city-engine/nav.js` gives directions to any place the player picks on the map (or a mission tapped in the pause menu): a panel with the next turn, the line on both maps and arrows on the pavement. Every engine city gets it with no work, in pt, en, it and fr; a city in another language needs one more entry in `TX` in that file. In tests, `__city.goTo(x,z)` starts it, `__city.nav.list` holds the instructions and `__city.nav.path` the route.
 

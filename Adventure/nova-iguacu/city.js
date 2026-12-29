@@ -32,7 +32,7 @@ export default {
  start:{at:[262,-405],look:[285,-380]},orbit:{at:[60,-420],r:420,h:190,a:.5},
  stations:[{at:[205,-363],name:'Nova Iguaçu'},{at:[1700,440],name:'Presidente Juscelino'}],dwell:14,train:{cars:7,color:'#2f6fb5',speed:18},
  radio:[['samba','Rádio Baixada · samba'],['forro','Forró da Feira'],['lofi','Via Light FM · lo-fi']],
- traffic:[['car',10],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],quiet:['Rua Carioca'],busColor:'#e9e6dc',busStripe:ORANGE,parkMix:['car','moto','car','bike','car','fusca'],
+ traffic:[['taxi',1],['car',10],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],quiet:['Rua Carioca'],parkMix:['car','moto','car','bike','car','fusca'],
  trees:['b0','p','b1','b2','b0','y','r'],woods:['b0','b1','b2','b1','b0','p'],
  radars:[[-150,-880,50],[420,-800,50],[-650,-322,50],[1150,-1330,60],[700,-150,40]],
  parked:[['bike',255,-400],['bike',300,-390],['moto',240,-410],['car',480,-440],['bike',470,-400],['kombi',150,-280],['moto',160,-320],['bike',-440,-430],['bike',-500,-420],['car',-60,-590],['fusca',-100,-575],['moto',760,1120],['car',100,-1000],['car',-900,-760],['moto',-1350,30],['bike',1240,40],['car',780,-1530],['bike',820,-1540],['kombi',600,-150],['moto',1000,300],['car',900,900],['bike',-700,-300]],
