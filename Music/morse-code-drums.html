@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8EC9F0">
-<meta name="claude:search" content="Morse Code Drums is a kids' game that teaches the alphabet, patterns and rhythm by drumming Morse code on a real electronic drum kit over USB MIDI, or with computer keys or taps. One pad is the short beat (dot) and another is the long beat (dash), each with its own sound and colour, and a pause ends the letter. In Send, see a picture and drum its word letter by letter, with the pattern shown as help. In Listen, hear the beats Fanfan the elephant sends and pick the letter or drum it back to uncover a secret word. Starts with the easy letters E, T, A, I, N and M and grows to the whole international Morse alphabet. Three speeds, patterns that can be hidden, free play, where every beat turns into letters on the screen and the whole message is shown at the end, a Morse alphabet to tap and hear, a choice of pads, a drawing of the kit that lights up, and a set-up screen that learns each pad and reuses the pads learned in Hungry Drums.">
+<meta name="claude:search" content="Morse Code Drums is a kids' game that teaches the alphabet, patterns and rhythm by drumming Morse code on a real electronic drum kit over USB MIDI, or with computer keys or taps. One pad is the short beat (dot) and another is the long beat (dash), each with its own sound and colour, and a pause ends the letter. In Send, see a picture and drum its word letter by letter, with the pattern shown as help. In Listen, hear the beats Fanfan the elephant sends and pick the letter or drum it back to uncover a secret word. Starts with the easy letters E, T, A, I, N and M and grows to the whole international Morse alphabet, then the numbers 0 to 9, with things to count. Three speeds, patterns that can be hidden, free play, where every beat turns into letters and numbers on the screen and the whole message is shown at the end, a Morse alphabet to tap and hear, a choice of pads, a drawing of the kit that lights up, and a set-up screen that learns each pad and reuses the pads learned in Hungry Drums.">
 <title>Morse Code Drums</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +58,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 .card[aria-pressed=true]{border-color:var(--edge);background:var(--sun);box-shadow:0 5px 0 var(--edge)}
 .card b{display:block;font:800 clamp(19px,2.1vw,26px)/1.1 'Baloo 2',sans-serif}
 #modes .card{display:flex;align-items:center;gap:14px}#modes .card>span:first-child{font-size:clamp(34px,4vw,48px);line-height:1}#modes small{font-size:15px;font-weight:700;line-height:1.25;display:block}
-#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 #levels .card{display:flex;flex-direction:column;gap:6px;min-height:136px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chips i{font:800 19px/1 'Baloo 2',sans-serif;background:var(--paper);border:2px solid var(--edge);border-radius:8px;padding:5px 7px 1px}
@@ -73,7 +73,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 .foot{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:15px;color:var(--soft)}
 .foot .btn{min-height:44px;padding:4px 10px;font-size:15px}
 .byDrum{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.byDrum img{width:34px;height:34px}
-@media(max-width:860px){#levels{grid-template-columns:1fr 1fr}.dock .btn.go{flex:1 1 100%;order:-2}#toFree{flex:1 1 100%;order:-1}}
+@media(max-width:860px){#levels{grid-template-columns:1fr 1fr}#levels .card:last-child{grid-column:1/-1;min-height:0}.dock .btn.go{flex:1 1 100%;order:-2}#toFree{flex:1 1 100%;order:-1}}
 @media(max-width:560px){#modes .card{padding:10px 12px;gap:8px}#modes small{display:none}.seg button{padding:0 12px;font-size:15px}.top .btn{min-height:46px;padding:4px 14px;font-size:15px}.dock .sp{display:none}.panel{padding:14px;border-radius:24px}}
 
 /* the game */
@@ -131,6 +131,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 @media(max-width:420px){.tile{border-radius:12px}#word{padding:8px;gap:8px}#pict{font-size:54px}#againB{padding:4px 12px}#againB .w{display:none}.listen #row{max-width:calc(100% - 124px)}.top .btn{flex:1 1 auto;padding:4px 8px;font-size:14px}}
 @media(max-width:700px) and (max-height:700px){#beats{height:58px}.pad{height:88px}#fan{width:44px}#bub{font-size:15px;padding:4px 12px}.let b{font-size:32px}}
 @media(max-width:700px) and (max-height:600px){#pict{font-size:44px}#game{gap:6px}.pad{height:80px}}
+#word #pict.count{font-size:min(6.5vh,66px,8.2vw);width:6.6em;flex:none;text-align:center;line-height:1.25}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:10px 22px;z-index:9;text-align:center;width:max-content;max-width:92vw}
 .bit{position:fixed;z-index:8;pointer-events:none;border:3px solid var(--edge)}
 
@@ -145,7 +146,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 /* results */
 #stars{display:flex;justify-content:center;gap:6px;font-size:clamp(76px,15vw,128px);line-height:1;margin:2px 0}
 #stars span{color:#E6DDCB;-webkit-text-stroke:3px var(--edge)}#stars span.on{color:var(--sun);animation:pop .5s cubic-bezier(.3,1.8,.5,1) both}
-#sent{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:12px 0 4px;font:800 24px/1.1 'Baloo 2',sans-serif}#sent span{font-size:46px;display:block}
+#sent{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:12px 0 4px;font:800 24px/1.1 'Baloo 2',sans-serif}#sent span{font-size:46px;display:block}#sent .few{font-size:18px;width:6.4em;min-height:2.8em;display:grid;place-content:center}
 .acts{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:16px}
 
 /* choose pads, set-up, alphabet, grown-ups */
@@ -186,7 +187,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 <section class="screen" id="menu" hidden><div class="panel">
   <div class="top"><div style="flex:1 1 220px"><h1>Drum a message</h1>
     <span class="kit" id="kit"><i></i><span id="kitTxt"></span></span></div>
-    <button class="btn" id="toAbc">Morse alphabet</button>
+    <button class="btn" id="toAbc">Letters and numbers</button>
     <button class="btn" id="toPads">Choose pads</button>
     <button class="btn" id="toSetup">Set up drums</button></div>
   <div id="modes" role="group" aria-label="Send or listen"></div>
@@ -255,8 +256,8 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 </div></section>
 
 <section class="screen" id="abc" hidden><div class="panel">
-  <div class="top"><h1>Morse alphabet</h1><button class="btn go" id="abcDone">Done</button></div>
-  <p class="hintp">Tap a letter to hear it, or drum any letter to see which one it is.</p>
+  <div class="top"><h1>Letters and numbers</h1><button class="btn go" id="abcDone">Done</button></div>
+  <p class="hintp">Tap a letter or number to hear it, or drum one to see which it is.</p>
   <div id="abcIn" role="status"></div>
   <div id="abcGrid"></div>
 </div></section>
@@ -278,20 +279,25 @@ const EDGE='#2A2F36',REDUCED=matchMedia('(prefers-reduced-motion:reduce)').match
 
 /* ---------- International Morse code (ITU-R M.1677-1) ---------- */
 const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',
- N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+ N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+ 1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',0:'-----'};
+const ABC=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890'],isNum=c=>c>='0'&&c<='9';
 const LETTER=Object.fromEntries(Object.entries(MORSE).map(([l,c])=>[c,l]));
 /* Each level adds letters. Every word uses only letters met so far, and at least one new one. */
 const LEVELS=[
  {name:'First letters',add:'ETAINM',words:{ANT:'🐜',TEA:'🍵',TEN:'🔟',NET:'🥅',TENT:'⛺',MEAT:'🥩',TIE:'👔',MAN:'👨',NINE:'9️⃣'}},
  {name:'More letters',add:'SORD',words:{STAR:'⭐',MOON:'🌙',RAT:'🐀',ROSE:'🌹',NOSE:'👃',TRAIN:'🚆',RAIN:'🌧️',DOOR:'🚪',ROAD:'🛣️',DINO:'🦕'}},
  {name:'Even more',add:'UGHWK',words:{DOG:'🐶',SUN:'☀️',EGG:'🥚',DRUM:'🥁',KING:'🤴',GHOST:'👻',HOUSE:'🏠',SHOE:'👟',HAND:'✋',SNOW:'❄️',MOUSE:'🐭',HAT:'🎩',GOAT:'🐐',SHARK:'🦈',TWO:'2️⃣',WINK:'😉'}},
- {name:'All 26 letters',add:'BCFJLPQVXYZ',words:{CAT:'🐱',BOX:'📦',FISH:'🐟',PIZZA:'🍕',LION:'🦁',QUEEN:'👸',JET:'✈️',VAN:'🚐',KEY:'🔑',FOX:'🦊',BEE:'🐝',CAKE:'🎂',LEAF:'🍁',ZEBRA:'🦓',SIX:'6️⃣',PIG:'🐷',FROG:'🐸'}}
+ {name:'All 26 letters',add:'BCFJLPQVXYZ',words:{CAT:'🐱',BOX:'📦',FISH:'🐟',PIZZA:'🍕',LION:'🦁',QUEEN:'👸',JET:'✈️',VAN:'🚐',KEY:'🔑',FOX:'🦊',BEE:'🐝',CAKE:'🎂',LEAF:'🍁',ZEBRA:'🦓',SIX:'6️⃣',PIG:'🐷',FROG:'🐸'}},
+ /* count the things in the picture, then drum how many */
+ {name:'Numbers',add:'1234567890',nums:true,words:{1:'🐘',2:'🍎🍎',3:'🚗🚗🚗',4:'🐟🐟🐟🐟',5:'⭐⭐⭐⭐⭐',6:'⚽⚽⚽⚽⚽⚽',7:'🍪🍪🍪🍪🍪🍪🍪',8:'🐞🐞🐞🐞🐞🐞🐞🐞',9:'🎈🎈🎈🎈🎈🎈🎈🎈🎈',0:'🍽️'}}
 ];
-LEVELS.forEach((v,i)=>v.all=LEVELS.slice(0,i+1).map(x=>x.add).join(''));
+LEVELS.forEach((v,i)=>v.all=v.nums?v.add:LEVELS.slice(0,i+1).map(x=>x.add).join(''));
 /* unit: one Morse beat in seconds when Fanfan drums. gap: the pause that ends the player's letter. */
 const SPEEDS={slow:['🐢 Slow',.3,1.6],ok:['🐇 Just right',.2,1.1],fast:['🐆 Fast',.12,.7]};
 const GAPS={short:.75,mid:1,long:1.7};
-const ROUND=3;
+const roundOf=v=>v.nums?5:3;
+const thing=()=>LEVELS[G?G.level:save.level].nums?'number':'letter';
 
 /* ---------- the drums, as in Hungry Drums ---------- */
 const DRUMS={
@@ -407,7 +413,7 @@ let toastT=0;function toast(m){const e=$('toast');e.textContent=m;e.hidden=false
 /* ---------- the game ---------- */
 const beads=(code,cls='')=>[...code].map(c=>`<i class="b ${c==='-'?'dash':''} ${cls}"></i>`).join('');
 const units=code=>[...code].reduce((n,c)=>n+(c==='-'?2.7:1)+.3,0);
-const saySo=code=>[...code].map(c=>c==='.'?'short':'long').join(', ');
+const saySo=code=>code.length===5?code.match(/\.+|-+/g).map(q=>q.length+(q[0]==='.'?' short':' long')).join(', '):[...code].map(c=>c==='.'?'short':'long').join(', ');
 const helpOn=()=>save.help==='on'||!!(G&&G.reveal);
 const target=()=>G.word[G.i];
 const gapMs=()=>SPEEDS[save.speed][2]*GAPS[save.gap]*1000;
@@ -420,7 +426,7 @@ function halt(){stopSong();hush();clearTimeout(waitT);waitBar(0);if(G){G.timers.
 
 async function startRound(){
  halt();freeUI(false);await audio();
- const pool=Object.keys(LEVELS[save.level].words),fresh=shuffle(pool.filter(w=>!recent.includes(w))),words=[...fresh,...shuffle(pool.filter(w=>recent.includes(w)))].slice(0,ROUND);
+ const pool=Object.keys(LEVELS[save.level].words),fresh=shuffle(pool.filter(w=>!recent.includes(w))),words=[...fresh,...shuffle(pool.filter(w=>recent.includes(w)))].slice(0,roundOf(LEVELS[save.level]));
  recent=words.slice();
  G={mode:save.mode,level:save.level,words,w:-1,i:0,input:'',lock:true,ok:0,total:0,tries:0,reveal:false,timers:[],shown:'',cards:[],no:[]};
  $('game').className=G.mode;
@@ -431,7 +437,7 @@ function nextWord(){
  G.w++;G.i=0;$('skipB').hidden=true;$('againB').hidden=G.mode!=='listen';
  if(G.w>=G.words.length){finish();return}
  G.word=G.words[G.w];
- $('steps').innerHTML=G.words.map((_,i)=>`<i class="${i<G.w?'on':i===G.w?'now':''}"></i>`).join('');$('steps').setAttribute('aria-label',`Word ${G.w+1} of ${ROUND}`);
+ $('steps').innerHTML=G.words.map((_,i)=>`<i class="${i<G.w?'on':i===G.w?'now':''}"></i>`).join('');$('steps').setAttribute('aria-label',`Word ${G.w+1} of ${G.words.length}`);
  if(G.mode==='send')speak(G.word);
  newLetter();
 }
@@ -440,19 +446,19 @@ function newLetter(){G.tries=0;G.reveal=false;G.no=[];G.total++;
  step(ask)}
 function ask(){
  G.input='';G.shown='';G.lock=G.mode!=='send';drawAll();
- if(G.mode==='send'){msg(G.i?`Now drum ${target()}!`:`Send this word! Start with ${target()}.`);return}
+ if(G.mode==='send'){msg(G.i?`Now drum ${target()}!`:thing()==='number'?`${target()==='0'?'Nothing on the plate!':'How many?'} Drum the number ${target()}.`:`Send this word! Start with ${target()}.`);return}
  playLetter(G.tries?600:G.i?350:900);
 }
 function playLetter(wait=0){
  clearTimeout(waitT);waitBar(0);stopSong();G.lock=true;G.input='';G.shown='';drawAll();msg('Listen…');
  later(()=>drumOut(target(),unitNow(),{beat:(j,c)=>{G.shown+=c;if(helpOn())drawRow()},
-  done:()=>later(()=>{G.lock=false;G.shown='';drawAll();msg(kitOn()?'Which letter? Tap it, or drum it back.':'Which letter was that? Pick it, or drum it back.')},helpOn()?unitNow()*3000+300:100)}),wait);
+  done:()=>later(()=>{G.lock=false;G.shown='';drawAll();msg(kitOn()?`Which ${thing()}? Tap it, or drum it back.`:`Which ${thing()} was that? Pick it, or drum it back.`)},helpOn()?unitNow()*3000+300:100)}),wait);
 }
 let waitT=0,waitAn=null;
 function waitBar(ms){if(waitAn)waitAn.cancel();waitAn=ms?$('wait').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms}):null}
 function beat(role){
  if(!G||G.lock)return;
- if(G.mode==='listen'&&!G.input)msg('Go on… stop when the letter is done.');
+ if(G.mode==='listen'&&!G.input)msg(`Go on… stop when the ${thing()} is done.`);
  G.input+=role==='dot'?'.':'-';drawRow(true);drawNear();
  clearTimeout(waitT);waitT=setTimeout(endLetter,gapMs());waitBar(gapMs());
 }
@@ -460,7 +466,7 @@ function endLetter(){
  if(!G||mode!=='play'||!G.input)return;
  const got=LETTER[G.input],want=target();
  if(got===want){right(true);return}
- G.tries++;const said=got?`You drummed ${got}.`:'That beat is not a letter yet.';
+ G.tries++;const said=got?`You drummed ${got}.`:`That beat is not a ${thing()} yet.`;
  if(G.mode==='send'){G.reveal=true;G.input='';drawAll();shakeRow();msg(`${said} ${want} is ${saySo(MORSE[want])}.`)}
  else{if(got&&G.cards.includes(got)&&!G.no.includes(got))G.no.push(got);missed(said)}
 }
@@ -477,23 +483,23 @@ function right(drummed){
  if(G.i<G.word.length){
   if(G.mode==='send'){speak(l);newLetter();confetti($('tiles').children[G.i-1],5);msg(`Yes, ${l}! Now drum ${target()}.`);return}
   G.won=l;drawAll();confetti($('tiles').children[G.i-1],5);speak(l);msg(`Yes, it's ${l}!`);G.step=()=>{G.won='';newLetter()};later(()=>G.step(),1300);return}
- G.won='';drawAll();confetti($('pict'),REDUCED?0:22);$('skipB').textContent=G.w+1<ROUND?'Next word':'Finish';$('skipB').hidden=false;$('againB').hidden=true;
+ G.won='';drawAll();confetti($('pict'),REDUCED?0:22);$('skipB').textContent=G.w+1<G.words.length?(thing()==='number'?'Next number':'Next word'):'Finish';$('skipB').hidden=false;$('againB').hidden=true;
  const on=()=>{halt();nextWord()};G.step=on;$('skipB').onclick=on;
  later(()=>speak(G.word),250);
  if(G.mode==='send'){msg(`Message sent: ${G.word}! Fanfan is drumming it back.`);
   later(()=>drumOut(G.word,.1,{letter:i=>[...$('tiles').children].forEach((t,k)=>t.classList.toggle('lit',k===i)),done:()=>later(on,1000)}),1300)}
- else{msg(`You did it! The secret word is ${G.word}.`);later(on,3200)}
+ else{msg(`You did it! The secret ${thing()==='number'?'number':'word'} is ${G.word}.`);later(on,3200)}
 }
 function finish(){
  const p=G.ok/Math.max(1,G.total),stars=p>=.85?3:p>=.55?2:1,id=G.mode+G.level;
  save.stars[id]=Math.max(save.stars[id]|0,stars);persist();
  $('stars').innerHTML=[1,2,3].map(i=>`<span class="${i<=stars?'on':''}" style="animation-delay:${i*.3}s">★</span>`).join('');$('stars').setAttribute('aria-label',stars+' of 3 stars');
  $('rTitle').textContent=['Message delivered!','Great drumming!','Morse superstar!'][stars-1];
- $('sent').innerHTML=G.words.map(w=>`<div><span>${LEVELS[G.level].words[w]}</span>${w}</div>`).join('');
- $('rTxt').textContent=`${G.ok} of ${G.total} letters right the first time.`;
+ $('sent').innerHTML=G.words.map(w=>`<div><span${LEVELS[G.level].nums&&w>1?' class="few"':''}>${LEVELS[G.level].words[w]}</span>${w}</div>`).join('');
+ $('rTxt').textContent=`${G.ok} of ${G.total} ${thing()}s right the first time.`;
  $('again').innerHTML=pic('snare')+'Play again';
  const listenNext=G.mode==='send',last=!listenNext&&G.level===LEVELS.length-1;
- $('next').innerHTML=pic('tom3')+(listenNext?'Now listen':last?'Send again':'More letters');
+ $('next').innerHTML=pic('tom3')+(listenNext?'Now listen':last?'Send again':LEVELS[G.level+1].nums?'Now numbers':'More letters');
  G=null;go('results');if(stars===3)confetti($('stars'),REDUCED?0:40);
 }
 function nextRound(){if(save.mode==='send')save.mode='listen';else{save.mode='send';if(save.level<LEVELS.length-1)save.level++}persist();startRound()}
@@ -511,24 +517,25 @@ function freeUI(on){$('steps').innerHTML='';for(const i of['pict','tiles','cards
 async function startFree(){
  halt();G=null;await audio();F={text:'',input:''};$('game').className='free';freeUI(true);
  $('fSpace').innerHTML=kitOn()?pic(spacePad())+'Space':'Space';
- go('free');drawFree();msg('Drum anything! Stop for a moment to make a letter.')}
+ go('free');drawFree();msg('Drum anything! Stop for a moment to make a letter or number.')}
 function drawFree(fresh){
- $('out').innerHTML=(F.text&&F.text.split(' ').map((w,i,a)=>`<div>${[...w].map((c,k)=>`<span${fresh&&i===a.length-1&&k===w.length-1?' class="new"':''}>${c}</span>`).join('')}</div>`).join(' '))||'<em>Your letters will appear here</em>';
+ $('out').innerHTML=(F.text&&F.text.split(' ').map((w,i,a)=>`<div>${[...w].map((c,k)=>`<span${fresh&&i===a.length-1&&k===w.length-1?' class="new"':''}>${c}</span>`).join('')}</div>`).join(' '))||'<em>Your letters and numbers will appear here</em>';
  $('out').scrollTop=1e6;$('fUndo').disabled=$('fSpace').disabled=!F.text;drawFreeRow()}
 function drawFreeRow(){const c=F.input;$('row').className='code';$('row').style.setProperty('--z',Math.min(Math.max(26,Math.min(58,innerHeight*.064)),($('beats').clientWidth-24)/(units(c)+.6))+'px');
  $('row').innerHTML=c?beads(c):'<em>Drum here</em>'}
 function freeBeat(role){if(F.input.length>9)return;F.input+=role==='dot'?'.':'-';drawFreeRow();clearTimeout(waitT);waitT=setTimeout(freeLetter,gapMs());waitBar(gapMs())}
 function freeLetter(){
  clearTimeout(waitT);waitBar(0);const code=F.input,l=LETTER[code];if(!code)return;F.input='';
- if(l){F.text+=l;msg(`That's ${l}!`);if(mode==='free'){speak(l);hop()}}else msg('Those beats are not a letter. Try again!');
+ if(l){F.text+=l;msg(`That's ${l}!`);if(mode==='free'){speak(l);hop()}}else msg('Those beats are not a letter or number. Try again!');
  drawFree(!!l)}
 function freeSpace(){freeLetter();if(F.text&&!F.text.endsWith(' ')){F.text+=' ';drawFree();msg('Space! Start a new word.')}}
 function freeUndo(){if(F.input){F.input='';clearTimeout(waitT);waitBar(0)}else F.text=F.text.slice(0,-1);drawFree();msg('Undone.')}
+const count=t=>{const d=[...t].filter(isNum).length,l=t.replace(/[ \d]/g,'').length,q=(n,w)=>n?[`${n} ${w}${n>1?'s':''}`]:[];return[...q(l,'letter'),...q(d,'number')].join(' and ')};
 function endFree(){
  freeLetter();halt();const t=F.text=F.text.trim(),n=t.replace(/ /g,'').length;let i=0;
- $('fTitle').textContent=n?'You drummed all this!':'No letters yet';
+ $('fTitle').textContent=n?'You drummed all this!':'Nothing drummed yet';
  $('fOut').innerHTML=n?t.split(' ').map(w=>{const h=[...w].map((l,k)=>`<span class="tile" data-i="${i+k}"><b>${l}</b><span class="code" style="--u:${units(MORSE[l])}" aria-hidden="true">${beads(MORSE[l])}</span></span>`).join('');i+=w.length+1;return`<div>${h}</div>`}).join(''):'';
- $('fTxt').textContent=n?`${n} letter${n>1?'s':''} in Morse code`:'Try one short beat, then stop. That is E!';
+ $('fTxt').textContent=n?count(t)+' in Morse code':'Try one short beat, then stop. That is E!';
  $('fHear').hidden=!n;go('freeEnd');if(n)confetti($('fTitle'),30)}
 function hearFree(){audio().then(()=>{if(mode!=='freeEnd')return;const lit=i=>$('fOut').querySelectorAll('.tile').forEach(e=>{const on=+e.dataset.i===i;e.classList.toggle('lit',on);if(on)e.scrollIntoView({block:'nearest'})});
  drumOut(F.text,.12,{letter:lit,done:()=>lit(-1)})})}
@@ -538,7 +545,7 @@ const msg=t=>{if($('bub').textContent!==t)$('bub').textContent=t};
 function hop(){const f=$('fan');f.classList.remove('hop');void f.getBoundingClientRect();f.classList.add('hop')}
 function drawAll(){
  const L=LEVELS[G.level],end=G.i>=G.word.length,send=G.mode==='send',show=send||end;
- $('pict').textContent=show?L.words[G.word]:'?';$('pict').classList.toggle('q',!show);$('pict').setAttribute('role','img');$('pict').setAttribute('aria-label',show?'Picture: '+G.word.toLowerCase():'Secret picture');
+ $('pict').textContent=show?L.words[G.word]:'?';$('pict').classList.toggle('q',!show);$('pict').classList.toggle('count',show&&!!L.nums&&G.word>1);$('pict').setAttribute('role','img');$('pict').setAttribute('aria-label',show?'Picture: '+G.word.toLowerCase():'Secret picture');
  $('tiles').style.setProperty('--n',G.word.length);
  $('tiles').innerHTML=[...G.word].map((l,i)=>{const ok=i<G.i,now=i===G.i,see=send||ok;
   return`<div class="tile ${ok?'ok':now?'now':''}"><b>${see?l:'?'}</b><span class="code" style="--u:${units(MORSE[l])}" aria-hidden="true">${ok||(send&&(save.help==='on'||now&&G.reveal))?beads(MORSE[l]):''}</span></div>`}).join('');
@@ -554,8 +561,8 @@ function drawRow(fresh){
   else h+=`<i class="b todo ${want[i]==='-'?'dash':''} ${i===inp.length?'now':''}"></i>`}
  const all=inp+(send&&helpOn()?want.slice(inp.length):''),size=units(all)+.6;
  $('row').style.setProperty('--z',Math.min(Math.max(26,Math.min(58,innerHeight*.064)),($('beats').clientWidth-(send?24:160))/size)+'px');
- $('row').innerHTML=(inp.length>9?'':h)||`<em>${end?'':send?'Drum the letter':G.lock?'':'Tap a letter, or drum it here'}</em>`;
- if(end)$('row').innerHTML=`<em>${G.w+1<ROUND?'Well done!':'Last word done!'}</em>`;
+ $('row').innerHTML=(inp.length>9?'':h)||`<em>${end?'':send?`Drum the ${thing()}`:G.lock?'':`Tap a ${thing()}, or drum it here`}</em>`;
+ if(end)$('row').innerHTML=`<em>${G.w+1<G.words.length?'Well done!':'Last word done!'}</em>`;
 }
 function shakeRow(){$('row').animate?.([{transform:'translateX(0)'},{transform:'translateX(-9px)'},{transform:'translateX(9px)'},{transform:'none'}],{duration:REDUCED?0:320})}
 /* which pad comes next, when patterns are shown */
@@ -659,10 +666,10 @@ function drawRoles(){
 
 /* ---------- alphabet ---------- */
 let abcT=0,abcIn='';
-function openAbc(){abcIn='';$('abcIn').innerHTML='';$('abcGrid').innerHTML=Object.keys(MORSE).map(l=>`<button data-l="${l}" aria-label="${l}: ${saySo(MORSE[l])}"><b>${l}</b><span class="code" style="--u:${units(MORSE[l])}" aria-hidden="true">${beads(MORSE[l])}</span></button>`).join('');go('abc')}
+function openAbc(){abcIn='';$('abcIn').innerHTML='';$('abcGrid').innerHTML=ABC.map(l=>`<button data-l="${l}" aria-label="${l}: ${saySo(MORSE[l])}"><b>${l}</b><span class="code" style="--u:${units(MORSE[l])}" aria-hidden="true">${beads(MORSE[l])}</span></button>`).join('');go('abc')}
 const abcLit=l=>{$('abcGrid').querySelectorAll('button').forEach(b=>b.classList.toggle('lit',b.dataset.l===l))};
 function abcBeat(role){stopSong();if(abcIn.length>8)abcIn='';abcIn+=role==='dot'?'.':'-';abcLit('');$('abcIn').innerHTML=beads(abcIn);clearTimeout(abcT);
- abcT=setTimeout(()=>{const l=LETTER[abcIn];$('abcIn').innerHTML=beads(abcIn)+' '+(l?`That's ${l}!`:'Not a letter. Try another.');abcIn='';if(l){abcLit(l);speak(l);$('abcGrid').querySelector(`[data-l=${l}]`).scrollIntoView({block:'nearest'})}},gapMs())}
+ abcT=setTimeout(()=>{const l=LETTER[abcIn];$('abcIn').innerHTML=beads(abcIn)+' '+(l?`That's ${l}!`:'Not a letter or number. Try another.');abcIn='';if(l){abcLit(l);speak(l);$('abcGrid').querySelector(`[data-l="${l}"]`).scrollIntoView({block:'nearest'})}},gapMs())}
 
 /* ---------- drawing drums and the kit, as in Hungry Drums ---------- */
 const fill=(g,c,lw)=>{g.fillStyle=c;g.fill();if(lw){g.lineWidth=lw;g.strokeStyle=EDGE;g.lineJoin=g.lineCap='round';g.stroke()}};
@@ -740,7 +747,7 @@ $('fan').innerHTML=$('fanBig').innerHTML=FANFAN;
 $('hello').innerHTML=[...'HI'].map(l=>`<span class="code">${beads(MORSE[l])}</span>`).join('');
 const starsOf=(m,i)=>Math.min(3,save.stars[m+i]|0);
 function drawMenu(){
- $('modes').innerHTML=[['send','🥁','Send','See the picture and drum its word.'],['listen','👂','Listen','Hear the beats and find the letters.']].map(([k,e,t,s])=>`<button class="card" data-v="${k}" aria-pressed="${k===save.mode}"><span aria-hidden="true">${e}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('');
+ $('modes').innerHTML=[['send','🥁','Send','See the picture and drum its word.'],['listen','👂','Listen','Hear the beats and find what they say.']].map(([k,e,t,s])=>`<button class="card" data-v="${k}" aria-pressed="${k===save.mode}"><span aria-hidden="true">${e}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('');
  $('levels').innerHTML=LEVELS.map((v,i)=>{const n=starsOf(save.mode,i);return`<button class="card" data-i="${i}" aria-pressed="${i===save.level}"><b>${v.name}</b><span class="chips">${[...v.add].map(l=>`<i>${l}</i>`).join('')}</span><span class="st" role="img" aria-label="${n} of 3 stars"><u>${'★'.repeat(n)}</u>${'★'.repeat(3-n)}</span></button>`}).join('');
  kitStatus();
 }
@@ -786,7 +793,7 @@ addEventListener('keydown',e=>{
  if(e.code==='Escape'){if(mode==='play')pause();else if(mode==='free')endFree();else if(mode==='freeEnd')leave();else if(mode==='paused')resume();else if(mode==='abc')$('abcDone').click();else if(['padsel','setup','grown'].includes(mode))go('menu');return}
  if(mode!=='play'&&mode!=='free'&&mode!=='abc'&&mode!=='padsel')return;
  if(e.target instanceof HTMLSelectElement)return;
- if(mode==='play'&&G.mode==='listen'&&/^[1-4]$/.test(e.key)&&G.cards[e.key-1]){choose(G.cards[e.key-1]);return}
+ if(mode==='play'&&G.mode==='listen'&&isNum(e.key)&&e.key.length===1){const c=LEVELS[G.level].nums?G.cards.find(x=>x===e.key):G.cards[e.key-1];if(c)choose(c);return}
  if(mode==='free'){if(e.key==='Backspace'){e.preventDefault();freeUndo();return}
   if(e.code==='Space'&&!roleOf('kick')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();freeSpace();return}}
  const l=e.key==='.'?save.dot:e.key==='-'||e.key==='_'?save.dash:LANES.find(x=>DRUMS[x].key===e.code);if(!l)return;
