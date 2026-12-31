@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8EC9F0">
-<meta name="claude:search" content="Morse Code Drums is a kids' game that teaches the alphabet, patterns and rhythm by drumming Morse code on a real electronic drum kit over USB MIDI, or with computer keys or taps. One pad is the short beat (dot) and another is the long beat (dash), each with its own sound and colour, and a pause ends the letter. In Send, see a picture and drum its word letter by letter, with the pattern shown as help. In Listen, hear the beats Fanfan the elephant sends and pick the letter or drum it back to uncover a secret word. Starts with the easy letters E, T, A, I, N and M and grows to the whole international Morse alphabet. Three speeds, patterns that can be hidden, a Morse alphabet to tap and hear, a choice of pads, a drawing of the kit that lights up, and a set-up screen that learns each pad and reuses the pads learned in Hungry Drums.">
+<meta name="claude:search" content="Morse Code Drums is a kids' game that teaches the alphabet, patterns and rhythm by drumming Morse code on a real electronic drum kit over USB MIDI, or with computer keys or taps. One pad is the short beat (dot) and another is the long beat (dash), each with its own sound and colour, and a pause ends the letter. In Send, see a picture and drum its word letter by letter, with the pattern shown as help. In Listen, hear the beats Fanfan the elephant sends and pick the letter or drum it back to uncover a secret word. Starts with the easy letters E, T, A, I, N and M and grows to the whole international Morse alphabet. Three speeds, patterns that can be hidden, free play, where every beat turns into letters on the screen and the whole message is shown at the end, a Morse alphabet to tap and hear, a choice of pads, a drawing of the kit that lights up, and a set-up screen that learns each pad and reuses the pads learned in Hungry Drums.">
 <title>Morse Code Drums</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,7 +73,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 .foot{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:15px;color:var(--soft)}
 .foot .btn{min-height:44px;padding:4px 10px;font-size:15px}
 .byDrum{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.byDrum img{width:34px;height:34px}
-@media(max-width:860px){#levels{grid-template-columns:1fr 1fr}.dock .btn.go{flex:1 1 100%;order:-1}}
+@media(max-width:860px){#levels{grid-template-columns:1fr 1fr}.dock .btn.go{flex:1 1 100%;order:-2}#toFree{flex:1 1 100%;order:-1}}
 @media(max-width:560px){#modes .card{padding:10px 12px;gap:8px}#modes small{display:none}.seg button{padding:0 12px;font-size:15px}.top .btn{min-height:46px;padding:4px 14px;font-size:15px}.dock .sp{display:none}.panel{padding:14px;border-radius:24px}}
 
 /* the game */
@@ -134,6 +134,14 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:10px 22px;z-index:9;text-align:center;width:max-content;max-width:92vw}
 .bit{position:fixed;z-index:8;pointer-events:none;border:3px solid var(--edge)}
 
+/* free play */
+#out{flex:1;align-self:stretch;overflow:auto;display:flex;flex-wrap:wrap;align-content:safe center;justify-content:center;gap:6px .45em;max-height:100%;font:800 clamp(34px,9vh,84px)/1 'Baloo 2',sans-serif}
+#out div{display:flex;flex-wrap:wrap;justify-content:center}#out span{padding:.08em .05em 0}#out .new{color:var(--go);animation:pop .25s}
+#out em{font:700 17px/1.4 Nunito,sans-serif;color:var(--soft)}
+.free #word{min-height:0;height:clamp(84px,17vh,170px)}@media(min-aspect-ratio:11/10){.free #word{height:auto}}
+#fOut{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin:16px 0;max-height:46vh;overflow:auto;padding:8px 4px}
+#fOut>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#fOut .tile{flex:none;width:62px}#fOut .tile b{font-size:40px}
+
 /* results */
 #stars{display:flex;justify-content:center;gap:6px;font-size:clamp(76px,15vw,128px);line-height:1;margin:2px 0}
 #stars span{color:#E6DDCB;-webkit-text-stroke:3px var(--edge)}#stars span.on{color:var(--sun);animation:pop .5s cubic-bezier(.3,1.8,.5,1) both}
@@ -187,6 +195,7 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
     <div class="seg" id="speed" role="group" aria-label="Speed"></div>
     <div class="seg" id="help" role="group" aria-label="Patterns"></div>
     <span class="sp"></span>
+    <button class="btn" id="toFree">Free play</button>
     <button class="btn go" id="play">Play</button>
   </div>
   <div class="foot">
@@ -200,9 +209,9 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
 <main id="game" hidden>
   <div id="hud"><div id="steps" role="img"></div><button class="btn" data-spk></button><button class="btn" id="pause">Pause</button></div>
   <div id="say"><svg id="fan" viewBox="28 50 144 142" aria-hidden="true"></svg><div id="bub" role="status"></div></div>
-  <div id="word"><div id="pict"></div><div id="tiles"></div></div>
+  <div id="word"><div id="pict"></div><div id="tiles"></div><div id="out" role="log" aria-label="Your letters" hidden></div></div>
   <div id="beats"><div class="code" id="row"></div><button class="btn" id="skipB" hidden>Next word</button><button class="btn" id="againB" aria-label="Hear it again"><span aria-hidden="true">👂</span><span class="w">Again</span></button><div id="wait"></div></div>
-  <div id="pick"><div id="cards" role="group" aria-label="Which letter?"></div></div>
+  <div id="pick"><div id="cards" role="group" aria-label="Which letter?"></div><button class="btn" id="fSpace" hidden></button><button class="btn" id="fUndo" hidden>Undo</button></div>
   <div id="kitBox"><canvas id="kitCv" aria-hidden="true"></canvas></div>
   <div id="pads"><button class="pad" id="pDot"><i class="b"></i><span></span></button><button class="pad" id="pDash"><i class="b dash"></i><span></span></button></div>
 </main>
@@ -219,6 +228,13 @@ h1,h2,.big{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:1.05;mar
   <div id="sent"></div>
   <div id="rTxt"></div>
   <div class="acts"><button class="btn" id="again"></button><button class="btn go" id="next"></button><button class="btn" id="rMenu">Menu</button></div>
+</div></section>
+
+<section class="screen" id="freeEnd" hidden><div class="panel" style="max-width:900px;text-align:center">
+  <h2 id="fTitle" style="font-size:clamp(28px,5vw,42px)"></h2>
+  <div id="fOut"></div>
+  <div id="fTxt"></div>
+  <div class="acts"><button class="btn" id="fHear">Hear it back</button><button class="btn go" id="fAgain">Play again</button><button class="btn" id="fMenu">Menu</button></div>
 </div></section>
 
 <section class="screen" id="padsel" hidden><div class="panel small">
@@ -371,7 +387,7 @@ function stopSong(){if(song){song.timers.forEach(clearTimeout);song.bus.gain.val
 function drumOut(word,unit,on={}){
  stopSong();const bus=ac.createGain();bus.connect(drumBus);const me=song={timers:[],bus},t0=ac.currentTime+.12;let t=0;
  const at=(s,fn)=>me.timers.push(setTimeout(()=>{if(song===me)fn()},s*1000+120));
- [...word].forEach((l,i)=>{const from=t;if(on.letter)at(from,()=>on.letter(i));
+ [...word].forEach((l,i)=>{if(l===' '){t+=unit*4;return}const from=t;if(on.letter)at(from,()=>on.letter(i));
   [...MORSE[l]].forEach((c,j)=>{const role=c==='.'?'dot':'dash',lane=save[role];
    hit(lane,t0+t,104,false,role,unit,bus);at(t,()=>{glow[lane]=1;padHit(role);hop();if(on.beat)on.beat(j,c)});t+=unit*(c==='.'?2:4)});t+=unit*2});
  at(t-unit*2,()=>{song=null;if(on.done)on.done()});
@@ -379,10 +395,10 @@ function drumOut(word,unit,on={}){
 
 /* ---------- screens ---------- */
 let mode='splash',sinceMode=0,G=null;
-const SCREENS=['splash','menu','paused','results','setup','grown','padsel','abc'];
+const SCREENS=['splash','menu','paused','results','setup','grown','padsel','abc','freeEnd'];
 function go(m){mode=m;document.querySelectorAll('.bit').forEach(b=>b.remove());sinceMode=performance.now();document.activeElement?.blur?.();
- SCREENS.forEach(s=>$(s).hidden=s!==m);$('game').hidden=m!=='play';
- if(m!=='abc')clearTimeout(abcT);if(m==='menu')drawMenu();keepAwake(m==='play');
+ SCREENS.forEach(s=>$(s).hidden=s!==m);$('game').hidden=m!=='play'&&m!=='free';
+ if(m!=='abc')clearTimeout(abcT);if(m==='menu')drawMenu();keepAwake(m==='play'||m==='free');
 }
 let wake=null;
 async function keepAwake(on){try{if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}else if(!on&&wake)await wake.release()}catch(e){}}
@@ -403,7 +419,7 @@ function later(fn,ms){const g=G;g.timers.push(setTimeout(()=>{if(G===g&&mode==='
 function halt(){stopSong();hush();clearTimeout(waitT);waitBar(0);if(G){G.timers.forEach(clearTimeout);G.timers=[]}}
 
 async function startRound(){
- halt();await audio();
+ halt();freeUI(false);await audio();
  const pool=Object.keys(LEVELS[save.level].words),fresh=shuffle(pool.filter(w=>!recent.includes(w))),words=[...fresh,...shuffle(pool.filter(w=>recent.includes(w)))].slice(0,ROUND);
  recent=words.slice();
  G={mode:save.mode,level:save.level,words,w:-1,i:0,input:'',lock:true,ok:0,total:0,tries:0,reveal:false,timers:[],shown:'',cards:[],no:[]};
@@ -486,6 +502,37 @@ function resume(){if(mode!=='paused'||!G)return;audio();go('play');G.step()}
 function leave(){halt();G=null;go('menu')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play')pause();else stopSong()}});
 
+/* ---------- free play ----------
+   No word to copy: every pause turns the beats so far into a letter, and Finish shows them all. */
+let F=null;
+const spacePad=()=>['crash','ride','tom1'].find(l=>!roleOf(l));
+function freeUI(on){$('steps').innerHTML='';for(const i of['pict','tiles','cards'])$(i).hidden=on;for(const i of['out','fSpace','fUndo'])$(i).hidden=!on;
+ $('pause').textContent=on?'Finish':'Pause';if(on){$('steps').removeAttribute('aria-label');$('pick').hidden=false;$('skipB').hidden=$('againB').hidden=true}}
+async function startFree(){
+ halt();G=null;await audio();F={text:'',input:''};$('game').className='free';freeUI(true);
+ $('fSpace').innerHTML=kitOn()?pic(spacePad())+'Space':'Space';
+ go('free');drawFree();msg('Drum anything! Stop for a moment to make a letter.')}
+function drawFree(fresh){
+ $('out').innerHTML=(F.text&&F.text.split(' ').map((w,i,a)=>`<div>${[...w].map((c,k)=>`<span${fresh&&i===a.length-1&&k===w.length-1?' class="new"':''}>${c}</span>`).join('')}</div>`).join(' '))||'<em>Your letters will appear here</em>';
+ $('out').scrollTop=1e6;$('fUndo').disabled=$('fSpace').disabled=!F.text;drawFreeRow()}
+function drawFreeRow(){const c=F.input;$('row').className='code';$('row').style.setProperty('--z',Math.min(Math.max(26,Math.min(58,innerHeight*.064)),($('beats').clientWidth-24)/(units(c)+.6))+'px');
+ $('row').innerHTML=c?beads(c):'<em>Drum here</em>'}
+function freeBeat(role){if(F.input.length>9)return;F.input+=role==='dot'?'.':'-';drawFreeRow();clearTimeout(waitT);waitT=setTimeout(freeLetter,gapMs());waitBar(gapMs())}
+function freeLetter(){
+ clearTimeout(waitT);waitBar(0);const code=F.input,l=LETTER[code];if(!code)return;F.input='';
+ if(l){F.text+=l;msg(`That's ${l}!`);if(mode==='free'){speak(l);hop()}}else msg('Those beats are not a letter. Try again!');
+ drawFree(!!l)}
+function freeSpace(){freeLetter();if(F.text&&!F.text.endsWith(' ')){F.text+=' ';drawFree();msg('Space! Start a new word.')}}
+function freeUndo(){if(F.input){F.input='';clearTimeout(waitT);waitBar(0)}else F.text=F.text.slice(0,-1);drawFree();msg('Undone.')}
+function endFree(){
+ freeLetter();halt();const t=F.text=F.text.trim(),n=t.replace(/ /g,'').length;let i=0;
+ $('fTitle').textContent=n?'You drummed all this!':'No letters yet';
+ $('fOut').innerHTML=n?t.split(' ').map(w=>{const h=[...w].map((l,k)=>`<span class="tile" data-i="${i+k}"><b>${l}</b><span class="code" style="--u:${units(MORSE[l])}" aria-hidden="true">${beads(MORSE[l])}</span></span>`).join('');i+=w.length+1;return`<div>${h}</div>`}).join(''):'';
+ $('fTxt').textContent=n?`${n} letter${n>1?'s':''} in Morse code`:'Try one short beat, then stop. That is E!';
+ $('fHear').hidden=!n;go('freeEnd');if(n)confetti($('fTitle'),30)}
+function hearFree(){audio().then(()=>{if(mode!=='freeEnd')return;const lit=i=>$('fOut').querySelectorAll('.tile').forEach(e=>{const on=+e.dataset.i===i;e.classList.toggle('lit',on);if(on)e.scrollIntoView({block:'nearest'})});
+ drumOut(F.text,.12,{letter:lit,done:()=>lit(-1)})})}
+
 /* ---------- drawing the game ---------- */
 const msg=t=>{if($('bub').textContent!==t)$('bub').textContent=t};
 function hop(){const f=$('fan');f.classList.remove('hop');void f.getBoundingClientRect();f.classList.add('hop')}
@@ -537,6 +584,7 @@ function onHit(lane,vel,when,src,open){
  if(mode==='menu'||mode==='results'){if(src==='midi')drumNav(lane,now);return}
  if(mode==='abc'&&role){abcBeat(role);return}
  if(mode==='play'&&role)beat(role);
+ if(mode==='free'){if(role)freeBeat(role);else if(src==='midi'&&lane===spacePad())freeSpace()}
 }
 /* The player is sitting at the kit, so the drums also work the menus, as in Hungry Drums. */
 function drumNav(lane,now){
@@ -675,7 +723,7 @@ let kitAt=null,last=0;
 function frame(now){
  requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;for(const l of LANES)glow[l]=Math.max(0,glow[l]-dt*3);
  if(mode==='padsel'){kitOnto($('padKit'),{used:l=>roleOf(l)||glow[l]>.05,near:l=>l===save[asking]?.7:0,hit:l=>glow[l]});return}
- if(mode!=='play')return;
+ if(mode!=='play'&&mode!=='free')return;
  const c=$('kitCv'),w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2,devicePixelRatio||1);kitAt=null;if(h<100||w<100){c.hidden=c.width=0;return}
  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
  const k=c.getContext('2d'),s=Math.min(w-10,(h-10)/.98),x=(w-s)/2,y=(h-s*.98)/2,r=nextRole(),pulse=REDUCED?1:.65+.35*Math.sin(now/160);
@@ -710,7 +758,8 @@ $('levels').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const i=+
 $('byDrum').innerHTML=pic('tom1')+'back '+pic('tom3')+'forward '+pic('crash')+'send or listen '+pic('snare')+'play';
 const keysText=()=>`No kit? Use ${DRUMS[save.dot].k} for short and ${DRUMS[save.dash].k} for long, or the . and - keys. Or tap the drums.`;
 $('start').onclick=()=>{audio().then(warm);go('menu');connect()};
-$('play').onclick=startRound;$('pause').onclick=pause;$('resume').onclick=resume;$('quit').onclick=leave;
+$('play').onclick=startRound;$('pause').onclick=()=>mode==='free'?endFree():pause();$('toFree').onclick=$('fAgain').onclick=startFree;[['fSpace',freeSpace],['fUndo',freeUndo]].forEach(([i,fn])=>$(i).onclick=e=>{fn();if(e.detail)$(i).blur()}); /* so the space bar goes on making spaces after a click */
+$('fHear').onclick=hearFree;$('fMenu').onclick=leave;$('resume').onclick=resume;$('quit').onclick=leave;
 $('again').onclick=startRound;$('next').onclick=nextRound;$('rMenu').onclick=()=>go('menu');
 $('againB').onclick=()=>{if(G&&!G.lock)playLetter()};
 $('cards').onclick=e=>{const b=e.target.closest('.let');if(b)choose(b.dataset.l)};
@@ -734,13 +783,15 @@ for(const r of['dot','dash']){const b=$(r==='dot'?'pDot':'pDash');b.onpointerdow
 $('kitCv').onpointerdown=e=>{if(!kitAt)return;const r=$('kitCv').getBoundingClientRect(),l=laneAt((e.clientX-r.left-kitAt.x)/kitAt.w*100,(e.clientY-r.top-kitAt.y)/kitAt.w*100);if(l)onHit(l,100,e.timeStamp,'tap')};
 addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
- if(e.code==='Escape'){if(mode==='play')pause();else if(mode==='paused')resume();else if(mode==='abc')$('abcDone').click();else if(['padsel','setup','grown'].includes(mode))go('menu');return}
- if(mode!=='play'&&mode!=='abc'&&mode!=='padsel')return;
+ if(e.code==='Escape'){if(mode==='play')pause();else if(mode==='free')endFree();else if(mode==='freeEnd')leave();else if(mode==='paused')resume();else if(mode==='abc')$('abcDone').click();else if(['padsel','setup','grown'].includes(mode))go('menu');return}
+ if(mode!=='play'&&mode!=='free'&&mode!=='abc'&&mode!=='padsel')return;
  if(e.target instanceof HTMLSelectElement)return;
  if(mode==='play'&&G.mode==='listen'&&/^[1-4]$/.test(e.key)&&G.cards[e.key-1]){choose(G.cards[e.key-1]);return}
+ if(mode==='free'){if(e.key==='Backspace'){e.preventDefault();freeUndo();return}
+  if(e.code==='Space'&&!roleOf('kick')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();freeSpace();return}}
  const l=e.key==='.'?save.dot:e.key==='-'||e.key==='_'?save.dash:LANES.find(x=>DRUMS[x].key===e.code);if(!l)return;
- if(l==='kick'&&e.code==='Space'&&e.target instanceof HTMLButtonElement&&!(mode==='play'&&roleOf('kick')))return;
- e.preventDefault();if(mode==='play'&&document.activeElement instanceof HTMLElement)document.activeElement.blur();onHit(l,100,e.timeStamp,'key');
+ if(l==='kick'&&e.code==='Space'&&e.target instanceof HTMLButtonElement&&!((mode==='play'||mode==='free')&&roleOf('kick')))return;
+ e.preventDefault();if((mode==='play'||mode==='free')&&document.activeElement instanceof HTMLElement)document.activeElement.blur();onHit(l,100,e.timeStamp,'key');
 });
 drawPads();requestAnimationFrame(frame);
 </script>
