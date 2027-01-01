@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Countryball Hotel</title>
+<meta name="description" content="Build your own 3D hotel, from a cheap motel to a grand palace, then check in as a countryball guest and try everything.">
+<meta name="claude:search" content="Countryball Hotel, a 3D hotel building and simulation game for kids. Pick one of eight hotel types (motel, hostel, family hotel, lodge, castle, resort, skyscraper, palace) and one of eight places (beach, city, snow, desert, rainforest, lake, under the sea, the Moon), fill it with guest rooms, halls, pools, playgrounds and rooftop extras, open for a day to earn coins, then play as a countryball guest who checks in, walks around, sleeps and writes a review. Works like a dollhouse hotel tycoon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="countryball-hotel/hotel.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D view of the hotel. Drag to turn, scroll or pinch to zoom."></canvas>
+<div id="loading">Fluffing the pillows…</div>
+<script>var bootT=setTimeout(function(){var l=document.getElementById('loading');if(l)l.textContent='The 3D engine could not start. Check your internet connection and that your browser supports WebGL, then reload the page.'},30000)</script>
+
+<section id="panel" class="panel hidden" aria-label="Hotel workshop">
+ <div class="phead"><a class="back" href="../index.html">← Fanfster Labs</a><h1>Countryball <span>Hotel</span></h1></div>
+ <div id="plan" class="hidden">
+  <ol class="steps" id="steps"><li>Hotel</li><li>Place</li><li>Build</li></ol>
+ </div>
+ <div class="tabs hidden" id="tabs" role="tablist"><button role="tab" data-tab="rooms">Rooms</button><button role="tab" data-tab="inside">Inside</button><button role="tab" data-tab="outside">Outside</button><button role="tab" data-tab="style">Hotel</button></div>
+ <div class="pscroll" id="body"></div>
+ <div class="pfoot" id="foot"></div>
+</section>
+
+<div id="top" class="top hidden">
+ <div class="pill coins"><b id="tCoins"></b>coins</div><div class="pill"><b id="tStars"></b>guests say</div><div class="pill wide"><b id="tBeds"></b>guest beds</div>
+ <button class="pill" id="bCut" aria-pressed="false">Look inside</button><button class="pill btod"></button><button class="pill bmute"></button>
+</div>
+<div id="bar" class="bar hidden" role="status"><p id="barT"></p><div id="barB"></div></div>
+
+<div id="guest" class="hidden">
+ <aside class="stay" id="stay" aria-label="My stay"><button class="stayh" id="stayH" aria-expanded="true"></button><div id="stayB"><div class="mets" id="mets"></div><ul id="todo"></ul></div></aside>
+ <div class="top"><button class="pill" id="bEyes" aria-pressed="false">Through my eyes</button><button class="pill btod"></button><button class="pill bmute"></button><button class="pill" id="bLeave">Leave</button></div>
+ <button id="act" class="act hidden"></button>
+ <div id="stick" class="touch" aria-hidden="true"><i></i></div><button id="jump" class="touch">Hop</button>
+ <p id="keys" class="keys">Arrow keys or WASD to move, drag to look, Space to hop, E to do things. Or tap something on your list and I will walk there.</p>
+</div>
+<div id="say" class="say" aria-live="polite"></div>
+<div id="toast" role="status"></div><div id="fade"></div>
+<div id="modal" class="modal hidden"><div class="mcard" id="mcard" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="countryball-hotel/main.js"></script>
+</body>
+</html>
