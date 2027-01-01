@@ -624,18 +624,20 @@ for(const r of RIVERS)scene.add(ribbon(r.w,1.4,.06,riverMat));
 const FIMG={};
 function flagImg(c){if(!FIMG[c]){const i=new Image();i.decoding='async';i.src=FLAGS+c+'.svg';FIMG[c]=i}return FIMG[c]}
 function whenImg(im,f){if(im.complete&&im.naturalWidth)f();else im.addEventListener('load',f,{once:true})}
+/* Some Firefox setups letterbox an SVG drawn at another shape, so draw it in its own proportions first; the copy stretches freely */
+function flagPic(im){const q=document.createElement('canvas');q.width=640;q.height=Math.round(640*im.naturalHeight/im.naturalWidth);q.getContext('2d').drawImage(im,0,0,q.width,q.height);return q}
 function drawPirateFlag(g,x,y,w,h){g.fillStyle='#111';g.fillRect(x,y,w,h);const cx=x+w/2,cy=y+h*.45,s=h*.2;g.strokeStyle='#f4f4f4';g.lineWidth=s*.38;g.lineCap='round';
  g.beginPath();g.moveTo(cx-s*1.3,cy+s*.2);g.lineTo(cx+s*1.3,cy+s*1.6);g.moveTo(cx+s*1.3,cy+s*.2);g.lineTo(cx-s*1.3,cy+s*1.6);g.stroke();
  g.fillStyle='#f4f4f4';g.beginPath();g.arc(cx,cy,s,0,7);g.fill();g.fillRect(cx-s*.55,cy+s*.5,s*1.1,s*.6);g.fillStyle='#111';g.beginPath();g.arc(cx-s*.38,cy,s*.24,0,7);g.arc(cx+s*.38,cy,s*.24,0,7);g.fill()}
 const flagTexCache={};
 function flagTex(c){ // flat flag (for flagpoles)
  if(flagTexCache[c])return flagTexCache[c];const cv=document.createElement('canvas');cv.width=192;cv.height=128;const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;flagTexCache[c]=tex;const g=cv.getContext('2d');
- if(c==='pirate'){drawPirateFlag(g,0,0,192,128);tex.needsUpdate=true}else{g.fillStyle='#ddd';g.fillRect(0,0,192,128);const im=flagImg(c);whenImg(im,()=>{g.drawImage(im,0,0,192,128);tex.needsUpdate=true})}return tex}
+ if(c==='pirate'){drawPirateFlag(g,0,0,192,128);tex.needsUpdate=true}else{g.fillStyle='#ddd';g.fillRect(0,0,192,128);const im=flagImg(c);whenImg(im,()=>{g.drawImage(flagPic(im),0,0,192,128);tex.needsUpdate=true})}return tex}
 const ballTexCache={};
 function ballTex(c){ // flag wrapped on a sphere: front half shows the flag, back half its mirror
  if(ballTexCache[c])return ballTexCache[c];const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;ballTexCache[c]=tex;
  const paint=src=>{const draw=(x0,flip)=>{g.save();g.beginPath();g.rect(x0,0,256,256);g.clip();g.translate(x0+128,0);if(flip)g.scale(-1,1);src(-160,0,320,256);g.restore()};draw(0,false);draw(256,true);tex.needsUpdate=true};
- if(c==='pirate')paint((x,y,w,h)=>drawPirateFlag(g,x,y,w,h));else{g.fillStyle='#ccc';g.fillRect(0,0,512,256);const im=flagImg(c);whenImg(im,()=>paint((x,y,w,h)=>g.drawImage(im,x,y,w,h)))}
+ if(c==='pirate')paint((x,y,w,h)=>drawPirateFlag(g,x,y,w,h));else{g.fillStyle='#ccc';g.fillRect(0,0,512,256);const im=flagImg(c);whenImg(im,()=>{const q=flagPic(im);paint((x,y,w,h)=>g.drawImage(q,x,y,w,h))})}
  return tex}
 const BALLGEO=new THREE.SphereGeometry(1,28,20);
 const EYEW=new THREE.MeshBasicMaterial({color:'#ffffff'}),EYEK=new THREE.MeshBasicMaterial({color:'#141414'});
