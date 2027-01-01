@@ -546,7 +546,7 @@ const texC={};
 function flagTex(c){if(texC[c])return texC[c];const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#ddd';g.fillRect(0,0,256,256);const t=texC[c]=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const im=new Image;im.onload=()=>{g.drawImage(im,0,0,256,256);t.needsUpdate=true};im.src=furl(c);return t}
 const ballG=(()=>{const g=sph(1,32,22),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,.5+p.getX(i)*.47,.5+p.getY(i)*.47);return g})(),hullG=sph(1.055,24,16),hullM=new THREE.MeshBasicMaterial({color:'#12141F',side:THREE.BackSide});
 const faceG=(()=>{const g=new THREE.RingGeometry(0,.94,36,7),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,sqrt(max(0,1.035*1.035-x*x-y*y)))}g.computeVertexNormals();return g})();
-/* Faces are drawn, not modelled: two frames each so that they wobble */
+/* Faces are drawn, not modelled: two frames each so that they wobble, eight for dizzy so that the pupils roll right round */
 const FACE={},INK='#12141F';
 function faceMat(name,f=0){const k=name+f;if(FACE[k])return FACE[k];const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';g.strokeStyle=INK;
  const el=(x,y,a,b,fi,lw=6,r=0)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,7);if(fi){g.fillStyle=fi;g.fill()}if(lw){g.lineWidth=lw;g.stroke()}},ln=(p,lw=8,col=INK)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.strokeStyle=INK};
@@ -560,7 +560,7 @@ function faceMat(name,f=0){const k=name+f;if(FACE[k])return FACE[k];const c=docu
   case'nervous':eye(86,98,30,38,w*2,4,7);eye(170,98,30,38,w*2,4,7);ln([[88,172],[102,162+w*3],[116,172],[130,162-w*3],[144,172],[158,162+w*3],[170,172]],8);el(212,86,8,13,'#8FD8FF',4);break;
   case'scream':eye(80,82,40,48,w*3,w*2,6);eye(176,82,40,48,-w*3,-w*2,6);mouth(128,184,38+w*3,46-w*3,{teeth:1});break;
   case'squash':ln([[56,82],[100,106],[56,128]],11);ln([[200,82],[156,106],[200,128]],11);g.fillStyle='#fff';g.beginPath();g.roundRect(76,152+w*2,104,34,14);g.fill();g.lineWidth=7;g.stroke();for(let i=1;i<5;i++)ln([[76+i*21,154],[76+i*21,186]],4);ln([[76,169],[180,169]],4);break;
-  case'dizzy':for(const x of[80,176]){el(x,94,37,39,'#fff');g.lineWidth=5;g.beginPath();for(let i=0;i<46;i++){const a=i*.36*(x<128?1:-1)+w,r=i*.72;g.lineTo(x+cos(a)*r,94+sin(a)*r)}g.stroke()}ln([[92,166],[110,158+w*3],[128,168],[146,158-w*3],[164,166]],8);el(146,186,14,20,'#F4657E',6,w*.2);break;
+  case'dizzy':{const a=f*PI/4;for(const x of[80,176]){const d=x<128?a:PI-a;el(x,94,37,39,'#fff');el(x+cos(d)*21,94+sin(d)*22,11,11,INK,0)}}ln([[92,166],[110,158+w*3],[128,168],[146,158-w*3],[164,166]],8);el(146,186,14,20,'#F4657E',6,w*.2);break;
   case'cross':eye(84,90,38,42,22,w*4,10);eye(172,90,38,42,-22,-w*4,10);mouth(124,168,42,24);g.beginPath();g.moveTo(128,170);g.bezierCurveTo(140,210,196+w*8,196,214,160+w*18);g.lineWidth=26;g.stroke();g.strokeStyle='#F4657E';g.lineWidth=15;g.stroke();g.strokeStyle=INK;break;
   case'bulge':eye(70,84,48,54,w*8,-w*10,8);eye(182,96,25,27,-w*5,w*4,6);mouth(134,184,21+w*3,25);break;
   case'cry':for(const x of[80,176]){el(x,98,33,36,'#fff');el(x,106,20,24,INK,0);el(x-6,96,7,8,'#fff',0);ln([[x+(x<128?-24:24),126],[x+(x<128?-46:46),164+w*4],[x+(x<128?-50:50),206]],13,'#6CC8FF')}mouth(128,190,46,32+w*3,{teeth:1});break;
@@ -569,7 +569,11 @@ function faceMat(name,f=0){const k=name+f;if(FACE[k])return FACE[k];const c=docu
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return FACE[k]=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false})}
 const CRAZY=['scream','cross','bulge','cry','dizzy','squash'];
 function makeBall(code){const g=new THREE.Group(),b=new THREE.Mesh(ballG,new THREE.MeshStandardMaterial({map:flagTex(code),roughness:.45}));b.castShadow=true;const h=new THREE.Mesh(hullG,hullM),f=new THREE.Mesh(faceG,faceMat('calm'));f.renderOrder=2;g.add(b,h,f);g.userData={f,code,face:'calm'};return g}
-const setFace=(b,n,t=0)=>{b.userData.face=n;b.userData.f.material=faceMat(n,floor(t*7)%2)};
+const setFace=(b,n,t=0)=>{b.userData.face=n;b.userData.f.material=n=='dizzy'?faceMat(n,mod(floor(t*11),8)):faceMat(n,floor(t*7)%2)};
+/* little stars that circle a dizzy head */
+const starG=(()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a=i*PI/5+PI/2,r=i%2?.15:.34;s.lineTo(cos(a)*r,sin(a)*r)}return new THREE.ExtrudeGeometry(s,{depth:.1,bevelEnabled:false})})(),starM=new THREE.MeshBasicMaterial({color:'#FFD24A'}),starH=new THREE.MeshBasicMaterial({color:INK});
+function makeHalo(){const g=new THREE.Group();for(let i=0;i<5;i++){const s=new THREE.Group(),h=new THREE.Mesh(starG,starH);h.scale.set(1.35,1.35,.5);h.position.z=.02;s.add(new THREE.Mesh(starG,starM),h);g.add(s)}scene.add(g);return g}
+function spinHalo(f){const h=f.halo;h.position.copy(f.p);h.position.y+=BR*1.45;h.rotation.set(sin(f.t*3)*.16,0,cos(f.t*3)*.16);h.children.forEach((s,i)=>{const a=f.t*4.5+i*2*PI/5;s.position.set(cos(a)*1.05,sin(f.t*6+i)*.08,sin(a)*1.05);s.lookAt(cam.position)})}
 const chuteG=(()=>{const g=new THREE.SphereGeometry(2.6,16,6,0,2*PI,0,PI/2.3),c=[],p=g.attributes.position,k=new THREE.Color;for(let i=0;i<p.count;i++){k.set(floor((atan2(p.getZ(i),p.getX(i))+PI)/PI*4+.01)%2?'#fff':'#F2503B');c.push(k.r,k.g,k.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})(),chuteM=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.9});
 /* waiting crowd on the platform */
 const crowd=['ie','se','kr','mx','za','fi','ua','gr'].map((c,i)=>{const b=makeBall(c);b.scale.setScalar(.62);b.position.set(-14+i*4,2.12,i%2?4.1:-4.1);b.rotation.y=i%2?PI:0;scene.add(b);return b});
@@ -659,7 +663,7 @@ function startRide(){if(!S.riders.length)return;hideGhost();audio();sel=-1;clear
  $('build').classList.add('hidden');$('res').classList.add('hidden');$('ride').classList.remove('hidden');$('rlist').innerHTML=S.riders.map(c=>`<div class="rd">${fb(c)}<div class="bar"><u></u></div><em></em></div>`).join('');rl=[...$('rlist').children].map(d=>[d.querySelector('u'),d.querySelector('em'),d.querySelector('.bar')]);
  tone(0,880,.12,.14);tone(.16,880,.12,.14);tone(.34,1320,.3,.16);canvas.focus({preventScroll:true})}
 let rl=[];
-function clearFly(){fly.forEach(f=>{scene.remove(f.b);f.ch&&scene.remove(f.ch)});fly=[]}
+function clearFly(){fly.forEach(f=>{scene.remove(f.b);f.ch&&scene.remove(f.ch);f.halo&&scene.remove(f.halo)});fly=[]}
 const YELL=['AAAAH!','WHEEE!','NOOOO!','MAMAAA!','SPROING!','YEEET!','WAAAH!','OOPSIE!'];
 function launch(j,why,c,extra){const b=balls[j];if(!b||b.userData.fl)return;b.userData.fl=true;const o=pose[floor(j/2)],p=b.getWorldPosition(V());scene.attach(b);b.scale.setScalar(BR);
  const v=o.t.clone().multiplyScalar(run.v),r=()=>Math.random()*2-1;
@@ -681,10 +685,10 @@ function flyers(dt){const w=env().wind;
    const inW=wet(f.p.x,f.p.z),g=inW?-1.3:gH(f.p.x,f.p.z);
    if(f.p.y<g+BR&&f.v.y<0){f.p.y=g+BR;const hit=-f.v.y;if(!f.land){f.land=true;f.dist=hypot(f.p.x-f.from.x,f.p.z-f.from.z);if(f.ch){scene.remove(f.ch);f.ch=null}if(focus==f)shout(Math.round(f.dist)+' m!');f.lt=f.t}
     if(inW){burst(f.p,40,['#fff','#BFE9FF','#6CC8FF'],11,.9,1,14,2);splashS();f.rest=1;f.w=1}else{burst(f.p,16,S.scene=='snow'?'#fff':S.scene=='park'||S.scene=='dino'?['#8ACB66','#C9A777']:'#F2DDA4',6,.9,.7,5);boing(min(.25,hit*.02));f.sq=min(.5,hit*.035);f.v.y=hit*(f.n<4?.56:.2);f.v.x*=.72;f.v.z*=.72;f.sp*=.6;if(++f.n>6||hit<2){f.rest=1}}}}
-  else{f.rest+=dt;f.rz=lerp(f.rz,Math.round(f.rz/(2*PI))*2*PI,min(1,dt*4));const y=f.w?-1.3+sin(f.t*2)*.2+BR*.35:gH(f.p.x,f.p.z)+BR;f.p.y=y+(f.rest>2.4?abs(sin(f.t*5))*1.1:0)}
+  else{f.rest+=dt;f.rz=lerp(f.rz,Math.round(f.rz/(2*PI))*2*PI,min(1,dt*4));const y=f.w?-1.3+sin(f.t*2)*.2+BR*.35:gH(f.p.x,f.p.z)+BR;f.p.y=y+(f.rest>3.2?abs(sin(f.t*5))*1.1:0)}
   /* always show the funny side: look at the camera and tumble round that line */
   b.position.copy(f.p);b.up.set(0,1,0);b.lookAt(cam.position);b.rotateZ(f.rz);f.sq=max(0,f.sq-dt*1.4);const q=f.rest||f.ch?0:sin(f.t*17)*.09;b.scale.set(BR*(1+f.sq*.8+q),BR*(1-f.sq+(-q)),BR);b.userData.f.scale.setScalar(1);
-  setFace(b,f.rest?(f.rest<2.4?'dizzy':'stars'):f.ch?'happy':CRAZY[(f.face+floor(f.t/.55))%6],f.t);if(f.rest&&f.rest<2.4&&Math.random()<dt*8)puff(f.p.x+Math.random()*2-1,f.p.y+1.4,f.p.z+Math.random()*2-1,V(0,1,0),'#FFD24A',.5,.7)}
+  setFace(b,f.rest?(f.rest<3.2?'dizzy':'stars'):f.ch?'happy':CRAZY[(f.face+floor(f.t/.55))%6],f.t);if(f.rest&&f.rest<3.2){f.halo||(f.halo=makeHalo());spinHalo(f)}else if(f.halo){scene.remove(f.halo);f.halo=null}}
  if(wreck)for(const k of wreck){if(k.st)continue;k.v.y-=G*dt;k.c.position.addScaledVector(k.v,dt);k.c.rotation.x+=k.w.x*dt;k.c.rotation.y+=k.w.y*dt;k.c.rotation.z+=k.w.z*dt;const p=k.c.position,g=max(gH(p.x,p.z),wet(p.x,p.z)?-2:-9);if(p.y<g+1&&k.v.y<0){p.y=g+1;if(-k.v.y>5){noise(0,.3,260,.7,.4,90);burst(p,10,'#C9B291',5,1.2,.8,3)}k.v.y*=-.35;k.v.x*=.6;k.v.z*=.6;k.w.multiplyScalar(.45);if(abs(k.v.y)<1.2){k.st=1;k.c.rotation.x=Math.round(k.c.rotation.x/PI)*PI}}}}
 function rideStep(rdt){
  const ts=slow>0?.3:1;slow=max(0,slow-rdt);const dt=rdt*ts*(fast&&!focus?2:1);clk+=dt;
@@ -701,12 +705,12 @@ function rideStep(rdt){
  /* gauges */
  $('gV').textContent=Math.round(abs(run.out&&run.out!='home'?0:run.v)*3.6);const g=run.car[0].g;$('gG').textContent=(run.out?1:g).toFixed(1);rl.forEach((r,j)=>{const v=run.grip[j]/TOUGH[j],f=balls[j].userData.fl;r[2].style.display=f?'none':'';r[0].style.width=max(0,v*100)+'%';r[0].style.background=v>.6?'var(--ok)':v>.3?'#F5B800':'var(--bad)';if(f){const q=fly.find(e=>e.j==j);r[1].textContent=q?(q.land?Math.round(q.dist):Math.round(hypot(q.p.x-q.from.x,q.p.z-q.from.z)))+' m':''}});
  if(AC){const v=run.out?0:abs(run.v);windG.gain.setTargetAtTime(min(.34,v*v*.0005),AC.currentTime,.12);windF.frequency.setTargetAtTime(250+v*42,AC.currentTime,.12)}
- const all=fly.every(f=>f.rest>1.6||f.t>14),empty=run.gone.every(Boolean);if((run.out||empty)&&all){endT+=rdt;if(endT>(run.out=='home'?2.6:1.3))results()}
+ const all=fly.every(f=>f.rest>2.6||f.t>14),empty=run.gone.every(Boolean);if((run.out||empty)&&all){endT+=rdt;if(endT>(run.out=='home'?2.6:1.3))results()}
  rideCam(rdt)}
 const cp=V(),cl=V(),cu=V(0,1,0),wp=V(),wl=V(),wu=V();
 function rideCam(dt){const o=pose[0],tail=pose[pose.length-1];let k=6,fov=62;focT+=dt;
- if(focus&&(focus.rest>1.3||focT>9)&&!(run.out&&run.out!='stuck'||run.gone.every(Boolean))){focus=fly.find(f=>!f.land)||null;focT=0;snapCam=true}
- if(focus&&focus.rest>1.5&&run.out&&fly.some(f=>!f.rest)){focus=fly.find(f=>!f.rest);focT=0}
+ if(focus&&(focus.rest>2.8||focT>11)&&!(run.out&&run.out!='stuck'||run.gone.every(Boolean))){focus=fly.find(f=>!f.land)||null;focT=0;snapCam=true}
+ if(focus&&focus.rest>2.8&&run.out&&fly.some(f=>!f.rest)){focus=fly.find(f=>!f.rest);focT=0}
  if(focus){const f=focus,h=hypot(f.v.x,f.v.z)||1;wu.set(0,1,0);wl.copy(f.p);wp.set(f.p.x+f.v.x/h*4.6-f.v.z/h*2.6,f.p.y+(f.rest?1.6:.4),f.p.z+f.v.z/h*4.6+f.v.x/h*2.6);if(f.rest){wp.copy(cp);const d=wp.clone().sub(f.p);d.y=0;d.setLength(6);wp.copy(f.p).add(d);wp.y=f.p.y+1.6}k=9;fov=60}
  else if(wreck){wl.copy(wreck[0].c.position);wp.copy(wl).add(V(14,9,14));wu.set(0,1,0)}
  else{let m=camM;if(m=='auto'){shotT-=dt;if(shotT<0){const inv=track.u[o.i*3+1]<.3;if(!inv){shot=pick(['faces','chase','faces','side','front'].filter(q=>q!=shot));shotT=3.2+Math.random()*2.4;snapCam=true;if(shot=='side'){const a=posAt(track,run.s+run.v*1.7);side.copy(a.p).addScaledVector(a.r,(Math.random()<.5?-1:1)*11);side.y=max(3,a.p.y+2.5)}}else shotT=.3}m=shot}
