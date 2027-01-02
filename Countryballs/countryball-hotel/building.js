@@ -19,7 +19,7 @@ export const TYPES={
   st:{pat:P.stone,win:{w:2.4,h:2.3,y:.8,arch:1},castle:1,lobby:{lux:1,wall:'#CFC8BC',wp:P.stone,floor:'#A89F92',fp:P.stone,desk:'#6E4A2E',top:GOLD,trim:GOLD,col:'#B8AFA2',extra(k,W,a){k.at(8,0,-2.9,0,()=>{k.b(0,0,0,3,.3,2,a);k.b(0,.3,-.2,1.4,.5,1.1,GOLD,{solid:{bounce:.5}});k.b(0,.8,-.65,1.4,2,.2,GOLD);k.b(0,.85,-.53,1.1,1.5,.06,'#C2302E');for(const s of[-1,1]){k.b(s*.7,.8,-.2,.15,.45,1,GOLD);k.sph(s*.6,2.95,-.65,.15,GOLD)}k.spot(0,.8,-.1,0,'throne')})}}}},
  resort:{n:'Island resort',tier:4,cols:[5,7,9],floors:[2,3,4],budget:32000,wall:'#FFF6E4',accent:'#1FA79A',d:'Straw roofs, palm trees and wide wooden balconies.',names:['Coconut Bay Resort','Aloha Ball Resort','The Lazy Hammock'],
   st:{pat:P.rough,win:{w:5},balc:'wood',thatch:1,lobby:{lux:1,wall:'#FFF1D6',floor:'#D9B27C',fp:P.deck,desk:'#B98652',top:WHITE,col:'#B98652'}}},
- tower:{n:'City skyscraper',tier:4,cols:[5,5,7],floors:[5,8,10],budget:42000,wall:'#3E6E8E',accent:'#4FE0FF',d:'Glass from top to bottom. The lift has a lot of buttons.',names:['Cloud Nine Tower','The Big Shiny','Sky High Hotel'],
+ tower:{n:'City skyscraper',tier:4,cols:[5,5,7],floors:[5,8,10],budget:42000,wall:'#3E6E8E',accent:'#4FE0FF',d:'Glass from top to bottom. The elevator has a lot of buttons.',names:['Cloud Nine Tower','The Big Shiny','Sky High Hotel'],
   st:{pat:0,win:{w:7.3,h:3.3,y:.25},glass:1,lobby:{lux:1,wall:'#E8EDF2',wp:P.marble,floor:'#FFFFFF',fp:P.marble,desk:'#20303C',top:'#4FE0FF',trim:STEEL,col:'#20303C'}}},
  palace:{n:'Grand palace',tier:5,cols:[7,9,9],floors:[3,4,6],budget:70000,wall:'#F6EAD2',accent:'#A8324A',d:'Chandeliers, marble and gold. Ooh la la!',names:['The Grand Ballroom','Palais de la Boule','Hotel Royal Splendid'],
   st:{pat:P.rough,win:{w:3.4,arch:1},balc:'stone',palace:1,lobby:{lux:1,wall:'#F6EAD2',wp:P.flower,floor:'#FFFFFF',fp:P.marble,desk:'#7A2E3E',top:GOLD,trim:GOLD,col:'#FBF6EC',sofa:GOLD}}}
@@ -130,7 +130,7 @@ export function build(S){
  return H}
 
 /* ================= Walking routes ================= */
-/* Every place has a chain of points from the lift on the ground floor. Two chains share their start, so a route is one chain backwards and the other forwards. */
+/* Every place has a chain of points from the elevator on the ground floor. Two chains share their start, so a route is one chain backwards and the other forwards. */
 const nd=(k,x,y,z,f)=>({k,x,y,z,f});
 export function chainTo(H,S,p){const Y=H.fy,zc=H.zc,L=f=>nd('L'+f,H.liftX,f<S.floors?Y(f):H.roofY,f<S.floors?zc:H.flip?zc:-DEP+1.6,f),base=[L(0)],A=[];
  if(p.loc=='plot'||p.loc=='out'){A.push(...base,nd('F',0,Y(0),H.flip?-1:-3,0),nd('F2',0,0,4,0));const d=z=>nd('d'+z,0,0,z,0),i=p.i;
@@ -147,5 +147,5 @@ export function where(H,S,p){/* describe a position in the same words as a spot 
  return{loc:'out',z:p.z}}
 export function route(H,S,from,spot){const a=chainTo(H,S,where(H,S,from)),b=chainTo(H,S,spot);let n=0;while(n<a.length&&n<b.length&&a[n].k==b[n].k)n++;const r=a.slice(n).reverse(),last=a[n-1],rest=b.slice(n);
  if(!r.length||!rest.length)r.push(last);r.push(...rest);
- /* in a corridor walk straight past the lift */
+ /* in a corridor walk straight past the elevator */
  const o=r.filter((q,i)=>!(q.k[0]=='L'&&i&&i<r.length-1&&r[i-1].f==q.f&&r[i+1].f==q.f)&&!(q==last&&!rest.length&&q.k[0]!='q'&&q.k[0]!='I'));o.push({k:'end',x:spot.x,y:spot.y,z:spot.z,f:spot.f||0});return o}

@@ -131,7 +131,7 @@ const newTrip=(n,s)=>{noToy(n);n.path=route(H,S,n.b.position,s);n.f=where(H,S,n.
 function people(dt){const L=[];for(const n of npcs){const b=n.b,r=SIZE*b.scale.x,a=n.path?null:ACTS[spotAct(n.s)];if(a&&a.p=='swing')for(const k of[-1.5,0,1.5])L.push({p:{x:n.s.x+sin(n.s.ry)*k,y:n.s.y,z:n.s.z+cos(n.s.ry)*k},r,o:b,n});else L.push({p:b.position,r,o:b,n})}if(staff)L.push({p:staff.position,r:SIZE,o:staff});if(G){const on=G.out;if(on)L.push({p:P.b.position,r:SIZE,o:P.b,me:1});P.kids.forEach(k=>k.userData.down&&L.push({p:k.position,r:SIZE*k.scale.x,o:k,kid:1}))}gather(L,dt)}
 /* walls and furniture, for those who leave the straight way */
 const wall=(x,z,y)=>{for(const s of H.solids)if(x>s.x0-.58&&x<s.x1+.58&&z>s.z0-.58&&z<s.z1+.58&&s.y1>y+.5&&s.y0<y+1.3)return true;return false};
-/* out of the lift, next to whoever stands there */
+/* out of the elevator, next to whoever stands there */
 const stepOut=(q,r,me)=>{for(const o of[0,1.7,-1.7,3.4,-3.4,5.1,-5.1]){const p={x:q.x+o,y:q.y,z:q.z};if(abs(p.x)<H.W/2-.8&&roomAt(p,r,me)&&(!o||!wall(p.x,p.z,p.y)))return p}return null};
 function addNpc(door){const at=door&&{x:random()*4-2,y:0,z:37};if(at&&(!roomAt(at,1)||G&&hypot(cam.position.x-at.x,cam.position.z-at.z)<34))return;const s=npcSpot();if(!s)return;const b=makeBall(pick(CREW),.9+random()*.12),n={b,s,t:0,path:null,say:0};if(random()<.18)b.userData.body.add(wear(pick(Object.keys(HATS))));scene.add(b);npcs.push(n);if(door){b.position.set(at.x,0,at.z);n.w={};n.path=route(H,S,b.position,s)}else{b.position.set(s.x,s.y,s.z);n.d=3+random()*9}return n}
 function tickNpcs(dt,t){if(!H)return;if(npcs.length<npcWant&&random()<dt*4)addNpc(stage=='day'||stage=='guest');
@@ -370,7 +370,7 @@ function findNear(dt){let b=null,bd=2.3,who=null,wd=1.9;for(const s of H.spots){
  /* somebody is using it: wait a moment next to them, and they make room */
  P.wait=who&&!b?(P.wait||0)+dt:0;if(P.wait>.7){P.wait=0;leaveSpot(who,1)}return b}
 const mine=s=>G.room&&s.loc=='cell'&&s.f==G.room.f&&s.c==G.room.c;
-function label(s){if(s.act=='desk')return G.step=='in'?'Check in':G.slept?'Check out':'Ring the bell';if(s.act=='lift'&&s.loc=='lift')return H.flip?'Take the stairs':'Take the lift';if(s.act=='sleep'){if(!mine(s))return ROOMS[s.id]&&s.id?'Test this bed':'';return G.slept?'Nap a little':'Go to bed'}return ACTS[spotAct(s)].t}
+function label(s){if(s.act=='desk')return G.step=='in'?'Check in':G.slept?'Check out':'Ring the bell';if(s.act=='lift'&&s.loc=='lift')return H.flip?'Take the stairs':'Take the elevator';if(s.act=='sleep'){if(!mine(s))return ROOMS[s.id]&&s.id?'Test this bed':'';return G.slept?'Nap a little':'Go to bed'}return ACTS[spotAct(s)].t}
 function doAct(){const s=near;if(!s||P.act||P.lock||open())return;P.auto=null;$('keys').classList.add('hidden');
  if(s.act=='desk')return deskTalk();if(s.act=='lift'&&s.loc=='lift')return liftMenu();
  const a=ACTS[spotAct(s)];P.act={s,a,t:0,d:a.d,e:.4,cy:bestSide(s,a)};if(['bounce','soak','dance','spin','hop','eat'].includes(a.p))P.act.s={...s,ry:P.act.cy-.35};P.v.set(0,0,0);sfx({eat:'eat',dance:'pop',ride:'whee',lie:'yawn',heli:'heli'}[a.p]||(s.act=='piano'?'piano':s.act=='honk'?'honk':'pop'));if(a.say)say(a.say,P.b,min(4,a.d));
@@ -387,7 +387,7 @@ function tickAct(dt,t){const q=P.act,{s,a}=q;q.t+=dt;const u=q.t/q.d;if((q.e-=dt
  if(u>=1)endAct()}
 /* ---------- front desk ---------- */
 function deskTalk(){const hi=hello(G.who);sfx('bell');if(G.step=='in'){say(hi,P.b,2.4);setTimeout(()=>{if(!G||G.step!='in')return;const ids=[...new Set(H.cells.filter(c=>c.room).map(c=>c.id))];modal(`<h2>Welcome to ${esc(S.name)}!</h2><p>“${esc(hi)} I have a room just for you. Which one would you like?”</p><div class="cards">${ids.map(i=>card(i,PIC[i],ROOMS[i].n,ROOMS[i].d)).join('')}</div>`);$('mcard').querySelector('.cards').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const all=H.cells.filter(c=>c.id==b.dataset.id),up=all.filter(c=>c.f>0),c=pick(up.length?up:all);G.room=c;G.step='stay';for(const w of G.wish)w.no=!w.ok&&!H.spots.some(s=>fits(s,w.k));for(const n of[...npcs])if(n.s.loc=='cell'&&n.s.f==c.f&&n.s.c==c.c){dropBall(n.b);noToy(n);npcs.splice(npcs.indexOf(n),1)}unmodal();sfx('win');say(`Room ${c.no}. Here is your key!`,staff||P.b,3.5);stay()}},900)}
- else if(G.slept)checkout();else say(pick(['Breakfast is round the clock.','Need more pillows? We have 400.','The lift plays very good music.','Enjoy your stay!']),staff||P.b,3)}
+ else if(G.slept)checkout();else say(pick(['Breakfast is round the clock.','Need more pillows? We have 400.','The elevator plays very good music.','Enjoy your stay!']),staff||P.b,3)}
 function checkout(){const ok=G.wish.filter(w=>w.ok).length,no=G.wish.filter(w=>w.no),T=TYPES[S.type],rq=clamp(.8+(ROOMS[G.room.id].q-T.tier)*.2,0,1),met=(G.met.food+G.met.fun+G.met.calm+G.met.wow)/4,st=half(clamp(1+ok/4*2+rq*.9+met*1.3+[.2,0,-.2][S.price],1,5)),bonus=Math.round(st*60*T.tier/10)*10;
  const L=[];L.push(rq>.75?`The ${ROOMS[G.room.id].n.toLowerCase()} was lovely.`:'My room was a little simple for such a grand hotel.');if(ok)L.push(pick(['I want to live here forever.','My flag is still smiling.','I did so many things!']));if(no.length)L.push(`But I missed ${WISH[no[0].k][2]}.`);else if(ok==4)L.push('They thought of everything!');
  S.coins+=bonus;S.book.push({c:G.who,st});S.book=S.book.slice(-60);save();sfx(st>=3.5?'win':'ding');const n=new Set(S.book.map(b=>b.c)).size;
@@ -409,7 +409,7 @@ function guestTick(dt,t){/* arriving */
   if(k>4.8){/* off it goes, when the road is free */const x=c.position.x,free=!everybody().some(e=>e.p.y<3&&abs(e.p.z-c.position.z)<2&&e.p.x>x&&e.p.x<x+7);c.userData.v=free?min(14,(c.userData.v||0)+dt*(sea?9:7)):0;c.position.x+=c.userData.v*dt;if(sea)c.position.y+=(c.userData.up=(c.userData.up||0)+c.userData.v*dt*.35);if(c.position.x>130){scene.remove(c);G.car=null;noBox()}}
   if(G.box){const x=c.position.x;G.box.x0=x-2.1;G.box.x1=x+2.1}
   if(!G.out){P.pos.copy(P.b.position);camera(dt,t);return}}
- if(P.lock){/* in the lift */}else if(P.act)tickAct(dt,t);else move(dt,t);
+ if(P.lock){/* in the elevator */}else if(P.act)tickAct(dt,t);else move(dt,t);
  /* luggage and little ones follow in your footsteps */
  const tr=P.trail,l=tr[0];if(!P.act&&(!l||hypot(l.x-P.pos.x,l.z-P.pos.z)>.25||abs(l.y-P.pos.y)>.4)){tr.unshift(P.pos.clone());if(tr.length>40)tr.pop()}
  const behind=(o,n,h)=>{const q=tr[min(n,tr.length-1)]||P.pos,d=o.position.distanceTo(q);if(d>9)o.position.copy(q);o.position.lerp(q,min(1,dt*9));if(d>.05)o.rotation.y=turn(o.rotation.y,atan2(q.x-o.position.x,q.z-o.position.z),dt*8);return d};
