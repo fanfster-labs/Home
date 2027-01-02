@@ -147,6 +147,8 @@ function tickNpcs(dt,t){if(!H)return;if(npcs.length<npcWant&&random()<dt*4)addNp
    if(a.e&&(n.say-=dt)<0){n.say=2.2+random()*2.5;if(b.position.distanceToSquared(cam.position)<2600)puff(a.e,b.position,1,{z:.5})}
    if(n.t>n.d*(npcSpeed>1?.4:1)){const s=npcSpot(n);if(s)newTrip(n,s);else n.t=0}}}
  if(staff){const B=staff.userData.body;B.position.y=BR+max(0,sin(t*1.6))*.05;let f='calm';if(G&&P.pos.distanceTo(staff.position)<7){f='happy';staff.rotation.y=turn(staff.rotation.y,atan2(P.pos.x-staff.position.x,P.pos.z-staff.position.z),dt*5)}setFace(staff,f,t)}}
+/* the same, but the head never whips round */
+const look1=(a,b,dt,k,most)=>{const d=turn(a,b,dt*k)-a;return a+clamp(d,-most*dt,most*dt)};
 const turn=(a,b,k)=>{let d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI;return a+d*min(1,k)};
 function coinPop(p){puff('🪙',p,1,{z:.9,up:2.4});sfx('coin',.35)}
 
@@ -339,10 +341,12 @@ const RAD=.62;
 function support(p,lim){let y=0,b=null;for(const s of H.solids)if(p.x>s.x0-.12&&p.x<s.x1+.12&&p.z>s.z0-.12&&p.z<s.z1+.12&&s.y1<=p.y+lim&&s.y1>y){y=s.y1;b=s}return[y,b]}
 function push(p,step){for(let k=0;k<2;k++)for(const s of H.solids){if(s.y1<=p.y+step||s.y0>=p.y+1.35)continue;const cx=clamp(p.x,s.x0,s.x1),cz=clamp(p.z,s.z0,s.z1),dx=p.x-cx,dz=p.z-cz,d=dx*dx+dz*dz;if(d>=RAD*RAD)continue;if(d>1e-8){const q=sqrt(d);p.x=cx+dx/q*RAD;p.z=cz+dz/q*RAD}else{const a=p.x-s.x0,b=s.x1-p.x,c=p.z-s.z0,e=s.z1-p.z,m=min(a,b,c,e);if(m==a)p.x=s.x0-RAD;else if(m==b)p.x=s.x1+RAD;else if(m==c)p.z=s.z0-RAD;else p.z=s.z1+RAD}}}
 const inWater=p=>H.water.find(w=>abs(p.x-w.x)<w.w/2&&abs(p.z-w.z)<w.d/2&&p.y<w.y+.35&&p.y>w.y-1.6);
-function move(dt,t){stick.tick(dt);const thumb=stick.on;const L=PLACES[S.place],p=P.pos,grav=22*(L.g||1),B=P.b.userData.body;let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y,m=hypot(ix,iz);if(open())m=0;
- if(m>.15&&P.auto)P.auto=null;
+function move(dt,t){stick.tick(dt);const thumb=stick.on;const L=PLACES[S.place],p=P.pos,grav=22*(L.g||1),B=P.b.userData.body;let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y,m=hypot(ix,iz);if(open())m=ix=iz=0;
+ /* through the eyes: left and right turn the head, up and down walk, and walking back does not turn round */
+ const eyes=P.eyes,/* a thumb never pushes quite straight */off=(v,w)=>Math.sign(v)*max(0,abs(v)-abs(w)*.25);if(eyes){const ix0=ix;if(m>.03&&P.auto)P.auto=null;if(m>.03)P.eyeTo=null;const x=clamp(thumb?off(ix,iz):ix,-1,1);P.spin=lerp(P.spin||0,x*(thumb?1.5:1.8),min(1,dt*(x?8:14)));if(!P.auto){P.cy-=P.spin*dt;P.yaw=P.cy+PI}ix=0;iz=clamp(thumb?off(iz,ix0):iz,-1,1)*(iz>0?.5:.8);m=abs(iz)}else P.spin=0;
+ if(m>(thumb?.03:.15)&&P.auto)P.auto=null;
  if(P.auto)return follow(dt,t);
- if(m>(thumb?.03:.15)){const k=min(1,m)/m,s=sin(P.cy),c=cos(P.cy),wx=(ix*c+iz*s)*k,wz=(-ix*s+iz*c)*k,sp=(P.swim?4.6:7.4)*(thumb?stick.speed:1);P.v.x=lerp(P.v.x,wx*sp,min(1,dt*10));P.v.z=lerp(P.v.z,wz*sp,min(1,dt*10));P.yaw=turn(P.yaw,atan2(wx,wz),dt*11);if(t-P.dragT>1.3&&abs(ix)>.1)P.cy-=ix*k*dt*.9*(thumb?stick.turn:1)}else{const k=max(0,1-dt*(P.gr?11:2));P.v.x*=k;P.v.z*=k}
+ if(m>(thumb?.03:.15)){const k=min(1,m)/m,s=sin(P.cy),c=cos(P.cy),wx=(ix*c+iz*s)*k,wz=(-ix*s+iz*c)*k,sp=(P.swim?4.6:7.4)*(thumb?stick.speed:1);P.v.x=lerp(P.v.x,wx*sp,min(1,dt*10));P.v.z=lerp(P.v.z,wz*sp,min(1,dt*10));if(!eyes)P.yaw=turn(P.yaw,atan2(wx,wz),dt*11);if(t-P.dragT>1.3&&abs(ix)>.1)P.cy-=ix*k*dt*.9*(thumb?stick.turn:1)}else{const k=max(0,1-dt*(P.gr?11:2));P.v.x*=k;P.v.z*=k}
  const n=max(1,Math.ceil(hypot(P.v.x,P.v.z)*dt/.3)),step=P.swim?1.1:.5;for(let i=0;i<n;i++){p.x+=P.v.x*dt/n;p.z+=P.v.z*dt/n;push(p,step);bump(p,t,step)}
  p.x=clamp(p.x,-95,95);p.z=clamp(p.z,-46,S.place=='beach'||S.place=='lake'?54:88);
  const w=inWater(p);if(w&&P.v.y<=0){if(!P.swim){sfx('splash');for(let i=0;i<40;i++){const a=random()*6.28,v=rnd(.6,2.6);gfx.emit(p.x+cos(a)*.5,w.y+.1,p.z+sin(a)*.5,'#DFF6FF',{v:[cos(a)*v,rnd(1.5,4.5),sin(a)*v],life:rnd(.5,1),s0:.1,s1:.22,a:.7,g:9})}puff('💦',p,5,{y:1});P.swimT=0;if(!P.auto)say('Splash!',P.b,2)}P.swim=w;P.swimT+=dt;p.y=lerp(p.y,w.y-BR+.08+sin(t*2.2)*.05,min(1,dt*7));P.v.y=0;P.gr=true;if(P.swimT>2.5&&!P.swimD){P.swimD=1;did('swim',{act:'swim',loc:'plot',id:'pool'+(H.roofY<p.y?'r':'')})}}else{if(P.swim){P.swim=null;P.swimD=0;p.y=max(p.y,0)}
@@ -354,9 +358,9 @@ function bump(p,t,step){const h=touching(p,SIZE,P.b,e=>e.kid);if(!h)return;const
 function look(dt,t,sp){const B=P.b.userData.body;P.hopT+=dt*(3+sp*1.25);const k=min(1,sp/3)*(P.gr?1:0);B.position.y=BR+abs(sin(P.hopT))*.2*k;B.rotation.set(P.gr?0:clamp(-P.v.y*.03,-.3,.3),0,sin(P.hopT)*.08*k);const q=P.gr?0:clamp(abs(P.v.y)*.012,0,.12);B.scale.set(BR*(1-q),BR*(1+q),BR*(1-q));if(k>.5&&!P.swim&&floor(P.hopT/PI)!=P.ls){P.ls=floor(P.hopT/PI);sfx('step',.4)}P.b.position.copy(P.pos);P.b.rotation.y=P.yaw;setFace(P.b,P.faceT>t?P.face:P.swim?'joy':!P.gr&&P.v.y>5?'wow':'happy',t)}
 function follow(dt,t){const a=P.auto,q=a.r[0],p=P.pos;if(!q){P.auto=null;P.yaw=a.s.ry;return}P.v.set(0,0,0);P.gr=true;const v=7.4*dt,w=a.w,hx=p.x,hz=p.z;
  if(abs(q.y-p.y)>1.8&&q.k[0]=='L'){if(!a.up){a.up=1;liftTo(q.y,q)}return}
- if(walk(p,SIZE,P.b,q,v,dt,w,wall,e=>e.kid,a.r.length<2)){a.r.shift();if(!a.r.length){p.y=max(q.y,0);P.yaw=a.s.ry;P.auto=null}}else{apart(p,SIZE,P.b,e=>e.kid,dt*3);const o=w.by;if(w.stuck>.6&&o&&o.n&&!o.n.path)leaveSpot(o.n);if(w.stuck>6)P.auto=null}
+ if(walk(p,SIZE,P.b,q,v,dt,w,wall,e=>e.kid,a.r.length<2)){a.r.shift();if(!a.r.length){p.y=max(q.y,0);P.yaw=a.s.ry;P.eyeTo=a.s.ry+PI;P.auto=null}}else{apart(p,SIZE,P.b,e=>e.kid,dt*3);const o=w.by;if(w.stuck>.6&&o&&o.n&&!o.n.path)leaveSpot(o.n);if(w.stuck>6)P.auto=null}
  const mx=p.x-hx,mz=p.z-hz,mv=hypot(mx,mz);if(P.auto&&mv>v*.2)P.yaw=turn(P.yaw,atan2(mx,mz),dt*9);
- const[fy]=support(p,1.15);p.y=lerp(p.y,fy,min(1,dt*13));if(t-P.dragT>1)P.cy=turn(P.cy,P.yaw+PI,dt*1.5);look(dt,t,mv/dt)}
+ const[fy]=support(p,1.15);p.y=lerp(p.y,fy,min(1,dt*13));if(t-P.dragT>1)P.cy=P.eyes?look1(P.cy,P.yaw+PI,dt,3,2):turn(P.cy,P.yaw+PI,dt*1.5);look(dt,t,mv/dt)}
 function liftTo(y,q){sfx('lift');P.lock=true;fade(()=>{const o=stepOut({x:q.x,y,z:q.z},SIZE,P.b)||q;P.pos.set(o.x,y+.02,o.z);P.trail=[];P.snap=true;P.v.set(0,0,0);P.lock=false;if(P.auto){P.auto.up=0;P.auto.w={q}}if(P.auto)P.auto.r.shift();P.yaw=H.flip?PI:0;if(q.f==S.floors)P.yaw=0;P.cy=P.yaw+PI;sfx('ding')})}
 function liftMenu(){const at0=where(H,S,P.pos).f;let h='';for(let f=S.floors;f>=0;f--){if(f==S.floors&&!H.deck)continue;const names=f==S.floors?S.roof.filter(Boolean).map(i=>ROOF[i].n):[...(f?[]:['Lobby and gardens']),...new Set(S.grid[f].filter(i=>HALLS[i]).map(i=>HALLS[i].n))],rs=f<S.floors?H.cells.filter(c=>c.f==f&&c.room).map(c=>c.no):[];if(rs.length)names.push(rs.length>1?`Rooms ${rs[0]} to ${rs[rs.length-1]}`:`Room ${rs[0]}`);if(f==S.floors&&!names.length)names.push('Roof terrace');h+=`<button data-f="${f}" ${f==at0?'disabled':''}><b>${f==S.floors?'R':f+1}</b><span>${esc(names.join(', ')||'Nothing here yet')}${f==at0?' (you are here)':''}</span></button>`}
  modal(`<h2>Which floor?</h2><div class="lifts">${h}</div><button class="go two" id="mN">Stay here</button>`,unmodal);$('mN').onclick=unmodal;$('mcard').querySelector('.lifts').onclick=e=>{const b=e.target.closest('button');if(!b)return;unmodal();const s=H.spots.find(s=>s.act=='lift'&&s.loc=='lift'&&s.f==+b.dataset.f);P.auto=null;liftTo(s.y,{x:s.x,z:s.z,f:s.f})}}
@@ -391,7 +395,7 @@ function checkout(){const ok=G.wish.filter(w=>w.ok).length,no=G.wish.filter(w=>w
  $('mB').onclick=()=>{unmodal();leave()};$('mG').onclick=()=>{unmodal();leave();setTimeout(pickGuest,350)}}
 function leave(){if(!G)return;if(P.act){noToy(P.act);if(P.act.h)scene.remove(P.act.h);P.act=null}for(const b of[P.b,...P.kids])dropBall(b);scene.remove(P.case);if(G.car)scene.remove(G.car);noBox();G=null;noCut();sayT=0;$('say').style.opacity=0;$('act').classList.add('hidden');near=null;roomLight.intensity=0;P.lock=false;setTod(0,1);resetNpcs();tab='rooms';buildMode();view('cut',1)}
 $('bLeave').onclick=()=>ask('Leave the hotel?','Your guest goes home without writing a review.','Leave','Stay a bit longer',leave);
-$('bEyes').onclick=()=>{P.eyes=!P.eyes;$('bEyes').setAttribute('aria-pressed',P.eyes);sfx('pop')};
+$('bEyes').onclick=()=>{P.eyes=!P.eyes;P.eyeTo=null;P.spin=0;$('bEyes').setAttribute('aria-pressed',P.eyes);sfx('pop')};
 $('act').onclick=doAct;$('jump').onclick=()=>hop();
 function hop(){if(!G||P.act||P.lock||open())return;if(P.auto)P.auto=null;if(P.gr){P.v.y=8*sqrt(PLACES[S.place].g?.9:1);P.gr=false;if(P.swim){P.pos.y=P.swim.y+.1;P.v.y=8.5;P.swim=null;P.swimD=0}sfx('hop',.6)}}
 const noBox=()=>{if(H&&G&&G.box)H.solids=H.solids.filter(s=>s!=G.box)};
@@ -441,10 +445,10 @@ function camera(dt,t){const a=P.act,ins=where(H,S,P.pos),inside=ins.loc=='cell'|
  if(!P.turn){/* swing round behind the guest in one slow move */const x=cam.position.x-o.x,y=cam.position.y-cT.y,z=cam.position.z-o.z,h=hypot(x,z);P.turn={t:0,y:atan2(x,z),p:atan2(y,h)};P.cy=P.turn.y;P.cp=P.turn.p;cd=hypot(h,y)}
  if(P.turn.t<1){if(t-P.dragT<.3||hypot(P.v.x,P.v.z)>2)P.turn.t=1;else{P.turn.t=min(1,P.turn.t+dt/2.8);const k=smooth(P.turn.t),y1=.35;P.cy=turn(P.turn.y,y1,k);P.cp=lerp(P.turn.p,.3,k)}}
  if(a&&a.a.p=='heli'){noCut();P.snap=true;const h=a.h,y=h.rotation.y;if(P.eyes){cam.position.copy(h.position).add(V(sin(y)*2.4,1.7,cos(y)*2.4));cam.lookAt(V(0,H.roofY*.5,-4))}else{const w=h.position,c=V(w.x-sin(y)*11+w.x*.16,w.y+5.5,w.z-cos(y)*11+w.z*.16);cam.position.lerp(c,min(1,dt*3));cam.lookAt(w.x*.88,w.y*.9,w.z*.88)}return}
- const ride=a&&a.s.act=='wslide';if(ride)P.cy=turn(P.cy,P.b.rotation.y+PI,dt*1.6);else if(a&&t-P.dragT>.4){P.cy=turn(P.cy,a.cy,dt*1.8);P.cp=lerp(P.cp,a.a.p=='lie'?.34:a.a.p=='bounce'?.1:.24,min(1,dt*3))}
+ const ride=a&&a.s.act=='wslide';if(P.eyes);else if(ride)P.cy=turn(P.cy,P.b.rotation.y+PI,dt*1.6);else if(a&&t-P.dragT>.4){P.cy=turn(P.cy,a.cy,dt*1.8);P.cp=lerp(P.cp,a.a.p=='lie'?.34:a.a.p=='bounce'?.1:.24,min(1,dt*3))}
  if(P.look&&!P.look.t&&!P.auto){const w=ins.loc=='cell'&&walkCell(ins);P.look=w?{y:bestSide({mx:w.mx,w:w.w,act:'look',loc:'cell',x:P.pos.x,y:P.pos.y,z:P.pos.z,ry:P.yaw},{}),t:t+3.2}:null}
- if(P.look&&P.look.t&&!a){if(t>P.look.t||t-P.dragT<.4)P.look=null;else P.cy=turn(P.cy,P.look.y,dt*1.6)}
- if(P.eyes){const y=a&&a.a.p!='lie'?P.b.rotation.y+PI:P.cy;if(!a&&t-P.dragT>1)P.cy=turn(P.cy,P.yaw+PI,dt*(stick.on?1.3:3));P.b.visible=false;noCut();P.snap=true;const h=o.y+1.25+(P.b.userData.body.position.y-BR)*.2;cam.position.set(o.x,a&&a.a.p=='lie'?h+.3:h,o.z);const cp=clamp(P.cp-.28,-1,1);if(a&&a.a.p=='lie')cam.lookAt(o.x,o.y+6,o.z+.5);else cam.lookAt(o.x-sin(y)*cos(cp),h-sin(cp),o.z-cos(y)*cos(cp));return}
+ if(P.look&&P.look.t&&!a){if(t>P.look.t||t-P.dragT<.4)P.look=null;else if(!P.eyes)P.cy=turn(P.cy,P.look.y,dt*1.6)}
+ if(P.eyes){/* only things that really carry the guest along turn the view; spinning and dancing do not */if(a){P.eyeTo=null;if(a.a.p!='lie'&&t-P.dragT>.6)P.cy=look1(P.cy,(a.a.p=='ride'?P.b.rotation.y:a.s.ry)+PI,dt,a.a.p=='ride'?4:3,1.7)}else if(P.eyeTo!=null&&!P.auto){if(t-P.dragT<.3||cos(P.cy-P.eyeTo)>.9995)P.eyeTo=null;else P.cy=look1(P.cy,P.eyeTo,dt,3,1.7)}const y=P.cy;P.b.visible=false;noCut();P.snap=true;const h=o.y+1.25+(P.b.userData.body.position.y-BR)*.2;cam.position.set(o.x,a&&a.a.p=='lie'?h+.3:h,o.z);const cp=clamp(P.cp-.28,-1,1);if(a&&a.a.p=='lie')cam.lookAt(o.x,o.y+6,o.z+.5);else cam.lookAt(o.x-sin(y)*cos(cp),h-sin(cp),o.z-cos(y)*cos(cp));return}
  if(G.out&&!(a&&a.a.p=='heli'))P.b.visible=true;
  /* follow softly: small hops and bounces do not shake the picture */
  const way=a&&a.a.p,up=o.y+(way=='lie'?.8:inside?1.35:1.5),jump=P.snap||hypot(o.x-cT.x,o.z-cT.z)>6||abs(up-cT.y)>5;cG.set(o.x,up,o.z);
