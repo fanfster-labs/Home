@@ -4,7 +4,7 @@
    Levels: high, medium (phones start here) and low, which draws the plain old way. In 'auto' the game steps down by itself when it runs slowly.
    Write THREE.MeshLambertMaterial as ever; the THREE exported here makes it a rough standard material. gfx:{detail,relief} tunes it. */
 import * as T0 from 'three';
-const LOW=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
+export const LOW=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 

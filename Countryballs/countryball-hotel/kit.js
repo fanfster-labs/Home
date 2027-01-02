@@ -79,10 +79,10 @@ export class Kit{
   const mx=this.mx.clone().multiply(M4(x,y+h/2,z,o.rx||0,o.ry||0,o.rz||0)),X=w/2,Y=h/2,Z=d/2,p=o.p||0,s=o.s||2,b=o.b||'m',q=(a,u,v,lu,lv)=>this.quad(a,u,v,lu,lv,c,p,s,b,mx);
   q(V(-X,Y,Z),V(1),V(0,0,-1),w,d);q(V(-X,-Y,Z),V(1),V(0,1),w,h);q(V(X,-Y,-Z),V(-1),V(0,1),w,h);q(V(X,-Y,Z),V(0,0,-1),V(0,1),d,h);q(V(-X,-Y,-Z),V(0,0,1),V(0,1),d,h);if(y>.01)q(V(-X,-Y,-Z),V(1),V(0,0,1),w,d);
   if(o.solid)this.solid(x,y,z,w,h,d,o.ry||0,o.solid);return this}
- /* any geometry with one colour */
+ /* any geometry with one colour, times the colours of its points if it has them */
  g(geo,c,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx,b='m'){
-  const k=this.k[b],m=this.mx.clone().multiply(M4(x,y,z,rx,ry,rz,sx,sy,sz)),nm=new THREE.Matrix3().getNormalMatrix(m);geo=geo.index?geo.toNonIndexed():geo;tc.set(c);const[U,W,DU,DW]=cellUV(0),a=geo.attributes.position,q=geo.attributes.normal;
-  for(let i=0;i<a.count;i++){tv.fromBufferAttribute(a,i).applyMatrix4(m);k.p.push(tv.x,tv.y,tv.z);tv.fromBufferAttribute(q,i).applyMatrix3(nm).normalize();k.n.push(tv.x,tv.y,tv.z);k.c.push(tc.r,tc.g,tc.b);k.u.push(U+DU/2,W+DW/2)}return this}
+  const k=this.k[b],m=this.mx.clone().multiply(M4(x,y,z,rx,ry,rz,sx,sy,sz)),nm=new THREE.Matrix3().getNormalMatrix(m);geo=geo.index?geo.toNonIndexed():geo;tc.set(c);const[U,W,DU,DW]=cellUV(0),a=geo.attributes.position,q=geo.attributes.normal,vc=geo.attributes.color;
+  for(let i=0;i<a.count;i++){tv.fromBufferAttribute(a,i).applyMatrix4(m);k.p.push(tv.x,tv.y,tv.z);tv.fromBufferAttribute(q,i).applyMatrix3(nm).normalize();k.n.push(tv.x,tv.y,tv.z);vc?k.c.push(tc.r*vc.getX(i),tc.g*vc.getY(i),tc.b*vc.getZ(i)):k.c.push(tc.r,tc.g,tc.b);k.u.push(U+DU/2,W+DW/2)}return this}
  cyl(x,y,z,r0,r1,h,c,n=10,b='m'){return this.g(G.cyl(r0,r1,h,n),c,x,y+h/2,z,0,0,0,1,1,1,b)}
  sph(x,y,z,r,c,b='m',sx=1,sy=1,sz=1){return this.g(G.sph(r),c,x,y,z,0,0,0,sx,sy,sz,b)}
  digits(n,x,y,z,h,ry=0){const s=String(n),w=h*.75;this.at(x,y,z,ry,()=>{for(let i=0;i<s.length;i++){const d=+s[i],a=(d%4)*.25,b=floor(d/4)*(85/256);this.quad(V((i-s.length/2)*w,0,0),V(1),V(0,1),w,h,'#FFF4D6',PAT.digits,h,'m',this.mx,[a+.04,b+.02,a+.21,b+.32])}})}
