@@ -31,8 +31,10 @@ Copy the file; do not link to the skill or to another game's copy, so that a cha
 - **Water:** `makeWater(x, y, z, w, d, {color, opacity, scale})`, added straight to the scene, then `gfx.waters = [all water in view]` after every rebuild. Small pools look best with `scale: 1.5, opacity: .8`.
 - **Rooms you can look into:** the sky does not light the inside of a building. Give every room a lamp in the shader: copy `F_LIGHT`, `gHotel` and `gRoom` from `Countryballs/countryball-hotel/gfx.js`.
 - **Particles:** `gfx.emit(x, y, z, colour, {v, life, s0, s1, a, g, glow, flat, sway})`. Dust in the sun by day, fireflies at night, splashes, leaves, confetti.
+- **Trees, mountains, rocks, animals:** no plain balls, cones and boxes; the user finds them rough. `Countryballs/countryball-hotel/nature.js` has ready ones (trees, palm, fir, fern, cactus, rocks, snowy peak, hill, table mountain, alpaca, rabbit, sheep, reindeer, parrot, fish, whale, coral) and the makers behind them: `crown` (leafy), `tube` (bent limbs and bodies), `blob`, `land` (ridged heights). It builds into the `Kit` of `kit.js`.
 - **Places:** give each its own sky colours and a light touch of `look: {tint: [r, g, b], sat, contrast}`, within about 5 % for the tint.
 - **Speed blur** for vehicles is only in the city engine's `gfx.js`.
+- **Touch controls:** use the `touch-stick` skill.
 - **Player's choice:** offer Auto, High, Medium and Light with `gfx.choose('auto' | 'high' | 'medium' | 'low')`, then set the light again. It returns true when the page must be reloaded (save first).
 
 ## Upgrade an old game
