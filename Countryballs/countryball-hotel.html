@@ -18,26 +18,26 @@
 
 <section id="panel" class="panel hidden" aria-label="Hotel workshop">
  <div class="phead"><a class="back" href="../index.html">← Fanfster Labs</a><h1>Countryball <span>Hotel</span></h1></div>
- <div id="plan" class="hidden">
-  <ol class="steps" id="steps"><li>Hotel</li><li>Place</li><li>Build</li></ol>
- </div>
- <div class="tabs hidden" id="tabs" role="tablist"><button role="tab" data-tab="rooms">Rooms</button><button role="tab" data-tab="inside">Inside</button><button role="tab" data-tab="outside">Outside</button><button role="tab" data-tab="style">Hotel</button></div>
+ <div class="steps" id="steps" role="tablist" aria-label="Workshop"><a class="home" href="../index.html" aria-label="Back to Fanfster Labs">←</a><button role="tab">Hotel</button><button role="tab">Place</button><button role="tab">Build</button></div>
+ <div class="tabs hidden" id="tabs" role="tablist"><button role="tab" data-tab="rooms">Rooms</button><button role="tab" data-tab="inside">Food, fun</button><button role="tab" data-tab="outside">Garden</button><button role="tab" data-tab="roof">Roof</button><button role="tab" data-tab="style">Style</button></div>
  <div class="pscroll" id="body"></div>
  <div class="pfoot" id="foot"></div>
 </section>
 
 <div id="top" class="top hidden">
  <div class="pill coins"><b id="tCoins"></b>coins</div><div class="pill"><b id="tStars"></b>guests say</div><div class="pill wide"><b id="tBeds"></b>guest beds</div>
- <button class="pill" id="bCut" aria-pressed="false">Look inside</button><button class="pill btod"></button><button class="pill bmute"></button>
+ <button class="pill" id="bUndo" disabled>Undo</button><button class="pill" id="bCut">Inside</button><button class="pill btod"></button><button class="pill bmute"></button>
 </div>
 <div id="bar" class="bar hidden" role="status"><p id="barT"></p><div id="barB"></div></div>
 
+<button id="addF" class="grow hidden"></button><button id="addW" class="grow hidden"></button><div id="pop" class="pop hidden" role="group" aria-label="This room"></div><img id="ghost" class="ghost hidden" alt="">
+
 <div id="guest" class="hidden">
- <aside class="stay" id="stay" aria-label="My stay"><button class="stayh" id="stayH" aria-expanded="true"></button><div id="stayB"><div class="mets" id="mets"></div><ul id="todo"></ul></div></aside>
+ <aside class="stay" id="stay" aria-label="My list"><button class="stayh" id="stayH" aria-expanded="true"></button><div id="stayB"><div class="mets" id="mets"></div><ul id="todo"></ul></div></aside>
  <div class="top"><button class="pill" id="bEyes" aria-pressed="false">Through my eyes</button><button class="pill btod"></button><button class="pill bmute"></button><button class="pill" id="bLeave">Leave</button></div>
  <button id="act" class="act hidden"></button>
  <div id="stick" class="touch" aria-hidden="true"><i></i></div><button id="jump" class="touch">Hop</button>
- <p id="keys" class="keys">Arrow keys or WASD to move, drag to look, Space to hop, E to do things. Or tap something on your list and I will walk there.</p>
+ <p id="keys" class="keys">Arrow keys or WASD to move, drag to look, Space to hop, E to do things. Open My list (L) and tap something, and I will walk there.</p>
 </div>
 <div id="say" class="say" aria-live="polite"></div>
 <div id="toast" role="status"></div><div id="fade"></div>

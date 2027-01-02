@@ -4,7 +4,7 @@ import {ROOMS,HALLS,OUT,ROOF,ALLCELL,CH,CW} from './rooms.js';
 import {TYPES,PAINTS,ACC,build,route,where,isLob,colX,PLOT,roofX,roomNo,blank,Y0,DEP} from './building.js';
 import {PLACES,LOVE,World,Sky,vehicle,wT,waterMat} from './world.js';
 import {CREW,ALL,nm,fb,hello,makeBall,setFace,dropBall,wear,HATS,BR} from './balls.js';
-import {fresh,item,kind,placed,slots,putAt,takeAt,resize,sizeCost,autofill,rate,half,tip,runDay} from './plan.js';
+import {fresh,item,kind,placed,slots,putAt,takeAt,resize,sizeCost,convert,autofill,rate,half,tip,runDay} from './plan.js';
 import {sfx,music,startAudio,setMute} from './sound.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),num=n=>Math.round(n).toLocaleString('en');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -12,7 +12,7 @@ const stars=n=>`<span class="sr" style="--p:${half(n)*20}%">★★★★★</spa
 
 /* ================= Saved state ================= */
 const KEY='countryball-hotel-1';let S=null,opt={mute:false,who:'br',trip:'family'};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,opt}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S:own,opt}))}catch(e){}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.opt){opt.mute=!!o.opt.mute;if(ALL.includes(o.opt.who))opt.who=o.opt.who;if(typeof o.opt.trip=='string')opt.trip=o.opt.trip}
  const q=o.S;if(q&&Object.hasOwn(TYPES,q.type)&&Object.hasOwn(PLACES,q.place)){const T=TYPES[q.type],c=q.cols|0,f=q.floors|0;if(c%2&&c>=T.cols[0]&&c<=T.cols[2]&&f>=T.floors[0]&&f<=T.floors[2]){const n=fresh(q.type,q.place);n.cols=c;n.floors=f;n.grid=blank(c,f);n.coins=1e9;
   for(let y=0;y<f;y++)for(let x=0;x<c;x++){const id=q.grid?.[y]?.[x];if(typeof id=='string'&&Object.hasOwn(ALLCELL,id)&&slots(n,id).some(s=>s.f==y&&s.c==x))putAt(n,id,{at:'cell',f:y,c:x})}
@@ -27,7 +27,7 @@ let H=null,stage='',tod=0,todGo=0,cutOn=false,T0=0;
 const isPhone=()=>innerWidth<=820;
 function resizeView(){const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.clearViewOffset();if(stage!='guest'){isPhone()?cam.setViewOffset(w,h,0,h*.25-22,w,h):cam.setViewOffset(w,h,-196,0,w,h)}cam.fov=stage=='guest'?58:w<h?62:46;cam.updateProjectionMatrix()}
 addEventListener('resize',resizeView);
-const light=()=>sky.set(tod,PLACES[S.place]);
+const light=()=>S&&sky.set(tod,PLACES[S.place]);
 function setTod(v,now){todGo=v;if(now){tod=v;light()}document.querySelectorAll('.btod').forEach(b=>b.textContent=['Day','Sunset','Night'][v])}
 function rebuild(){if(H){scene.remove(H.root);H.root.traverse(o=>{if(o.isMesh&&o.geometry.type=='PlaneGeometry')o.geometry.dispose()})}H=build(S);scene.add(H.root);H.cut.visible=!cutOn;mkScreens();R.shadowMap.needsUpdate=true;resetNpcs()}
 /* the film in the cinema */
@@ -139,70 +139,125 @@ async function takePictures(){const keep=S,breathe=()=>new Promise(r=>setTimeout
  /* hotels */world.build('lake');world.tick(3,.01,V(0,10,60),null);sky.set(0,PLACES.lake);for(const k in TYPES){S=demo(k,'lake');S.name=TYPES[k].names[0];S.plots.fill(null);const h=build(S);scene.add(h.root);const d=max(h.W*1.02,h.roofY*2.1)+13;shoot('t:'+k,-d*.5,h.roofY*.55+7,d*.98,0,h.roofY*.47+1,-4);scene.remove(h.root);await breathe()}
  /* rooms and halls, outside, roof */world.clear();scene.fog.density=0;const st=new THREE.Group();scene.add(st);for(const[set,cell]of[[ALLCELL,1],[OUT,0],[ROOF,0]]){let n=0;for(const id in set){const D=set[id],k=new Kit;D.build(k);const dn=k.done(),m=meshes(dn,cell);for(const w of dn.water){const e=new THREE.Mesh(new THREE.PlaneGeometry(w.w,w.d).rotateX(-PI/2),waterMat('pool'));e.position.set(w.x,w.y,w.z);m.add(e)}for(const s of dn.spots)if(s.act=='film'){film.draw(1.6);const e=new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.5),film.m);e.position.copy(s.path[0]);e.rotation.y=s.ry+PI;m.add(e)}st.clear();if(cell){const b=new Kit;b.b(0,-.02,-4,D.w*8,3.9,.1,D.wall||'#eee');st.add(meshes(b.done(),1))}st.add(m);if(cell)shoot(id,D.w>1?-1:-.6,4.6,D.w>1?21:14.6,0,1.55,-.6,D.w>1?37:36);else shoot(id,-8.5,set==ROOF?10:12.5,set==ROOF?15:22,0,.9,-.3,set==ROOF?38:39);if(++n%6==0)await breathe()}}scene.remove(st);S=keep}
 
-/* ================= Build mode ================= */
-let tab='rooms',brush=null,sel=null,glow=[];
-const body=$('body'),foot=$('foot');
-const SAY0={plan1:['Which hotel will you build?'],plan2:['Where in the world?']};
-function show(st){stage=st;const B=st=='build',pl=st=='plan1'||st=='plan2';$('panel').classList.toggle('hidden',!(pl||B));$('plan').classList.toggle('hidden',!pl);$('tabs').classList.toggle('hidden',!B);$('top').classList.toggle('hidden',!B);$('guest').classList.toggle('hidden',st!='guest');if(!B)$('bar').classList.add('hidden');ctl.enabled=st!='guest';music(st=='guest'?'guest':'build');resizeView()}
-const card=(id,pic,t,d,o='')=>`<button class="cd" data-id="${id}" aria-pressed="${!!o.on}"><img src="${pic}" alt="">${o.tag||''}<span><b>${esc(t)}</b><small>${d}</small></span></button>`;
-function plan1(){show('plan1');cutOn=false;steps(0);body.className='pscroll big';body.scrollTop=0;body.innerHTML=`<h2 class="lab">Pick your kind of hotel</h2><div class="cards">${Object.entries(TYPES).map(([k,T])=>card(k,PIC['t:'+k],T.n,`<span class="st" style="padding:0" aria-label="${T.tier} stars">${'★'.repeat(T.tier)}</span> ${num(T.budget)} coins to start`,{on:S.type==k})).join('')}</div>`;
- foot.innerHTML=`<p class="tip"><b>${TYPES[S.type].n}</b> ${TYPES[S.type].d}</p><button class="go" id="next">Next: pick a place</button>`;body.onclick=e=>{const b=e.target.closest('.cd');if(!b)return;sfx('pop');preview(b.dataset.id,S.place);const y=body.scrollTop;plan1();body.scrollTop=y};$('next').onclick=()=>{sfx('ding');plan2()}}
-function plan2(){show('plan2');steps(1);body.className='pscroll big';body.scrollTop=0;body.innerHTML=`<h2 class="lab">Where should it be?</h2><div class="cards">${Object.entries(PLACES).map(([k,L])=>card(k,PIC['p:'+k],L.n,L.d,{on:S.place==k})).join('')}</div>`;
- const L=PLACES[S.place];foot.innerHTML=`<p class="tip"><b>${L.n}</b> Guests here love ${L.love.map(l=>LOVE[l]).join(' and ')}.</p><div class="gos"><button class="go two" id="prev" style="flex:.5">Back</button><button class="go" id="next">Start building</button></div>`;
- body.onclick=e=>{const b=e.target.closest('.cd');if(!b)return;sfx('pop');const y=body.scrollTop;preview(S.type,b.dataset.id);plan2();body.scrollTop=y};$('prev').onclick=()=>{sfx('pop');plan1()};$('next').onclick=()=>{sfx('bell');S=fresh(S.type,S.place);S.name=pick(TYPES[S.type].names);tab='rooms';brush='';rebuild();buildMode();toast('Here is your empty hotel. Fill it up!')}}
-const steps=n=>[...$('steps').children].forEach((l,i)=>l.classList.toggle('on',i==n));
-function preview(type,place){const np=!world.g||place!=world.id;S=demo(type,place);npcWant=6;npcSpeed=1;if(np)world.build(place);light();rebuild();view('hero')}
-function buildMode(){show('build');npcWant=min(8,ceilN(placed(S).filter(p=>ROOMS[p.id]).length));npcSpeed=1;setTab(tab);save()}
-const ceilN=n=>Math.ceil(n*.8);
+/* ================= Workshop ================= */
+/* own: the player's hotel. S: what is on screen, which is a furnished example while the own hotel is still empty and you look at types or places. */
+let own=null,tab='rooms',hold=null,spot=null,sel=null,hist=[],vk='';
+const body=$('body'),foot=$('foot'),WORK=['plan1','plan2','build'];
+const ceilN=n=>Math.ceil(n*.8),guestsIn=()=>{npcWant=min(8,ceilN(placed(S).filter(p=>ROOMS[p.id]).length))};
+function show(st){stage=st;const W=WORK.includes(st);$('panel').classList.toggle('hidden',!W);$('tabs').classList.toggle('hidden',st!='build');$('top').classList.toggle('hidden',!W);$('guest').classList.toggle('hidden',st!='guest');if(st!='build'){hold=spot=sel=null;$('bar').classList.add('hidden')}$('steps').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-selected',WORK[i]==st));ctl.enabled=st!='guest';music(st=='guest'?'guest':'build');resizeView();glows();overlay()}
+const card=(id,pic,t,d,o='')=>`<button class="cd" data-id="${id}" aria-pressed="${!!o.on}"><img src="${pic}" alt="" draggable="false">${o.tag||''}<span><b>${esc(t)}</b><small>${d}</small></span></button>`;
+/* show the right hotel for this step */
+function sync(){const ex=stage!='build'&&!placed(own).length,w=world.id!=own.place||!world.g;if(ex){if(!S||S===own||S.type!=own.type||S.place!=own.place)S=demo(own.type,own.place);S.name=own.name}else S=own;if(w)world.build(own.place);light();rebuild();if(ex)npcWant=6;else guestsIn();npcSpeed=1}
+function go(st){if(st==stage)return;const was=stage;show(st);if(st=='build'){sync();setTab(tab)}else{const y=S;sync();if(was=='build'||y!==S&&!WORK.includes(was))vk='';setCut(false);if(vk!='hero')view('hero');plan()}save()}
+function plan(){const a=stage=='plan1',y=body.dataset.s==stage?body.scrollTop:0;body.dataset.s=stage;body.className='pscroll big';
+ body.innerHTML=a?`<h2 class="lab">Kind of hotel</h2><div class="cards">${Object.entries(TYPES).map(([k,T])=>card(k,PIC['t:'+k],T.n,`<span class="st" style="padding:0" role="img" aria-label="${T.tier} stars">${'★'.repeat(T.tier)}</span> ${num(T.budget)} coins to start`,{on:own.type==k})).join('')}</div>`:`<h2 class="lab">Where in the world?</h2><div class="cards">${Object.entries(PLACES).map(([k,L])=>card(k,PIC['p:'+k],L.n,L.d,{on:own.place==k})).join('')}</div>`;
+ body.scrollTop=y;body.onclick=e=>{const b=e.target.closest('.cd');if(!b)return;const id=b.dataset.id;if(id==(a?own.type:own.place))return;sfx('pop');mark();if(a){const[n,lost]=convert(own,id);own=n;if(lost)toast(`${lost} thing${lost>1?'s':''} did not fit, so you got the coins back.`)}else own.place=id;sync();view('hero');plan();save()};footer()}
+function footer(){const L=PLACES[own.place],T=TYPES[own.type],r=rate(own);topBar(r);
+ if(stage!='build'&&!r.rooms){foot.innerHTML=`<p class="tip"><b>${stage=='plan1'?T.n:L.n}</b> ${stage=='plan1'?T.d:`Guests here love ${L.love.map(l=>LOVE[l]).join(' and ')}.`}</p><button class="go" id="next">Start building</button>`;$('next').onclick=()=>{sfx('bell');go('build')};return}
+ const q=stage=='plan2'?[L.n,`Guests here love ${L.love.map(l=>LOVE[l]).join(' and ')}.`]:stage=='plan1'?[T.n,T.d]:tip(own);
+ foot.innerHTML=`<div class="tipr"><p class="tip" aria-live="polite"><b>${q[0]}</b> ${q[1]}</p>${q[2]?'<button class="sbtn" id="bTip">Show me</button>':''}</div><div class="gos"><button class="go two" id="bDay" ${r.rooms?'':'disabled'}>Open for a day</button><button class="go" id="bGuest" ${r.rooms?'':'disabled'}>Be a guest</button></div>`;
+ $('bDay').onclick=startDay;$('bGuest').onclick=pickGuest;if(q[2])$('bTip').onclick=()=>{sfx('pop');const ids=q[2];setTab(tabOf(ids[0]));const c=ids.map(i=>body.querySelector(`.cd[data-id=${i}]`)).filter(Boolean);c.forEach(b=>b.classList.add('hint'));c[0]?.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}}
+function buildMode(){show('build');sync();vk=vk=='cut'?'':vk;setTab(tab);save()}
+function preview(type,place){own=fresh(type,place);own.name=pick(TYPES[type].names);hist=[];S=null;vk='';show('plan1');setCut(false);sync();view('hero');plan()}
 
 let camGo=null;
-function view(k,now){const W=H.W,h=H.roofY,asp=max(.5,(innerWidth-(isPhone()?0:390))/(isPhone()?innerHeight*.5:innerHeight)),fit=(w,hh)=>max(w/asp,hh)*(isPhone()?1.05:1.28);let p,t;
+function view(k,now){vk=typeof k=='string'?k:'room';const W=H.W,h=H.roofY,asp=max(.5,(innerWidth-(isPhone()?0:390))/(isPhone()?innerHeight*.5:innerHeight)),fit=(w,hh)=>max(w/asp,hh)*(isPhone()?k=='hero'?1.4:1.72:1.28);let p,t;
  if(k=='hero'){const d=fit(W*1.02+8,h+12)+9;t=V(0,h*.45,0);p=V(-d*.5,h*.5+d*.2,d*.9)}
- else if(k=='cut'){const d=fit(W+3,h+4);t=V(0,h*.5,-3);p=V(0,h*.5+d*.1,d)}
+ else if(k=='cut'){const d=fit(W+3,h+6);t=V(0,h*.5+.6,-3);p=V(0,h*.5+d*.1,d)}
  else if(k=='yard'){const d=fit(72,30);t=V(0,0,15);p=V(0,d*.62,15+d*.85)}
  else if(k=='roof'){const d=fit(W*.95,14);t=V(0,h,-5.7);p=V(-d*.2,h+d*.5,-5+d*.8)}
  else{t=V(k.x,k.y+1.9,k.z);const d=k.w>1?17:12.5;p=V(k.x+(H.flip?-.5:.5),k.y+4,k.z+d)}
  if(p.y<2)p.y=2;if(now||calm){ctl.target.copy(t);cam.position.copy(p);camGo=null}else camGo={p,t,p0:cam.position.clone(),t0:ctl.target.clone(),u:0}}
-function setCut(v,mv){cutOn=v;if(H)H.cut.visible=!v;R.shadowMap.needsUpdate=true;$('bCut').setAttribute('aria-pressed',v);if(mv)view(v?'cut':'hero')}
-function setTab(t,keep){tab=t;if(!keep){brush=null;sel=null}document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==t));if(!keep){if(t=='rooms'||t=='inside')setCut(true,1);else if(t=='outside'){setCut(false);view('yard')}else{setCut(false);view('hero')}}body.scrollTop=0;panel()}
-const can=id=>S.free||S.coins>=item(id).cost;
+function setCut(v,mv){cutOn=v;if(H)H.cut.visible=!v;R.shadowMap.needsUpdate=true;$('bCut').textContent=v?'Outside':'Inside';if(mv)view(v?'cut':'hero');glows()}
+/* turn the hotel so that the spaces for this kind of thing can be seen */
+function reveal(k){if(k=='cell'){if(!cutOn||vk!='cut'&&vk!='room')setCut(true,1)}else{const v=k=='roof'?'roof':'yard';if(cutOn)setCut(false);if(vk!=v)view(v)}}
+const KINDS={rooms:'cell',inside:'cell',outside:'plot',roof:'roof'},SETS={rooms:[ROOMS,'Guest rooms'],inside:[HALLS,'Food and fun inside'],outside:[OUT,'In the garden'],roof:[ROOF,'On the roof']},tabOf=id=>ROOMS[id]?'rooms':HALLS[id]?'inside':OUT[id]?'outside':'roof';
+function setTab(t){const k=KINDS[t];if(tab!=t)body.scrollTop=0;tab=t;hold=sel=null;if(spot&&spot.at!=k)spot=null;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==t));if(k)reveal(k);else{setCut(false);if(vk!='hero')view('hero')}panel()}
+/* what fits where: s is one space, from is the thing that would move out first */
+const less=from=>{if(!from)return own;const c=structuredClone(own);takeAt(c,from);return c};
+const can=(id,from)=>own.free||own.coins+(from?item(from.id).cost:0)>=item(id).cost;
+function fit(id,s,from){if(!s||kind(id)!=s.at)return null;const L=slots(less(from),id);if(s.at!='cell')return L.find(q=>q.i==s.i)||null;const w=item(id).w,M=L.filter(q=>q.f==s.f&&q.c<=s.c&&s.c<q.c+w);return M.find(q=>q.c==s.c)||M[0]||null}
+function empties(k){const a=[];if(!k||k=='cell')own.grid.forEach((r,f)=>r.forEach((v,c)=>!v&&!isLob(own,f,c)&&a.push({at:'cell',f,c})));if(!k||k=='plot')own.plots.forEach((v,i)=>v||a.push({at:'plot',i}));if(!k||k=='roof')own.roof.forEach((v,i)=>v||a.push({at:'roof',i}));return a}
 const info=(id,D)=>ROOMS[id]?`${D.d}. Sleeps ${D.cap}.`:D.d+'.';
-function panel(){const y=body.scrollTop;body.className='pscroll';const grid=set=>`<div class="cards">${Object.entries(set).map(([id,D])=>{const n=placed(S).filter(p=>p.id==id).length;return card(id,PIC[id],D.n,info(id,D),{on:brush==id,tag:`<em class="${can(id)?'':'no'}">${num(D.cost)}</em>${n?`<i>×${n}</i>`:''}`})}).join('')}</div>`;
- if(tab=='rooms')body.innerHTML=`<h2 class="lab">Guest rooms</h2>${grid(ROOMS)}`;
- else if(tab=='inside')body.innerHTML=`<h2 class="lab">Halls for everybody</h2>${grid(HALLS)}`;
- else if(tab=='outside')body.innerHTML=`<h2 class="lab">In the garden</h2>${grid(OUT)}<h2 class="lab">On the roof</h2>${grid(ROOF)}`;
- else{const T=TYPES[S.type],sw=(a,c,k)=>`<div class="sws" data-k="${k}">${a.map(x=>`<button style="--c:${x}" data-c="${x}" aria-pressed="${x==c}" aria-label="Colour ${x}"></button>`).join('')}</div>`;
-  body.innerHTML=`<h2 class="lab">Name on the sign</h2><input type="text" id="name" maxlength="26" value="${esc(S.name)}" aria-label="Hotel name" autocomplete="off"><h2 class="lab">Size</h2><div class="step"><b>${S.floors} floor${S.floors>1?'s':''}<small>one more costs ${num(sizeCost(S,'floors'))} coins</small></b><button data-r="floors,-1" aria-label="One floor less" ${S.floors<=T.floors[0]?'disabled':''}>−</button><button data-r="floors,1" aria-label="One floor more" ${S.floors>=T.floors[2]?'disabled':''}>+</button></div><div class="step"><b>${S.cols} spaces wide<small>two more cost ${num(sizeCost(S,'cols'))} coins</small></b><button data-r="cols,-1" aria-label="Narrower" ${S.cols<=T.cols[0]?'disabled':''}>−</button><button data-r="cols,1" aria-label="Wider" ${S.cols>=T.cols[2]?'disabled':''}>+</button></div>
-  <h2 class="lab">Walls</h2>${sw(PAINTS,S.wall,'wall')}<h2 class="lab">Roof and details</h2>${sw(ACC,S.accent,'accent')}<h2 class="lab">Price for one night</h2><div class="row" id="price">${['Bargain','Fair','Fancy'].map((t,i)=>`<button class="sbtn" data-p="${i}" aria-pressed="${S.price==i}">${t}</button>`).join('')}</div>
-  <h2 class="lab">Coins</h2><div class="row"><button class="sbtn" id="free" aria-pressed="${S.free}">Endless coins</button><button class="sbtn red" id="newh">Start a new hotel</button></div>${S.book.length?`<h2 class="lab">Guest book</h2><div class="book">${S.book.slice(-24).map(b=>`<span title="${esc(nm(b.c))}: ${b.st} stars">${fb(b.c)}</span>`).join('')}</div>`:''}`;
-  $('name').oninput=e=>{S.name=e.target.value.trim()||TYPES[S.type].names[0];clearTimeout(nameT);nameT=setTimeout(()=>{rebuild();save()},350)};$('free').onclick=()=>{S.free=!S.free;if(!S.free)S.coins=max(S.coins,0);sfx('coin');panel()};$('newh').onclick=()=>ask('Start a new hotel?','Your hotel and its guest book will be packed away for good.','Yes, start again','Keep my hotel',()=>{const p=S.place;preview(S.type,p);plan1()})}
+function panel(){const y=body.scrollTop;body.dataset.s='build';body.className='pscroll';
+ if(SETS[tab]){const[set,h]=SETS[tab],from=spot?.from,all=Object.entries(set),L=spot?all.filter(([id])=>fit(id,spot,from)):all;
+  body.innerHTML=(spot?`<div class="ask"><h2 class="lab">${from?`Swap the ${item(from.id).n.toLowerCase()} for…`:'What goes here?'}</h2><button class="sbtn" id="noS">Cancel</button></div>`:`<h2 class="lab">${h}</h2>`)+`<div class="cards">${L.map(([id,D])=>{const n=placed(own).filter(p=>p.id==id).length;return card(id,PIC[id],D.n,info(id,D),{on:hold?.id==id&&!hold.from,tag:`<em class="${can(id,from)?'':'no'}">${num(D.cost)}</em>${n?`<i>×${n}</i>`:''}`})}).join('')}</div>${L.length<all.length?'<p class="note">Bigger rooms need two empty spaces side by side.</p>':''}`;
+  if(spot)$('noS').onclick=()=>{spot=null;sfx('pop');panel()}}
+ else{const T=TYPES[own.type],sw=(a,c,k)=>`<div class="sws" data-k="${k}">${a.map(x=>`<button style="--c:${x}" data-c="${x}" aria-pressed="${x==c}" aria-label="Colour ${x}"></button>`).join('')}</div>`;
+  body.innerHTML=`<h2 class="lab">Name on the sign</h2><input type="text" id="name" maxlength="26" value="${esc(own.name)}" aria-label="Hotel name" autocomplete="off"><h2 class="lab">Walls</h2>${sw(PAINTS,own.wall,'wall')}<h2 class="lab">Roof and details</h2>${sw(ACC,own.accent,'accent')}<h2 class="lab">Size</h2><div class="step"><b>${own.floors} floor${own.floors>1?'s':''}<small>one more costs ${num(sizeCost(own,'floors'))} coins</small></b><button data-r="floors,-1" aria-label="One floor less" ${own.floors<=T.floors[0]?'disabled':''}>−</button><button data-r="floors,1" aria-label="One floor more" ${own.floors>=T.floors[2]?'disabled':''}>+</button></div><div class="step"><b>${own.cols} spaces wide<small>two more cost ${num(sizeCost(own,'cols'))} coins</small></b><button data-r="cols,-1" aria-label="Narrower" ${own.cols<=T.cols[0]?'disabled':''}>−</button><button data-r="cols,1" aria-label="Wider" ${own.cols>=T.cols[2]?'disabled':''}>+</button></div>
+  <h2 class="lab">Price for one night</h2><div class="row" id="price">${['Bargain','Fair','Fancy'].map((t,i)=>`<button class="sbtn" data-p="${i}" aria-pressed="${own.price==i}">${t}</button>`).join('')}</div>
+  <h2 class="lab">Coins</h2><div class="row"><button class="sbtn" id="free" aria-pressed="${own.free}">Endless coins</button><button class="sbtn red" id="newh">Start a new hotel</button></div>${own.book.length?`<h2 class="lab">Guest book</h2><div class="book">${own.book.slice(-24).map(b=>`<span title="${esc(nm(b.c))}: ${b.st} stars">${fb(b.c)}</span>`).join('')}</div>`:''}`;
+  $('name').oninput=e=>{own.name=e.target.value.trim()||TYPES[own.type].names[0];clearTimeout(nameT);nameT=setTimeout(()=>{if(stage=='build')rebuild();save()},350)};$('free').onclick=()=>{own.free=!own.free;if(!own.free)own.coins=max(own.coins,0);sfx('coin');panel();save()};$('newh').onclick=()=>ask('Start a new hotel?','Your hotel and its guest book will be packed away for good.','Yes, start again','Keep my hotel',()=>{tab='rooms';preview(own.type,own.place);save()})}
  body.scrollTop=y;
- body.onclick=e=>{const c=e.target.closest('.cd'),r=e.target.closest('[data-r]'),w=e.target.closest('.sws button'),p=e.target.closest('[data-p]');
-  if(c)choose(c.dataset.id);if(r){const[a,b]=r.dataset.r.split(',');const m=resize(S,a,+b);if(m)toast(m);else{sfx('build');rebuild();view('hero');panel();save()}}if(w){S[w.parentNode.dataset.k]=w.dataset.c;sfx('pop');rebuild();panel();save()}if(p){S.price=+p.dataset.p;sfx('pop');panel();save()}};
- const q=tip(S),r=rate(S);foot.innerHTML=`<p class="tip" aria-live="polite"><b>${q[0]}</b> ${q[1]}</p><div class="gos"><button class="go two" id="bDay" ${r.rooms?'':'disabled'}>Open for a day</button><button class="go" id="bGuest" ${r.rooms?'':'disabled'}>Be a guest</button></div>`;$('bDay').onclick=startDay;$('bGuest').onclick=pickGuest;topBar(r);bar()}
+ body.onclick=e=>{if(noClick)return;const c=e.target.closest('.cd'),r=e.target.closest('[data-r]'),w=e.target.closest('.sws button'),p=e.target.closest('[data-p]');
+  if(c)choose(c.dataset.id);if(r){const[a,b]=r.dataset.r.split(',');grow(a,+b)}if(w){mark();own[w.parentNode.dataset.k]=w.dataset.c;sfx('pop');rebuild();panel();save()}if(p){mark();own.price=+p.dataset.p;sfx('pop');panel();save()}};
+ footer();bar()}
 let nameT=0;
-function topBar(r=rate(S)){$('tCoins').textContent=S.free?'∞':num(S.coins);$('tStars').innerHTML=r.rooms?stars(r.stars):'no rooms yet';$('tBeds').textContent=r.cap}
-function choose(id){if(brush==id){brush=null;bar();panel();glows();return}brush=id;sel=null;sfx('pop');const k=kind(id);if(k=='cell'){if(!cutOn)setCut(true,1);else if(camGo==null&&cam.position.z<20)view('cut')}else{setCut(false);view(k=='roof'?'roof':'yard')}panel()}
-function bar(){const b=$('bar'),t=$('barT'),q=$('barB');q.innerHTML='';const add=(x,f,c='')=>{const e=document.createElement('button');e.className='sbtn '+c;e.textContent=x;e.onclick=f;q.append(e)};
- if(brush){const D=item(brush),n=slots(S,brush).length;b.classList.remove('hidden');t.innerHTML=`<b>${D.n}</b> ${!can(brush)?'Not enough coins yet. Open for a day to earn some.':n?'Tap a glowing space.':'No space left. Remove something or make the hotel bigger.'}`;if(n&&can(brush))add('Place it for me',()=>{place(brush,slots(S,brush)[0])});add('Done',()=>{brush=null;panel();glows()})}
- else if(sel){const D=item(sel.id);b.classList.remove('hidden');t.innerHTML=`<b>${D.n}${sel.at=='cell'&&ROOMS[sel.id]?' '+roomNo(S,sel.f,sel.c):''}</b> ${info(sel.id,D)}`;if(sel.at=='cell')add('Look closer',()=>{setCut(true);view({x:colX(S,sel.c)+(D.w-1)*CW/2,y:H.fy(sel.f),z:H.flip?-7.4:-4,w:D.w})});add(`Remove, +${num(D.cost)}`,()=>{takeAt(S,sel);sel=null;sfx('remove');rebuild();panel();glows();save()},'red');add('Close',()=>{sel=null;bar();glows()})}
- else if(S.grid.some((r,f)=>r.some((v,c)=>!v&&!isLob(S,f,c)))&&(tab=='rooms'||tab=='inside')){b.classList.remove('hidden');t.innerHTML='<b>In a hurry?</b> Pick a card, or let me fill the empty spaces.';add('Fill it for me',()=>{const n=autofill(S);if(!n)return toast('Not enough coins. Open for a day to earn some.');sfx('build');rebuild();npcWant=min(8,ceilN(placed(S).filter(p=>ROOMS[p.id]).length));panel();save()})}
- else b.classList.add('hidden');glows()}
-function place(id,s){if(!s)return;if(!can(id)){toast('Not enough coins yet. Open for a day to earn some.');return}putAt(S,id,s);sfx('build');rebuild();npcWant=min(8,ceilN(placed(S).filter(p=>ROOMS[p.id]).length));const b=boxOf(s,id),c=b.getCenter(V());puff('✨',c,5,{w:5,y:0,z:1.3});if(!slots(S,id).length)brush=null;panel();save()}
-/* glowing spaces */
+function topBar(r=rate(own)){$('tCoins').textContent=own.free?'∞':num(own.coins);$('tStars').innerHTML=r.rooms?stars(r.stars):'–';$('tBeds').textContent=r.cap;$('bUndo').disabled=!hist.length}
+/* undo */
+function mark(){hist.push(JSON.stringify(own));if(hist.length>40)hist.shift();$('bUndo').disabled=false}
+function undo(){if(!hist.length||!WORK.includes(stage)||drag||open())return;const o=JSON.parse(hist.pop());if(o.type==own.type)o.name=own.name;const size=o.cols!=own.cols||o.floors!=own.floors||o.type!=own.type;own=o;hold=spot=sel=null;sfx('remove');sync();if(size&&(vk=='cut'||vk=='hero'||vk=='roof'))view(vk);stage=='build'?panel():plan();save()}
+$('bUndo').onclick=undo;
+function grow(a,d){const was=JSON.stringify(own),m=resize(own,a,d);if(m){toast(m);return}hist.push(was);hold=spot=sel=null;sfx('build');rebuild();view(KINDS[tab]=='cell'?'cut':'hero');panel();save()}
+$('addF').onclick=()=>grow('floors',1);$('addW').onclick=()=>grow('cols',1);
+
+function choose(id){if(spot){const f=fit(id,spot,spot.from);place(id,f,spot.from);return}if(hold?.id==id&&!hold.from){hold=null;panel();return}if(!can(id)){toast('Not enough coins yet. Open for a day to earn some.');sfx('remove');return}hold={id};sel=null;sfx('pop');reveal(kind(id));panel()}
+function bar(){const b=$('bar'),t=$('barT'),q=$('barB');q.innerHTML='';b.classList.remove('hidden');const add=(x,f,c='')=>{const e=document.createElement('button');e.className='sbtn '+c;e.textContent=x;e.onclick=f;q.append(e)},k=KINDS[tab];
+ if(hold){const D=item(hold.id),L=slots(less(hold.from),hold.id);t.innerHTML=`<b>${D.n}</b> ${!L.length?'No space left. Remove something or make the hotel bigger.':drag?'Drop it on a glowing space.':hold.from?'Tap its new space.':'Tap a glowing space to put it there.'}`;if(!drag){if(L.length&&!hold.from)add('Place it for me',()=>place(hold.id,slots(own,hold.id)[0]));add(hold.from?'Cancel':'Done',()=>{hold=null;sfx('pop');panel()})}}
+ else if(!spot&&!sel&&k&&empties(k).length&&(k=='cell'||!placed(own).some(p=>p.at==k))){t.innerHTML='<b>Tap a + to fill a space</b> Or drag a card onto the hotel.';if(k=='cell')add('Fill it for me',()=>{mark();const n=autofill(own);if(!n){hist.pop();return toast('Not enough coins. Open for a day to earn some.')}sfx('build');rebuild();guestsIn();panel();save()})}
+ else b.classList.add('hidden');glows();overlay()}
+function place(id,s,from){if(!s)return;if(!can(id,from)){toast('Not enough coins yet. Open for a day to earn some.');return}mark();if(from)takeAt(own,from);putAt(own,id,s);sfx('build');rebuild();guestsIn();const c=boxOf(s,id).getCenter(V());puff('✨',c,5,{w:5,y:0,z:1.3});if(from||spot)hold=null;spot=sel=null;if(hold&&(!slots(own,hold.id).length||!can(hold.id)))hold=null;panel();save()}
+function remove(p){mark();toast(`You got ${num(item(p.id).cost)} coins back.`);takeAt(own,p);sel=null;sfx('remove');rebuild();guestsIn();panel();save()}
+
+/* ---------- spaces you can tap ---------- */
 const gM=new THREE.MeshBasicMaterial({color:'#FFD24A',transparent:true,opacity:.4,depthWrite:false}),gE=new THREE.LineBasicMaterial({color:'#FFFFFF'}),gS=new THREE.MeshBasicMaterial({color:'#4FE0FF',transparent:true,opacity:.25,depthWrite:false});
-function boxOf(s,id){const w=s.at=='cell'?ALLCELL[id].w:1;if(s.at=='cell'){const x=colX(S,s.c)-4,y=H.fy(s.f),z=H.flip?-DEP:-8;return new THREE.Box3(V(x+.1,y+.05,z+.1),V(x+w*8-.1,y+3.85,z+8))}if(s.at=='plot'){const[x,z]=PLOT[s.i];return new THREE.Box3(V(x-8.3,.02,z-7.3),V(x+8.3,1.1,z+7.3))}const x=roofX(S,s.i);return new THREE.Box3(V(x-5.4,H.roofY+.05,-10.2),V(x+5.4,H.roofY+1.2,-.7))}
-function glows(){for(const g of glow){scene.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}glow=[];if(stage!='build')return;const add=(b,m)=>{const s=b.getSize(V()),g=new THREE.Group(),q=new THREE.BoxGeometry(s.x,s.y,s.z);g.add(new THREE.Mesh(q,m),new THREE.LineSegments(new THREE.EdgesGeometry(q),gE));b.getCenter(g.position);g.renderOrder=4;scene.add(g);glow.push(g)};if(brush&&can(brush))for(const s of slots(S,brush))add(boxOf(s,brush),gM);if(sel)add(boxOf(sel,sel.id),gS)}
-/* taps */
-let dn=null;canvas.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()];camGo=null});
-canvas.addEventListener('pointerup',e=>{if(!dn||stage!='build')return;const d=hypot(e.clientX-dn[0],e.clientY-dn[1]),q=dn;dn=null;if(d>9||performance.now()-q[2]>600)return;const rc=new THREE.Raycaster;rc.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const hit=L=>{let best=null,bd=1e9;for(const[s,b]of L){const p=rc.ray.intersectBox(b,V());if(p){const d=p.distanceTo(cam.position);if(d<bd){bd=d;best=s}}}return best};
- if(brush){const s=hit(slots(S,brush).map(s=>[s,boxOf(s,brush)]));if(s)place(brush,s);else toast(slots(S,brush).length?'Tap one of the glowing spaces.':'No space left for that.')}
- else{const s=hit(placed(S).map(p=>[p,boxOf(p,p.id)]));sel=s;if(s)sfx('pop');bar()}});
+const plusM=(()=>{const tx=(c,o)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return new(o||THREE.MeshBasicMaterial)({map:t,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false})},mk=(w,h,a,b)=>{const c=document.createElement('canvas'),k=256/w;c.width=256;c.height=Math.round(h*k);const g=c.getContext('2d'),W=256,T=c.height;if(b!='dot'){g.fillStyle=a?'rgba(255,210,74,.62)':'rgba(255,250,238,.5)';g.beginPath();g.roundRect(7,7,W-14,T-14,20);g.fill();g.lineWidth=7;g.strokeStyle=a?'#FFFFFF':'#17323C';g.setLineDash([20,13]);g.stroke();g.setLineDash([])}if(!b){/* frame only: the plus stands up as a sprite */return tx(c)}const r=b=='dot'?W*.44:min(W,T)*.27;g.fillStyle=a?'#17323C':'#F2C24B';g.strokeStyle='#17323C';g.lineWidth=6;g.beginPath();g.arc(W/2,T/2,r,0,7);g.fill();g.stroke();g.strokeStyle=a?'#F2C24B':'#17323C';g.lineWidth=r*.27;g.lineCap='round';g.beginPath();g.moveTo(W/2-r*.5,T/2);g.lineTo(W/2+r*.5,T/2);g.moveTo(W/2,T/2-r*.5);g.lineTo(W/2,T/2+r*.5);g.stroke();return tx(c,b=='dot'&&THREE.SpriteMaterial)},o={dot:[mk(1,1,0,'dot'),mk(1,1,1,'dot')]};for(const[k,w,h]of[['cell',7.5,3.6],['plot',15.6,13.6],['roof',10.4,9]])o[k]={g:new THREE.PlaneGeometry(w,h),m:[mk(w,h,0,k=='cell'),mk(w,h,1,k=='cell')]};return o})();
+function boxOf(s,id){const w=s.at=='cell'&&id?ALLCELL[id].w:1;if(s.at=='cell'){const x=colX(own,s.c)-4,y=H.fy(s.f),z=H.flip?-DEP:-8;return new THREE.Box3(V(x+.1,y+.05,z+.1),V(x+w*8-.1,y+3.85,z+8))}if(s.at=='plot'){const[x,z]=PLOT[s.i];return new THREE.Box3(V(x-8.3,.02,z-7.3),V(x+8.3,1.1,z+7.3))}const x=roofX(own,s.i);return new THREE.Box3(V(x-5.4,H.roofY+.05,-10.2),V(x+5.4,H.roofY+1.2,-.7))}
+let glow=[],hov=null,hovK='';
+const glowBox=(b,m)=>{const s=b.getSize(V()),g=new THREE.Group(),q=new THREE.BoxGeometry(s.x,s.y,s.z);g.add(new THREE.Mesh(q,m),new THREE.LineSegments(new THREE.EdgesGeometry(q),gE));b.getCenter(g.position);g.traverse(o=>o.renderOrder=6);scene.add(g);return g},dropBox=g=>{scene.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())};
+function glows(){for(const g of glow)g.isMesh||g.isSprite?scene.remove(g):dropBox(g);glow=[];hover(null);if(stage!='build'||!H)return;const k=hold?kind(hold.id):KINDS[tab];let L=empties(k);if(k=='cell'&&!cutOn||!k)L=[];if(hold){if(hold.from)L=empties(k).concat(cellsOf(hold.from));L=L.filter(s=>fit(hold.id,s,hold.from))}
+ for(const s of L){const P=plusM[s.at],b=boxOf(s),m=new THREE.Mesh(P.g,P.m[hold?1:0]);b.getCenter(m.position);if(s.at=='cell')m.position.z=b.max.z+.05;else{m.rotation.x=-PI/2;m.position.y=b.min.y+.12}m.renderOrder=5;scene.add(m);glow.push(m);if(s.at!='cell'){const q=new THREE.Sprite(plusM.dot[hold?1:0]);q.scale.setScalar(s.at=='plot'?5:3.8);q.position.copy(m.position);q.position.y+=1;q.renderOrder=7;scene.add(q);glow.push(q)}}
+ if(spot)glow.push(glowBox(spot.from?boxOf(spot.from,spot.from.id):boxOf(spot),gM));const q=sel||hold?.from;if(q)glow.push(glowBox(boxOf(q,q.id),gS))}
+const cellsOf=p=>p.at=='cell'?Array.from({length:item(p.id).w},(_,i)=>({at:'cell',f:p.f,c:p.c+i})):[p];
+function hover(b,key=''){if(key==hovK&&(b?hov:!hov))return;if(hov)dropBox(hov);hov=b?glowBox(b,gM):null;hovK=key}
+/* what is under the finger */
+const rc=new THREE.Raycaster,pt=new THREE.Vector2;
+function under(x,y){const v=cam.view;if(x<0||y<0||x>innerWidth||y>innerHeight)return null;pt.set(x/innerWidth*2-1,1-y/innerHeight*2);rc.setFromCamera(pt,cam);let best=null,bd=1e9;const k=hold&&kind(hold.id),try1=(s,b)=>{const p=rc.ray.intersectBox(b,V());if(!p)return;const d=p.distanceTo(cam.position);if(d<bd){bd=d;best=s}};
+ if(hold){const L=empties(k).concat(hold.from?cellsOf(hold.from):[]);for(const s of L)if(k!='cell'||cutOn)try1(s,boxOf(s));const s=best&&fit(hold.id,best,hold.from);return s?{slot:s}:null}
+ for(const s of empties())if(s.at!='cell'||cutOn)try1({space:s},boxOf(s));for(const p of placed(own))try1({thing:p},boxOf(p,p.id));return best}
+function hoverAt(x,y){const u=under(x,y),b=u&&(u.slot?boxOf(u.slot,hold.id):u.space?boxOf(u.space):null),s=u&&(u.slot||u.space);hover(b,b?s.at+(s.f??'')+','+(s.c??s.i):'');canvas.style.cursor=u?'pointer':'';return u}
+let dn=null;canvas.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()];camGo=null;if(stage=='build'&&sel&&!hold&&!e.button){const u=under(e.clientX,e.clientY)?.thing;if(u&&u.at==sel.at&&u.f==sel.f&&u.c==sel.c&&u.i==sel.i){cand={id:sel.id,from:sel,x:e.clientX,y:e.clientY,pid:e.pointerId,now:1};ctl.enabled=false}}});
+canvas.addEventListener('pointermove',e=>{if(stage=='build'&&e.pointerType=='mouse'&&!e.buttons&&!drag)hoverAt(e.clientX,e.clientY)});canvas.addEventListener('pointerleave',()=>drag||hover(null));
+canvas.addEventListener('pointerup',e=>{if(!dn||stage!='build'||drag)return;const d=hypot(e.clientX-dn[0],e.clientY-dn[1]),q=dn;dn=null;if(d>9||performance.now()-q[2]>600)return;const u=under(e.clientX,e.clientY);
+ if(hold){if(u)place(hold.id,u.slot,hold.from);else{hold=null;panel()}return}
+ const was=sel||spot;sel=spot=null;if(u?.space){spot=u.space;sfx('pop');const k=KINDS[tab];if(k!=spot.at){setTab(spot.at=='cell'?'rooms':spot.at=='plot'?'outside':'roof')}else{body.scrollTop=0;panel()}}else if(u?.thing){sel=u.thing;sfx('pop');panel()}else if(was)panel()});
+/* ---------- drag a card, or a room you picked, onto the hotel ---------- */
+let cand=null,drag=null,noClick=false;
+body.addEventListener('pointerdown',e=>{const c=e.target.closest('.cd');if(stage!='build'||!c||e.button||drag)return;const k=cand={id:c.dataset.id,x:e.clientX,y:e.clientY,pid:e.pointerId,touch:e.pointerType!='mouse'};if(k.touch)k.h=setTimeout(()=>cand==k&&lift(k.x,k.y),280)});
+body.addEventListener('contextmenu',e=>{if(e.target.closest('.cd'))e.preventDefault()});
+body.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+function lift(x,y){const k=cand;cand=null;clearTimeout(k.h);if(!can(k.id,k.from)){toast('Not enough coins yet. Open for a day to earn some.');ctl.enabled=true;return}drag=k;hold={id:k.id,from:k.from};spot=sel=null;sfx('pop');ctl.enabled=false;reveal(kind(k.id));const g=$('ghost');g.src=PIC[k.id];g.classList.remove('hidden');bar();carry(x,y)}
+const overPanel=(x,y)=>{const r=$('panel').getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom};
+function carry(x,y){drag.u=overPanel(x,y)?null:hoverAt(x,y);if(!drag.u)hover(null);$('ghost').style.transform=`translate(${x}px,${y}px) translate(-50%,${drag.touch?'-108%':'-50%'}) scale(${drag.u?.8:1})`}
+addEventListener('pointermove',e=>{if(drag){if(e.pointerId==drag.pid)carry(e.clientX,e.clientY);return}if(!cand||e.pointerId!=cand.pid)return;const dx=e.clientX-cand.x,dy=e.clientY-cand.y,d=hypot(dx,dy);if(cand.touch){if(abs(dx)>12&&abs(dx)>abs(dy)*1.4)lift(e.clientX,e.clientY);else if(d>10){clearTimeout(cand.h);cand=null}}else if(d>8)lift(e.clientX,e.clientY)});
+function letGo(e,ok){if(cand&&e.pointerId==cand.pid){clearTimeout(cand.h);cand=null;ctl.enabled=stage!='guest'}if(!drag||e.pointerId!=drag.pid)return;const k=drag,u=ok&&drag.u;drag=null;dn=null;$('ghost').classList.add('hidden');ctl.enabled=true;noClick=true;setTimeout(()=>noClick=false,60);if(u)place(k.id,u.slot,k.from);hold=null;panel()}
+addEventListener('pointerup',e=>letGo(e,1));addEventListener('pointercancel',e=>letGo(e,0));
+addEventListener('keydown',e=>{if(!WORK.includes(stage)||open()||/INPUT/.test(e.target.tagName))return;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()=='z'){e.preventDefault();undo()}if(e.key=='Escape'&&(hold||spot||sel)&&!drag){hold=spot=sel=null;panel()}});
+/* ---------- buttons that float beside the hotel ---------- */
+let popK='';
+function overlay(){const B=stage=='build'&&H,pop=$('pop'),F=$('addF'),W=$('addW'),T=B&&TYPES[own.type],free=B&&KINDS[tab]=='cell'&&cutOn&&vk=='cut'&&!hold&&!spot&&!sel&&!camGo;
+ const a=isPhone()?{l:6,r:innerWidth-6,t:62,b:innerHeight*.5-8}:{l:$('panel').offsetWidth+24,r:innerWidth-12,t:70,b:innerHeight-14},put=(e,p,ay)=>{p.project(cam);const w=e.offsetWidth,h=e.offsetHeight,x=clamp((p.x+1)/2*innerWidth-w/2,a.l,max(a.l,a.r-w)),y=clamp((1-p.y)/2*innerHeight-h*ay,a.t,max(a.t,a.b-h));e.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`};
+ if(B)cam.updateMatrixWorld();
+ const f=free&&own.floors<T.floors[2],w=free&&own.cols<T.cols[2];F.classList.toggle('hidden',!f);W.classList.toggle('hidden',!w);if(f){const t='+ Floor  '+num(sizeCost(own,'floors'));if(F.textContent!=t)F.textContent=t;put(F,V(w?-H.W*.3:0,H.roofY+1.6,-3),1)}if(w){const t='+ Wider  '+num(sizeCost(own,'cols'));if(W.textContent!=t)W.textContent=t;put(W,V(f?H.W*.3:0,H.roofY+1.6,-3),1)}
+ const k=B&&sel?[sel.id,sel.f,sel.c,sel.i,own.coins].join():'';if(k!=popK){popK=k;pop.classList.toggle('hidden',!k);if(k){const p=sel,D=item(p.id),c=p.at=='cell';pop.innerHTML=`<b>${D.n}${c&&ROOMS[p.id]?' '+roomNo(own,p.f,p.c):''}</b><div><button data-a="move">Move</button><button data-a="swap">Swap</button>${c?'<button data-a="look">Zoom in</button>':''}<button data-a="gone" class="red">Remove</button></div>`}}
+ if(k){const b=boxOf(sel,sel.id),c=b.getCenter(V());put(pop,V(c.x,b.max.y+.3,b.max.z),1)}}
+$('pop').onclick=e=>{const a=e.target.closest('button')?.dataset.a,p=sel;if(!a||!p)return;if(a=='gone')return remove(p);sfx('pop');if(a=='move'){hold={id:p.id,from:p};sel=null;reveal(p.at);panel()}if(a=='swap'){sel=null;spot={...p,from:p};const t=tabOf(p.id);if(t!=tab)setTab(t);else{body.scrollTop=0;panel()}}if(a=='look'){sel=null;setCut(true);view({x:colX(own,p.c)+(item(p.id).w-1)*CW/2,y:H.fy(p.f),z:H.flip?-7.4:-4,w:item(p.id).w});bar()}};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{sfx('pop');setTab(b.dataset.tab)});
-$('bCut').onclick=()=>{sfx('pop');setCut(!cutOn,1)};
+$('steps').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{sfx('pop');go(WORK[i])});
+$('bCut').onclick=()=>{sfx('pop');setCut(!cutOn,1);if(stage=='build')bar()};
 document.querySelectorAll('.btod').forEach(b=>b.onclick=()=>{sfx('pop');setTod((todGo+1)%3)});
 document.querySelectorAll('.bmute').forEach(b=>b.onclick=()=>{opt.mute=!opt.mute;setMute(opt.mute);muteLab();save()});
-const muteLab=()=>document.querySelectorAll('.bmute').forEach(b=>b.textContent=opt.mute?'Sound off':'Sound on');
+const muteLab=()=>document.querySelectorAll('.bmute').forEach(b=>b.textContent=opt.mute?'Muted':'Sound');
 
 /* ================= Dialogs ================= */
 let lastF=null,mClose=null;
@@ -216,7 +271,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));async function fade(f){$('fade')
 
 /* ================= Open for a day ================= */
 let day=null;
-function startDay(){if(!rate(S).rooms)return;show('day');brush=sel=null;glows();setCut(true);view('cut');setTod(0,1);resetNpcs();npcWant=min(18,6+rate(S).cap);npcSpeed=3.2;day={t:0,d:13};sfx('bell');toast('The doors are open!');
+function startDay(){if(!rate(S).rooms)return;show('day');setCut(true);view('cut');hist=[];setTod(0,1);resetNpcs();npcWant=min(18,6+rate(S).cap);npcSpeed=3.2;day={t:0,d:13};sfx('bell');toast('The doors are open!');
  const b=$('bar');b.classList.remove('hidden');$('barT').innerHTML='<b>Open for business</b> Guests are arriving.';$('barB').innerHTML='<button class="sbtn">Skip to the evening</button>';$('barB').firstChild.onclick=()=>day&&(day.t=day.d)}
 function tickDay(dt){if(!day)return;day.t+=dt;const u=day.t/day.d;if(u>.45&&todGo==0)setTod(1);if(u>.72&&todGo==1)setTod(2);if(u>=1){day=null;endDay()}}
 function endDay(){const r=runDay(S,CREW);sfx(r.profit>0?'win':'sad');npcSpeed=1;save();$('bar').classList.add('hidden');
@@ -233,20 +288,26 @@ const RIDE={taxi:'taxi',sleigh:'sleigh',jeep:'jeep',sub:'submarine',rover:'moon 
 /* ================= Guest mode ================= */
 let G=null;const P={b:null,pos:V(),v:V(),yaw:0,cy:0,cp:.3,dist:8.5,gr:true,swim:null,eyes:false,dragT:-9,act:null,auto:null,f:0,trail:[],hopT:0,vis:1};
 const keys={},stick={x:0,y:0};
-function arrive(){$('toast').style.opacity=0;glows();fade(()=>{show('guest');setCut(false);setTod(0,1);npcWant=min(14,4+placed(S).length>>0);npcSpeed=1;resetNpcs();for(let i=0;i<npcWant;i++)addNpc();
+function arrive(){$('toast').style.opacity=0;hist=[];fade(()=>{show('guest');setCut(false);setTod(0,1);npcWant=min(14,4+placed(S).length>>0);npcSpeed=1;resetNpcs();for(let i=0;i<npcWant;i++)addNpc();
  G=null;G={who:opt.who,trip:opt.trip,step:'in',met:{food:.25,fun:.2,calm:.35,wow:.1},wish:TRIPS[opt.trip][2].map(k=>({k,ok:false,no:!H.spots.some(s=>fits(s,k))})),room:null,slept:false,tried:new Set,seen:false,start:clock};
  P.b=makeBall(G.who);P.kids=G.trip=='family'?[makeBall(G.who,.55),makeBall(G.who,.48)]:[];P.hat=null;P.case=wear('case');P.ring=wear('ring');P.ring.visible=false;P.cap=wear('night');P.cap.visible=false;P.b.userData.body.add(P.ring,P.cap);if(PLACES[S.place].space||PLACES[S.place].wet){P.dome=wear('dome');P.b.userData.body.add(P.dome)}else P.dome=null;scene.add(P.b,P.case,...P.kids);
  P.pos.set(2,0,40);P.v.set(0,0,0);P.yaw=PI;P.cy=.55;P.cp=.28;P.dist=8.5;P.act=P.auto=null;P.trail=[];P.swim=null;P.eyes=false;$('bEyes').setAttribute('aria-pressed',false);P.b.visible=false;P.case.visible=false;P.kids.forEach(k=>k.visible=false);
- const c=vehicle(PLACES[S.place].ride);scene.add(c);G.car=c;G.carT=0;cam.position.set(3.5,4.6,30);stay();sfx('car')})}
+ const c=vehicle(PLACES[S.place].ride);scene.add(c);G.car=c;G.carT=0;cam.position.set(3.5,4.6,30);list.quiet=false;list.msg='';stay();setList(true,8);sfx('car')})}
 const fits=(s,k)=>{const a=ACTS[spotAct(s)];return a&&a.g.includes(k)&&(!(s.loc=='cell'&&ROOMS[s.id])||(G&&G.room?mine(s):s.act=='view'))};
 const myBed=()=>G.room&&H.spots.find(s=>s.act=='sleep'&&s.loc=='cell'&&s.f==G.room.f&&s.c==G.room.c);
 function todo(){const L=[],desk=H.spots.find(s=>s.act=='desk');L.push({t:'Check in at the front desk',ok:G.step!='in',go:desk});if(G.step=='in')return L;L.push({t:`Find room ${G.room.no}`,ok:G.seen,go:myBed()});
  for(const w of G.wish)L.push({t:w.no?WISH[w.k][1]:WISH[w.k][0],ok:w.ok,no:w.no,w:w.k});L.push({t:'Go to bed',ok:G.slept,go:myBed()});L.push({t:'Check out',ok:false,go:desk,lock:!G.slept});return L}
-function stay(){const L=todo(),n=L.findIndex(x=>!x.ok&&!x.no);$('stayH').innerHTML=`${fb(G.who)}<span>My stay<small>${esc(nm(G.who))}${G.room?', room '+G.room.no:''}</small></span>`;
+/* The list shows itself on arrival and after check-in, then folds away. Opening it by hand keeps it open; closing it by hand keeps it closed. */
+const list={open:true,t:0,quiet:false,msg:'',mt:0};
+function setList(o,auto){list.open=o;list.t=o&&auto?clock+(auto||6):0;$('stay').classList.toggle('min',!o);$('stayB').inert=!o;$('stayH').setAttribute('aria-expanded',o);head()}
+const peek=s=>{if(!list.quiet&&!(list.open&&!list.t))setList(true,s)};
+function head(){if(!G)return;const L=todo(),d=L.filter(x=>x.ok).length;$('stayH').innerHTML=`${fb(G.who)}<span>My list<small>${list.msg&&!list.open?esc(list.msg):list.open?esc(nm(G.who))+(G.room?', room '+G.room.no:''):G.step=='in'?'Time to check in':`${d} of ${L.filter(x=>!x.no).length} done`}</small></span><u aria-hidden="true"></u>`}
+function tickList(t){if(list.open&&list.t&&t>list.t){if($('stay').matches(':hover')||$('stayB').contains(document.activeElement))list.t=t+1.5;else setList(false)}if(list.msg&&t>list.mt){list.msg='';head()}}
+function stay(){const L=todo(),n=L.findIndex(x=>!x.ok&&!x.no),d=L.filter(x=>x.ok);if(d.length>(G.done||0)&&G.step!='in'){list.msg=`✓ Done! ${d.length} of ${L.filter(x=>!x.no).length}`;list.mt=clock+3.5}G.done=d.length;if(G.room&&!G.shown){G.shown=1;peek(7)}head();
  $('mets').innerHTML=[['food','Food','#E58A3B'],['fun','Fun','#E0559A'],['calm','Calm','#1FA79A'],['wow','Wow','#7A5CFF']].map(([k,t,c])=>`<div><div role="img" aria-label="${t} ${Math.round(G.met[k]*100)}%"><u style="width:${G.met[k]*100}%;--m:${c}"></u></div>${t}</div>`).join('');
  $('todo').innerHTML=L.map((x,i)=>`<li class="${x.ok?'ok':x.no?'no':i==n?'now':''}"><button data-i="${i}" ${x.no||x.lock||x.ok&&!x.w?'disabled':''}><i>${x.ok?'✓':x.no?'✕':''}</i>${esc(x.t)}</button></li>`).join('')}
-$('todo').onclick=e=>{const b=e.target.closest('button');if(!b||!G||P.act)return;const x=todo()[+b.dataset.i];let s=x.go;if(x.w){const L=H.spots.filter(s=>fits(s,x.w)&&!s.npc),fr=L.filter(s=>!G.tried.has(sid(s)));s=pick(fr.length?fr:L.length?L:H.spots.filter(s=>fits(s,x.w)))}if(s)walkTo(s)};
-$('stayH').onclick=()=>{const h=$('stayB').classList.toggle('hidden');$('stayH').setAttribute('aria-expanded',!h)};
+$('todo').onclick=e=>{const b=e.target.closest('button');if(!b||!G||P.act)return;const x=todo()[+b.dataset.i];let s=x.go;if(x.w){const L=H.spots.filter(s=>fits(s,x.w)&&!s.npc),fr=L.filter(s=>!G.tried.has(sid(s)));s=pick(fr.length?fr:L.length?L:H.spots.filter(s=>fits(s,x.w)))}if(s){if(list.t)setList(false);walkTo(s)}};
+$('stayH').onclick=()=>{sfx('pop');list.quiet=list.open;setList(!list.open)};
 const sid=s=>s.act+(s.id||'')+(s.f??'')+(s.i??'');
 function walkTo(s){if(G.car&&!P.b.visible)return;P.auto={r:route(H,S,P.pos,s),s};P.dragT=clock-9;P.swim=null;sfx('pop');$('keys').classList.add('hidden')}
 /* who is talking */
@@ -319,9 +380,9 @@ function guestTick(dt,t){/* arriving */
  if(G.room&&!G.seen){const w=where(H,S,P.pos);if(w.loc=='cell'&&w.f==G.room.f&&w.c==G.room.c){G.seen=true;P.look={t:0};G.met.wow=min(1,G.met.wow+.25);say('This is my room? I love it!',P.b,3.2);P.face='love';P.faceT=t+3;sfx('win');stay()}}
  near=P.act||P.auto||P.lock||open()||!G.out?null:findNear();const b=$('act'),lb=near?label(near):'';if(lb){if(b.dataset.l!=lb){b.dataset.l=lb;b.innerHTML=`<kbd>E</kbd>${esc(lb)}`}b.classList.remove('hidden')}else{b.classList.add('hidden');b.dataset.l=''}
  if(near)marker.position.set(near.x,near.y+(ROOMS[near.id]&&near.act=='sleep'?2.5:2.6)+sin(t*4)*.12,near.z);marker.visible=!!near&&!P.eyes&&hypot(near.x-P.pos.x,near.z-P.pos.z)>.9;marker.rotation.y=t*2;
- camera(dt,t);
+ camera(dt,t);tickList(t);
  const ins=where(H,S,P.pos);const inside=ins.loc=='cell'||ins.loc=='lob'||ins.loc=='lift'&&!H.flip;roomLight.intensity=lerp(roomLight.intensity,inside?16+sky.night*14:0,min(1,dt*5));roomLight.position.set(P.pos.x,P.pos.y+3.2,P.pos.z);
- if(t-G.start>14)$('keys').classList.add('hidden')}
+ if(t-G.start>9)$('keys').classList.add('hidden')}
 const marker=(()=>{const k=new Kit;k.g(new THREE.ConeGeometry(.28,.5,4),'#FFD24A',0,0,0,PI,0,0,1,1,1,'g');const m=meshes(k.done());m.visible=false;scene.add(m);return m})();
 /* ---------- camera ---------- */
 /* how far the camera can back away before it meets a wall */
@@ -347,7 +408,7 @@ canvas.addEventListener('pointermove',e=>{const q=tps.get(e.pointerId);if(!q||st
 for(const k of['pointerup','pointercancel'])canvas.addEventListener(k,e=>tps.delete(e.pointerId));
 canvas.addEventListener('wheel',e=>{if(stage=='guest'){e.preventDefault();P.dist=clamp(P.dist*(1+e.deltaY*.001),3,24)}},{passive:false});
 {const s=$('stick'),n=s.firstChild;let id=null;const mv=e=>{const r=s.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/46,y=(e.clientY-r.top-r.height/2)/46;const m=hypot(x,y);if(m>1){x/=m;y/=m}stick.x=x;stick.y=y;n.style.transform=`translate(${x*38}px,${y*38}px)`};s.onpointerdown=e=>{id=e.pointerId;s.setPointerCapture(id);mv(e);$('keys').classList.add('hidden')};s.onpointermove=e=>e.pointerId==id&&mv(e);s.onpointerup=s.onpointercancel=()=>{id=null;stick.x=stick.y=0;n.style.transform=''}}
-addEventListener('keydown',e=>{if(stage!='guest'||open()||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k.startsWith('arrow')||k==' ')e.preventDefault();if(e.repeat){return}keys[k]=1;if(k==' ')hop();if(k=='e'||k=='enter'&&e.target.tagName!='BUTTON')doAct();if(k=='c')$('bEyes').click();if(k.startsWith('arrow')||'wasd'.includes(k))setTimeout(()=>$('keys').classList.add('hidden'),2500)});
+addEventListener('keydown',e=>{if(stage!='guest'||open()||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k.startsWith('arrow')||k==' ')e.preventDefault();if(e.repeat){return}keys[k]=1;if(k==' ')hop();if(k=='e'||k=='enter'&&e.target.tagName!='BUTTON')doAct();if(k=='c')$('bEyes').click();if(k=='l')$('stayH').click();if(k.startsWith('arrow')||'wasd'.includes(k))setTimeout(()=>$('keys').classList.add('hidden'),2500)});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key==' '&&stage=='guest'&&!open()&&e.target.tagName=='BUTTON')e.preventDefault()});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 addEventListener('pointerdown',startAudio,{capture:true});addEventListener('keydown',startAudio,{capture:true});
 
@@ -356,14 +417,14 @@ let clock=0,last=0,slow=0,pause=false;
 function frame(now){requestAnimationFrame(frame);if(pause)return;const raw=now-last;last=now;tick(min(.05,raw/1000||.016));
  slow=raw>36&&raw<400?slow+1:max(0,slow-.5);if(slow>60&&dpr>.75){dpr=max(.75,dpr*.8);slow=0;if(dpr<1.01&&sky.sun.shadow.mapSize.x>1024){sky.sun.shadow.mapSize.set(1024,1024);sky.sun.shadow.map&&sky.sun.shadow.map.dispose();sky.sun.shadow.map=null}resizeView()}}
 function tick(dt){clock+=dt;const t=clock;wT.value=t;if(!H)return;if(tod!=todGo){tod+=clamp(todGo-tod,-dt*.8,dt*.8);if(abs(tod-todGo)<.002)tod=todGo;light()}
- if(G)guestTick(dt,t);else{marker.visible=false;if(camGo){camGo.u+=dt/1.1;const k=smooth(camGo.u);cam.position.lerpVectors(camGo.p0,camGo.p,k);ctl.target.lerpVectors(camGo.t0,camGo.t,k);if(camGo.u>=1)camGo=null}else if((stage=='plan1'||stage=='plan2')&&!calm&&!dn){const o=cam.position.clone().sub(ctl.target).applyAxisAngle(V(0,1,0),sin(t*.12)*dt*.06);cam.position.copy(ctl.target).add(o)}ctl.update();if(cam.position.y<1.2)cam.position.y=1.2;tickDay(dt)}
+ if(G)guestTick(dt,t);else{marker.visible=false;if(camGo){camGo.u+=dt/1.1;const k=smooth(camGo.u);cam.position.lerpVectors(camGo.p0,camGo.p,k);ctl.target.lerpVectors(camGo.t0,camGo.t,k);if(camGo.u>=1)camGo=null}else if((stage=='plan1'||stage=='plan2')&&!calm&&!dn){const o=cam.position.clone().sub(ctl.target).applyAxisAngle(V(0,1,0),sin(t*.12)*dt*.06);cam.position.copy(ctl.target).add(o)}ctl.update();if(cam.position.y<1.2)cam.position.y=1.2;tickDay(dt);if(stage=='build')overlay()}
  tickNpcs(dt,t);tickPuffs(dt);if(filmOn&&floor(t*12)!=floor((t-dt)*12))film.draw(t);gM.opacity=.3+.16*sin(t*4);const f=G?P.pos:V(0,0,4);world.tick(t,dt,cam.position,H);sky.follow(f.x,f.y,f.z,cam.position);if(sayO)cam.updateMatrixWorld();tickSay(dt);R.render(scene,cam)}
 addEventListener('pointerup',()=>setTimeout(()=>dn=null,0));
 
 /* ================= Start ================= */
 async function start(){try{await Promise.race([document.fonts.ready,wait(1500)])}catch(e){}resizeView();const had=S;await takePictures();muteLab();setMute(opt.mute);
- if(had&&placed(had).length){S=had;world.build(S.place);setTod(0,1);rebuild();tab='rooms';buildMode();view('cut',1);toast('Welcome back, boss!')}else{preview('family','beach');setTod(0,1);view('hero',1);plan1()}
+ if(had){own=had;S=null;setTod(0,1);if(placed(own).length){buildMode();view('cut',1);toast('Welcome back, boss!')}else{stage='';go('plan1');view('hero',1)}}else{setTod(0,1);preview('family','beach');view('hero',1)}
  $('loading').remove();clearTimeout(bootT);last=performance.now();requestAnimationFrame(frame)}
 start();
 /* for checking the game from the console */
-window.hotel={get S(){return S},get H(){return H},get G(){return G},P,tick,cam,ctl,view,walkTo,doAct,get near(){return near},ACTS,spotAct,rate:()=>rate(S),npcs:()=>npcs,pause:v=>pause=v,todo,setCut,setTod,R,load(s){S=s;world.build(S.place);rebuild();light()},fresh,autofill,route,where,PIC};
+window.hotel={get S(){return S},get H(){return H},get G(){return G},P,tick,cam,ctl,view,walkTo,doAct,get near(){return near},ACTS,spotAct,rate:()=>rate(S),npcs:()=>npcs,pause:v=>pause=v,todo,setCut,setTod,R,load(s){own=s;S=null;stage='';go('build')},get own(){return own},under,project:b=>{const p=b.project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]},boxOf,empties,fresh,autofill,route,where,PIC};
