@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fanfster Labs</title>
-<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, stands large in a sky scene at the top and greets visitors in a speech bubble. Games are grouped into colourful sections for music, words and numbers, science and code, adventure, and countryballs, each with a play card, including Hungry Drums, a rhythm game for a real USB drum kit where countryballs or snacks are the notes, Morse Code Drums, where short and long drum beats spell words, Flag Band, a flag maker where moving any piece plays a melody and flags jam together on a stage, Countryball Hotel, a 3D hotel builder where you pick the hotel type, place, rooms and amenities and then stay there as a countryball guest, Countryball Coaster, a 3D roller coaster builder where countryballs fly off with funny faces if the ride is too bumpy, Countryball Zoo, where countryballs visit and you bring each its national animal and build the right habitat, Serra Aberta, a 3D open-world adventure in the Brazilian town of Bocaina do Sul with missions about local traditions, Open City Davenport, a 3D open-world adventure in Davenport, Florida, with golf course lakes, a Cybertruck and a rocket launch, Open City Calgary, a 3D open-world adventure in Calgary, Canada, with Stampede pancakes, the C-Train and a lost beaver, Countryball Diplomats, a 3D countryball game across the Americas where you win territories with trade deals, races, quizzes and votes instead of fighting, a countryball postman game where you fly letters to capital cities, a times-table drum circle that turns multiples into rhythms, a 3D catapult physics game, a countryball endless runner countryball chess against the computer and a countryball map puzzle about neighbouring countries. Works like a playful kids' game portal or arcade lobby.">
+<meta name="claude:search" content="Home page of Fanfster Labs, a collection of small educational games for kids. Fanfan, a geometric guardian elephant, greets visitors in a speech bubble at the top. A search bar and room filter buttons stay in view while scrolling, and games are grouped into colourful sections for music, words and numbers, science and code, adventure, and countryballs, each with a small card, including Hungry Drums, a rhythm game for a real USB drum kit where countryballs or snacks are the notes, Morse Code Drums, where short and long drum beats spell words, Countryball Hotel, a 3D hotel builder where you pick the hotel type, place, rooms and amenities and then stay there as a countryball guest, Countryball Coaster, a 3D roller coaster builder where countryballs fly off with funny faces if the ride is too bumpy, Serra Aberta, a 3D open-world adventure in the Brazilian town of Bocaina do Sul with missions about local traditions, Open City Davenport, a 3D open-world adventure in Davenport, Florida, with golf course lakes, a Cybertruck and a rocket launch, Open City Calgary, a 3D open-world adventure in Calgary, Canada, with Stampede pancakes, the C-Train and a lost beaver, Countryball Diplomats, a 3D countryball game across the Americas where you win territories with trade deals, races, quizzes and votes instead of fighting, a countryball postman game where you fly letters to capital cities, a times-table drum circle that turns multiples into rhythms, a 3D catapult physics game, a countryball endless runner countryball chess against the computer and a countryball map puzzle about neighbouring countries. Works like a playful kids' game portal or arcade lobby.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -12,41 +12,41 @@
 /*
 VOICE: warm, playful, proud; a kid's own game shelf with a guardian at the door
 IDEA: a storybook sky where Fanfan stands watch over a lobby of game rooms
-PICTURE: Fanfan, large and gently breathing, on a hill under a sun (stars at night)
 COLOUR and TYPE: steel-blue sky, Fanfan slate grey, sunny yellow accent; each room its own colour; Baloo 2 + Nunito
-LAYOUT: full-width hero band, sticky room chips, one band per room with play cards, footer with small Fanfan
+LAYOUT: short hero band, sticky search bar with room filters, newest games, one band per room with small cards
 */
 :root{color-scheme:light dark;
 --bg:light-dark(#FFFBF2,#121826);--ink:light-dark(#1E2A3B,#EEF2F8);--soft:light-dark(#516073,#A9B5C6);
 --card:light-dark(#FFFFFF,#1B2436);--line:light-dark(#E6DDCB,#2B3650);
 --sky1:light-dark(#8EC9F0,#0E1A33);--sky2:light-dark(#D9EEFB,#24345A);--hill:light-dark(#9BCB6B,#2E4A3A);--hill2:light-dark(#7DB257,#243B2F);
---sun:light-dark(#FFD45C,#F3EFD9);--body:#8B95A0;--inner:#5C6878;--edge:#2A2F36;--btn:#FF6B57;--btnink:#fff}
+--sun:light-dark(#FFD45C,#F3EFD9);--body:#8B95A0;--inner:#5C6878;--edge:#2A2F36;--btn:#FF6B57}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Nunito',system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}
+[hidden]{display:none!important}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Nunito',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:20px}
+h2{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;line-height:1.15;margin:0}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Hero */
-.hero{position:relative;background:linear-gradient(180deg,var(--sky1),var(--sky2) 70%);overflow:hidden;padding:clamp(24px,4vw,48px) max(5vw,16px) 0;text-align:center}
-.word{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(40px,7vw,64px);line-height:1.05;margin:0;color:light-dark(#1E2A3B,#FFFFFF);text-wrap:balance}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 75%)}
+.hero::before,.hero::after{content:'';position:absolute;border-radius:50%}
+.hero::before{left:-8%;width:62%;height:130px;bottom:-78px;background:var(--hill2)}
+.hero::after{right:-10%;width:70%;height:170px;bottom:-92px;background:var(--hill)}
+.hero .wrap{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:32px;padding-block:28px 24px}
+.intro{max-width:480px;padding-bottom:12px}
+.word{margin:0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(42px,6vw,64px);line-height:1.05;color:light-dark(#1E2A3B,#FFFFFF)}
 .word span{color:light-dark(#C2410C,#FFD45C)}
-.lede{max-width:520px;margin:6px auto 0;font-size:17px;font-weight:700;color:light-dark(#2C3E55,#CBD6E6)}
-.stage{position:relative;max-width:900px;margin:8px auto 0;height:clamp(300px,46vw,430px)}
-.sun{position:absolute;left:50%;top:8%;width:clamp(200px,34vw,320px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 55%,transparent 72%);opacity:.95}
-.stars{position:absolute;inset:0}
-:root[data-theme=light] .stars{opacity:0}:root[data-theme=dark] .stars{opacity:1}
-@media (prefers-color-scheme:light){:root:not([data-theme]) .stars{opacity:0}}
-.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
-.hills{position:absolute;left:-10%;right:-10%;bottom:0;height:34%}
-.hills b{position:absolute;bottom:-60%;border-radius:50%;background:var(--hill)}
-.hills b:nth-child(1){left:0;width:60%;height:160%;background:var(--hill2)}
-.hills b:nth-child(2){right:0;width:65%;height:150%;background:var(--hill2)}
-.hills b:nth-child(3){left:22%;width:56%;height:190%}
-.fanfan{position:absolute;left:50%;bottom:16%;width:clamp(210px,36vw,330px);translate:-50% 0;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
-.fanfan svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 14px 0 rgba(20,30,50,.18))}
-.fanfan:focus-visible{outline:3px solid var(--btn);outline-offset:6px;border-radius:24px}
-.shadow{position:absolute;left:50%;bottom:13%;width:clamp(150px,24vw,220px);height:22px;translate:-50% 0;border-radius:50%;background:rgba(20,40,20,.25)}
+.lede{margin:6px 0 0;font-size:17px;font-weight:700;color:light-dark(#2C3E55,#CBD6E6)}
+.stage{display:flex;align-items:center;gap:20px}
+.bubble{margin:0;max-width:270px;background:#fff;color:#1E2A3B;border:3px solid var(--edge);border-radius:20px;padding:10px 14px;font-weight:800;font-size:17px;line-height:1.3}
+.perch{position:relative;flex:none}
+.sun{position:absolute;left:50%;top:42%;width:230px;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 55%,transparent 72%)}
+.fanfan{position:relative;display:block;width:196px;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+.fanfan svg{display:block;width:100%;height:auto;overflow:visible}
 .f-body{fill:var(--body);stroke:var(--edge);stroke-width:3;stroke-linejoin:miter}
 .f-inner{fill:var(--inner)}
 .f-line{fill:none;stroke:var(--edge);stroke-width:3.5;stroke-linejoin:miter;stroke-linecap:square}
@@ -56,60 +56,70 @@ a{color:inherit}
 .earR{transform-origin:138px 94px;animation:earR 5s ease-in-out infinite}
 .trunk{transform-origin:100px 160px;animation:trunk 3.6s ease-in-out infinite}
 .hop .bob{animation:hop .6s cubic-bezier(.3,1.6,.5,1)}
-.bubble{position:absolute;left:calc(50% + clamp(90px,15vw,150px));top:6%;max-width:min(260px,40vw);background:#fff;color:#1E2A3B;border:3px solid var(--edge);border-radius:20px;padding:10px 14px;font-weight:800;font-size:clamp(14px,1.8vw,17px);line-height:1.3;text-align:left;box-shadow:0 5px 0 rgba(20,30,50,.2)}
-.bubble::after{content:'';position:absolute;left:-14px;bottom:18px;border:10px solid transparent;border-right:14px solid var(--edge);border-left:0}
-.cta{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:-34px auto 0;padding-bottom:28px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;font:800 17px 'Nunito',sans-serif;text-decoration:none;border:3px solid var(--edge);background:var(--btn);color:var(--btnink);box-shadow:0 4px 0 var(--edge);transition:transform .15s}
-.btn.alt{background:#fff;color:#1E2A3B}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
-.btn:focus-visible,.chip:focus-visible,.play:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
-/* Room chips */
-.rooms{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.rooms .scroll{display:flex;gap:8px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);overflow-x:auto;scrollbar-width:none;align-items:center}
-.mini{flex:none;width:34px;height:34px}
-.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;text-decoration:none;font-weight:800;font-size:15px;background:var(--card);border:2px solid var(--c);color:var(--ink)}
-.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+/* Search bar and room filters */
+.finder{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.finder .wrap{display:grid;gap:12px;padding-block:14px 12px}
+.row{display:flex;gap:12px}
+.search{flex:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 18px;border:3px solid var(--edge);border-radius:999px;background:#fff;color:#1E2A3B}
+:root[data-theme=dark] .search{border-color:#FFD45C}
+.search:focus-within{box-shadow:0 0 0 4px #FFD45C}
+.search svg{flex:none}
+.search input{flex:1;height:100%;border:0;outline:0;background:none;color:#1E2A3B;color-scheme:light;font:700 18px 'Nunito',sans-serif;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:#516073;opacity:1}
+.search input::-webkit-search-cancel-button{display:none}
+.clear{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none}
+.surprise{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 22px;border:3px solid var(--edge);border-radius:999px;background:var(--btn);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px;padding:4px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border:2px solid var(--c);border-radius:999px;background:var(--card);font-weight:800;font-size:15px}
+.chip b{font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 
-/* Rooms */
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-.room{background:color-mix(in srgb,var(--c) 9%,var(--bg))}
-.wrap{max-width:1240px;margin:0 auto}
-.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.rhead h2{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0;color:var(--ink)}
-.rhead p{margin:2px 0 0;color:var(--soft);font-size:16px}
-.count{font-weight:800;color:var(--c);font-size:15px;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
-.card{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--a) 35%,transparent);transition:transform .2s,box-shadow .2s}
-@media (hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 10px 0 color-mix(in srgb,var(--a) 45%,transparent)}}
-.art{position:relative;height:120px;display:grid;place-items:center;background:
-radial-gradient(circle at 80% 20%,rgba(255,255,255,.35) 0 18%,transparent 19%),
-radial-gradient(circle at 12% 90%,rgba(255,255,255,.2) 0 22%,transparent 23%),var(--a);color:#fff;font:800 58px/1 'Baloo 2',sans-serif;text-shadow:0 4px 0 rgba(0,0,0,.18)}
-.new{position:absolute;top:10px;right:10px;background:#FFD45C;color:#1E2A3B;font:800 13px 'Nunito',sans-serif;padding:3px 10px;border-radius:999px;border:2px solid var(--edge);text-shadow:none}
-.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.body h3{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:23px;line-height:1.1;margin:0}
-.body p{margin:0;color:var(--soft);font-size:15px;flex:1}
-.play{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--a);color:#fff;font-weight:800;font-size:15px}
-.play svg{width:16px;height:16px}
+/* Games */
+.top{padding-block:18px 32px}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font-weight:700;color:var(--soft)}
+.try>*{flex:none}
+.idea{min-height:44px;padding:0 2px;border:0;background:none;color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.top h2{margin:14px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.room{background:color-mix(in srgb,var(--c) 9%,var(--bg));padding:26px 0 30px}
+.rhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-bottom:12px}
+.rhead p{margin:0;color:var(--soft)}
+.tile{display:flex;align-items:center;gap:14px;min-height:92px;padding:12px;border:2px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s}
+@media (hover:hover){.tile:hover{transform:translateY(-2px);border-color:var(--ink)}}
+.icon{flex:none;width:64px;height:64px;display:grid;place-items:center;border-radius:14px;background:var(--a);color:#fff;font:800 34px/1 'Baloo 2',sans-serif}
+.icon.long{font-size:27px}
+.txt{display:flex;flex-direction:column;gap:2px}
+.txt h3{margin:0;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;line-height:1.15}
+.txt p{margin:0;color:var(--soft);font-size:15px;line-height:1.35}
+.from{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800}
+.from i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.top .grid{gap:16px}
+.top .tile{align-items:stretch;gap:0;padding:0;overflow:hidden}
+.top .icon{width:120px;height:auto;min-height:140px;border-radius:0;font-size:56px}
+.top .txt{justify-content:center;gap:4px;padding:16px 18px}
+.top .txt h3{font-size:23px}
+#found{padding-block:24px 48px}
+#found h2{margin-bottom:14px;overflow-wrap:anywhere}
+#none p{margin:0;font-size:17px;color:var(--soft)}
 
-footer{text-align:center;padding:36px 16px 44px;color:var(--soft);font-weight:700}
+footer{text-align:center;padding:30px 16px 36px;color:var(--soft);font-weight:700}
 footer svg{width:64px;height:64px;display:block;margin:0 auto 8px}
 
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes earL{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(4deg)}}
 @keyframes earR{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(12deg)}90%{transform:rotate(-4deg)}}
 @keyframes trunk{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
-@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-26px) scale(1.04)}100%{transform:translateY(0)}}
-@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-18px) scale(1.04)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-@media (max-width:600px){
-.stage{height:400px}
-.fanfan{bottom:14%;width:min(62vw,250px)}
-.bubble{left:50%;top:0;translate:-50% 0;max-width:86vw;text-align:center}
-.bubble::after{left:50%;bottom:-14px;translate:-50% 0;border:10px solid transparent;border-top:14px solid var(--edge);border-bottom:0}
-.sun{top:22%}
-.cta{margin-top:-24px}
+@media (max-width:700px){
+.hero .wrap{flex-direction:column;gap:10px;padding-top:22px}
+.intro{text-align:center}
+.fanfan{width:118px}.sun{width:150px}
+.bubble{font-size:15px}
+.surprise{padding:0 15px}.surprise span{display:none}
+.try{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 }
 </style>
 </head>
@@ -117,7 +127,7 @@ footer svg{width:64px;height:64px;display:block;margin:0 auto 8px}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
-<symbol id="fanfan" viewBox="0 0 200 200">
+<symbol id="fanfan-mark" viewBox="0 0 200 200">
 <polygon class="f-body" points="62,64 62,124 30,116 30,72"/><polygon class="f-inner" points="56,80 56,108 40,102 40,86"/>
 <polygon class="f-body" points="138,64 138,124 170,116 170,72"/><polygon class="f-inner" points="144,80 144,108 160,102 160,86"/>
 <path class="f-body" d="M72 56L128 56L138 66L138 122L128 132L116 132L116 158L84 158L84 132L72 132L62 122L62 66Z"/>
@@ -129,16 +139,17 @@ footer svg{width:64px;height:64px;display:block;margin:0 auto 8px}
 </defs>
 </svg>
 
-<header class="hero">
-  <h1 class="word">Fanfster <span>Labs</span></h1>
-  <p class="lede">Small games for big ideas: music, letters, numbers, science, code, adventure and countryballs.</p>
+<header class="hero"><div class="wrap">
+  <div class="intro">
+    <h1 class="word">Fanfster <span>Labs</span></h1>
+    <p class="lede">Small games for big ideas: music, letters, numbers, science, code, adventure and countryballs.</p>
+  </div>
   <div class="stage">
-    <div class="stars" id="stars" aria-hidden="true"></div>
-    <div class="sun" aria-hidden="true"></div>
-    <div class="hills" aria-hidden="true"><b></b><b></b><b></b></div>
-    <div class="shadow" aria-hidden="true"></div>
-    <button class="fanfan" id="fanfan" type="button" aria-label="Fanfan the guardian elephant. Tap for a tip.">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
+    <p class="bubble" id="bubble" aria-live="polite">Hi, I'm Fanfan! Pick a game, and I'll keep watch.</p>
+    <div class="perch">
+      <div class="sun" aria-hidden="true"></div>
+      <button class="fanfan" id="fanfan" type="button" aria-label="Fanfan the guardian elephant. Tap for a tip.">
+      <svg viewBox="24 50 152 140" aria-hidden="true">
         <g class="bob">
           <g class="earL"><polygon class="f-body" points="62,64 62,124 30,116 30,72"/><polygon class="f-inner" points="56,80 56,108 40,102 40,86"/></g>
           <g class="earR"><polygon class="f-body" points="138,64 138,124 170,116 170,72"/><polygon class="f-inner" points="144,80 144,108 160,102 160,86"/></g>
@@ -149,92 +160,155 @@ footer svg{width:64px;height:64px;display:block;margin:0 auto 8px}
           <g class="trunk"><polygon class="f-body" points="90,162 110,162 110,180 106,184 94,184 90,180"/></g>
         </g>
       </svg>
-    </button>
-    <p class="bubble" id="bubble" aria-live="polite">Hi, I'm Fanfan! Pick a game, and I'll keep watch.</p>
+      </button>
+    </div>
   </div>
-  <div class="cta">
-    <a class="btn" href="#music">Let's play</a>
-    <a class="btn alt" id="surprise" href="#music">Surprise me</a>
+</div></header>
+
+<div class="finder"><div class="wrap">
+  <div class="row">
+    <div class="search" role="search">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <label class="sr" for="q">Search all games</label>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search games">
+      <button class="clear" id="clear" type="button" aria-label="Clear search" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <a class="surprise" id="surprise" href="#" aria-label="Surprise me with a random game"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="4"></rect><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.8"></circle><circle cx="16" cy="8" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="8" cy="16" r="1.8"></circle><circle cx="16" cy="16" r="1.8"></circle></g></svg><span>Surprise me</span></a>
   </div>
-</header>
+  <div class="chips" id="chips" role="group" aria-label="Show one room"></div>
+</div></div>
 
-<nav class="rooms" aria-label="Game rooms">
-  <div class="scroll" id="chips"><svg class="mini" viewBox="0 0 200 200" aria-hidden="true"><use href="#fanfan"/></svg></div>
-</nav>
-
-<main id="roomlist"></main>
+<main>
+  <section class="wrap top" id="top">
+    <div class="try"><span>Try searching for</span></div>
+    <h2>Just added</h2>
+    <div class="grid" id="fresh"></div>
+  </section>
+  <div id="roomlist"></div>
+  <section class="wrap" id="found" hidden>
+    <h2 id="headline" aria-live="polite"></h2>
+    <div class="grid" id="results"></div>
+    <div id="none" hidden><p>Check the spelling, or try one of these.</p><div class="try"></div></div>
+  </section>
+</main>
 
 <footer>
-  <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#fanfan"/></svg>
+  <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#fanfan-mark"/></svg>
   Fanfan is on watch. Made for curious minds.
 </footer>
 
 <script>
 {
 const B='https://fanfster-labs.github.io/';
-const rooms=[
+// The newest games, shown first on the page
+const FRESH=['Countryball Hotel','Countryball Coaster','Morse Code Drums'];
+const IDEAS=['drums','flags','maths','animals','maps','Brazil','3D'];
+// Each game: title, icon, colour, address, short line, extra words that search should find
+const ROOMS=[
  {id:'music',name:'Music room',blurb:'Draw, trace, drum and pick shapes, then hear them play.',c:'#C2338F',games:[
-  {t:'Hungry Drums',g:'🥁',a:'#C92A2A',u:'Home/Music/hungry-drums.html',d:'Plug in a USB drum kit, or use the keys, and hit the right drum on the beat to score. Countryballs, hungry snacks or planets are the notes, and a picture of the kit shows which pad is next. Ten beats, ten famous songs from Jingle Bells to the Can-Can, or your own music. Record it and hear it all back.',n:1},
-  {t:'Morse Code Drums',g:'•–',a:'#8E55D9',u:'Home/Music/morse-code-drums.html',d:'Drum secret messages in Morse code on a USB drum kit, with the keys or by tapping. One pad is the short beat, another is the long beat. Send a word from its picture, then listen to the beats and work out which letters they are. In free play, everything you drum turns into letters and numbers.',n:1},
- {t:'RiffBox',g:'♫',a:'#B8722C',u:'Home/Music/riffbox.html',d:'Pick a mood, tap squares and press play. Every note on the board is chosen to sound good together.'},
-  {t:'Border Melody',g:'◯',a:'#3F8A6B',u:'Home/Music/border-melody.html',d:'Pick a country, watch its border being traced, then play the outline as music.'},
-  {t:'Doodle Melody',g:'♪',a:'#C73E9C',u:'Home/Music/doodle-melody.html',d:'Draw anything, then press play. Higher lines sing higher notes, longer lines hold them longer.'},
-  {t:'Letter Melody',g:'Aa',a:'#8C5BC9',u:'Home/Music/letter-melody.html',d:'Choose an alphabet, trace a letter, and hear the shape you wrote.'},
-  {t:'Flag Melody',g:'⚑',a:'#D6336C',u:'Home/Music/flag-melody.html',d:'Pick any of 444 flags, from countries to US states, Brazilian states and Canadian provinces, and hear its colours sung as notes.',n:1},
-  {t:'Flag Band',g:'🚩',a:'#1C7ED6',u:'Home/Music/flag-band.html',d:'Change any of 444 real flags or build your own from templates, shapes, symbols and animals. Every move plays notes, and on the stage your flags get big cartoon eyes, take turns singing and react to each other.',n:1},
-  {t:'Harmonograph',g:'∞',a:'#2A9D8F',u:'Home/Music/harmonograph.html',d:'Play a MIDI keyboard, your computer keys or the on-screen piano and watch your notes draw contours, chord shapes, swinging Lissajous figures and spirals.',n:1},
-  {t:'Times Table Drums',g:'×',a:'#E0731F',u:'Home/Music/times-table-drums.html',d:'Pick a number and light up every 3rd, 4th or 7th beat on a 12-beat drum circle, then play the loop. Stack three drums to hear where times tables meet.',n:1}]},
- {id:'words',name:'Letters and numbers',blurb:'Count, build and follow letters back in time.',c:'#3B6FD1',games:[
-  {t:'Number Blocks',g:'123',a:'#4A6FA5',u:'NumberBlocks/numberblocks-v4.html',d:'Chunky, draggable number characters. Add, subtract, multiply, and divide by snapping blocks together.'},
-  {t:'Alphabet Family Tree',g:'𐤀',a:'#C75D3F',u:'Alphabets/alphabet-family-tree.html',d:'Eight Phoenician letters and the Greek, Latin, Cyrillic, Hebrew and Arabic descendants they grew into.'}]},
+  ['Hungry Drums','🥁','#C92A2A','Home/Music/hungry-drums.html','Hit the right drum on the beat in ten famous songs.','rhythm usb midi kit snacks planets countryball jingle bells can-can'],
+  ['Morse Code Drums','•–','#8E55D9','Home/Music/morse-code-drums.html','Drum secret messages with short and long beats.','letters alphabet words spelling numbers usb midi kit'],
+  ['RiffBox','♫','#B8722C','Home/Music/riffbox.html','Pick a mood, tap squares and press play.','song maker beat loop'],
+  ['Border Melody','◯','#3F8A6B','Home/Music/border-melody.html','Hear the outline of a country as music.','map geography countries shape'],
+  ['Doodle Melody','♪','#C73E9C','Home/Music/doodle-melody.html','Draw anything, then hear your drawing play.','art drawing paint'],
+  ['Letter Melody','Aa','#8C5BC9','Home/Music/letter-melody.html','Trace a letter and hear its shape.','alphabet writing abc handwriting'],
+  ['Flag Melody','⚑','#D6336C','Home/Music/flag-melody.html','Hear the colours of 444 flags sung as notes.','countries states brazil canada usa geography'],
+  ['Harmonograph','∞','#2A9D8F','Home/Music/harmonograph.html','Play the piano and watch your notes draw.','keyboard midi spirals shapes art drawing'],
+  ['Times Table Drums','×','#E0731F','Home/Music/times-table-drums.html','Turn times tables into drum beats.','maths math multiplication numbers rhythm counting']]},
+ {id:'words',name:'Letters and numbers',blurb:'Count and build with number characters.',c:'#3B6FD1',games:[
+  ['Number Blocks','123','#4A6FA5','NumberBlocks/numberblocks-v4.html','Snap blocks together to add, subtract, multiply and divide.','maths math counting times tables sums']]},
  {id:'science',name:'Science, nature and code',blurb:'Balance, fly, fling and survive a day in the backyard.',c:'#2E8B57',games:[
-  {t:'Balance Buddies',g:'⚖',a:'#5BAA52',u:'Home/Physics/balance-buddies.html',d:'Put number friends on a seesaw and discover how weight and distance keep it level.'},
-  {t:'SkyBlocks',g:'✈',a:'#1F6FD1',u:'Home/Coding/skyblocks.html',d:'Snap code blocks together to fly a plane across the world map and land on the right country.'},
-  {t:'Sunback',g:'☀',a:'#6E8B3D',u:'Home/Nature/sunback.html',d:'Live one backyard day as a fence lizard in 3D: bask in the sun, hunt bugs, hide from hawks and find shelter by dark.',n:1},
-  {t:'Catapult Lab',g:'☄',a:'#B5541C',u:'Home/Physics/catapult-lab.html',d:'Build a 3D siege: pick a trebuchet, mangonel, ballista or giant slingshot, your ammo and a target, then beat gravity, air drag and wind, by day or by night.',n:1},
-  {t:'Cube Coach 3D',g:'▦',a:'#E8590C',u:'Home/Puzzles/rubiks-cube.html',d:'Learn to solve a real Rubik\'s Cube in 3D, one move at a time with the layer-by-layer method, or race the clock in Challenge mode. Ten languages.',n:1}]},
+  ['Balance Buddies','⚖','#5BAA52','Home/Physics/balance-buddies.html','Keep the seesaw level with number friends.','physics weight maths math numbers'],
+  ['SkyBlocks','✈','#1F6FD1','Home/Coding/skyblocks.html','Snap code blocks to fly a plane across the world.','coding programming map countries geography flying'],
+  ['Sunback','☀','#6E8B3D','Home/Nature/sunback.html','Live one backyard day as a fence lizard.','3d animals reptile bugs hawk nature'],
+  ['Catapult Lab','☄','#B5541C','Home/Physics/catapult-lab.html','Build a siege engine and beat gravity and wind.','3d physics trebuchet castle pumpkin slingshot'],
+  ['Cube Coach 3D','▦','#E8590C','Home/Puzzles/rubiks-cube.html',"Learn to solve a real Rubik's Cube, move by move.",'puzzle rubiks rubix']]},
  {id:'adventure',name:'Adventure',blurb:'Explore real places in 3D, take on missions and learn their traditions.',c:'#2F6B3A',games:[
-  {t:'Open City Davenport',g:'🍊',a:'#E8741A',u:'Home/Adventure/davenport.html',d:'Explore a 1:1 map of the ChampionsGate side of Davenport, Florida, with Chuck and Piper the dog, on foot, by bike, motorcycle, car, van, pickup or Cybertruck: fresh orange juice, lost golf balls, a boulevard bike race, a gopher tortoise on the move and a rocket launch at dusk. English and Spanish.',n:1},
-  {t:'Open City Calgary',g:'🤠',a:'#C8102E',u:'Home/Adventure/calgary.html',d:'Explore a 1:1 map of downtown Calgary with Gordie, on foot, by bike, motorcycle, car or pickup truck: Stampede pancakes, a race against the C-Train, game night at the Saddledome, a bike race over the Peace Bridge and a lost beaver. English and French.',n:1},
-  {t:'Serra Aberta',g:'⛰',a:'#2F6B3A',u:'Home/Adventure/serra-aberta.html',d:'Drive, walk and ride a horse around a 1:1 map of the real Bocaina do Sul, in the cold Serra Catarinense: chimarrão, pinhão, mountain cheese, a cattle drive, a frosty night, a rodeo race and the Mostra do Campo fair. English and Portuguese.',n:1}]},
+  ['Open City Davenport','🍊','#E8741A','Home/Adventure/davenport.html','Explore a Florida town and watch a rocket launch.','3d car driving motorcycle bike cybertruck dog golf usa spanish open world'],
+  ['Open City Calgary','🤠','#C8102E','Home/Adventure/calgary.html','Stampede pancakes, a train race and a lost beaver.','3d car driving motorcycle bike canada french open world'],
+  ['Serra Aberta','⛰','#2F6B3A','Home/Adventure/serra-aberta.html','Ride a horse and drive in the mountains of Brazil.','3d car driving tractor bocaina do sul santa catarina brasil portuguese animals open world']]},
  {id:'countryballs',name:'Countryballs',blurb:'Little round countries with big adventures.',c:'#D9480F',games:[
-  {t:'Countryball Hotel',g:'🏨',a:'#C4472F',u:'Home/Countryballs/countryball-hotel.html',d:'Build your own 3D hotel, from a roadside motel to a grand palace. Pick a place (even the Moon!), then add themed rooms, pools, water slides, a kids club and more. Then send a countryball to check in, walk around, try everything and leave a review!',n:1},
-  {t:'Countryball Coaster',g:'🎢',a:'#D6336C',u:'Home/Countryballs/countryball-coaster.html',d:'Build a 3D roller coaster from ready-made pieces: chain climbs, mega drops, loops, corkscrews and more. Pick up to eight countryball riders, the scenery, the weather and the time of day, then ride. Too bumpy or too fast? They fly through the air pulling funny faces!',n:1},
-  {t:'Countryball Zoo',g:'🦘',a:'#2E9D5A',u:'Home/Countryballs/countryball-zoo.html',d:'Countryballs visit your zoo! Bring each one its national animal, from Australia\'s kangaroo to Brazil\'s jaguar, build the right habitat and food, then find where it lives on the world map. 22 animals.',n:1},
-  {t:'Countryball Diplomats',g:'☮',a:'#1F9E89',u:'Home/Countryballs/countryball-diplomats.html',d:'Roll your countryball across a 3D map of the Americas and win territories without fighting: trade deals, favours, races, quizzes and votes. Beat the pirates to the deals! English and Portuguese.',n:1},
-  {t:'Countryball Empires',g:'●',a:'#C75D3F',u:'Home/Countryballs/countryball-empires.html',d:'Team up with two allied countryballs, grow through four ages and conquer the continent.'},
-  {t:'Countryball Christmas Tree',g:'★',a:'#2E7D4F',u:'Home/Countryballs/countryball-christmas-tree.html',d:'Decorate a Christmas tree with countryball ornaments, stars, lights and gifts, and fill the festive meter.',n:1},
-  {t:'Countryball Composer',g:'♬',a:'#3B6FD1',u:'Home/Countryballs/countryball-composer.html',d:'Stamp countryballs on a music staff and press play. Each country is a band member: Poland on piano, Brazil on drums, Russia on bass and nine more.',n:1},
-  {t:'Countryball Run',g:'➚',a:'#E8590C',u:'Home/Countryballs/countryball-run.html',d:'Pick any of 245 countryballs and a country, then run, jump and duck past its landmarks: the Eiffel Tower, Chichén Itzá, the pyramids, Big Ben and more.',n:1},
-  {t:'Countryball Chess',g:'♞',a:'#5F3DC4',u:'Home/Countryballs/countryball-chess.html',d:'Play chess against the computer, where every piece is a countryball: tower rooks, horse-head knights, crowned kings. Beginner shows every square a piece can go.',n:1},
-  {t:'Countryball Neighbours',g:'⌖',a:'#1C7ED6',u:'Home/Countryballs/countryball-neighbours.html',d:'Drag countryballs onto a blank map so each one sits next to its real neighbours. Seven regions, from Europe to South America, plus an expert coastline-only mode.',n:1},
-  {t:'Countryball Postman',g:'✉',a:'#E03131',u:'Home/Countryballs/countryball-postman.html',d:'Fly a countryball mail carrier across the map and drop each letter in the right capital city. 167 capitals on nine routes, from Europe to Oceania and round the world.',n:1}]}
+  ['Countryball Hotel','🏨','#C4472F','Home/Countryballs/countryball-hotel.html','Build a 3D hotel, then check in as a guest.','building rooms pool slides moon simulation'],
+  ['Countryball Coaster','🎢','#D6336C','Home/Countryballs/countryball-coaster.html','Build a roller coaster and hold on tight.','3d building rollercoaster ride loops theme park'],
+  ['Countryball Diplomats','☮','#1F9E89','Home/Countryballs/countryball-diplomats.html','Win the Americas with deals, races and quizzes.','3d map trade pirates brazil portuguese geography'],
+  ['Countryball Empires','●','#C75D3F','Home/Countryballs/countryball-empires.html','Team up, grow through four ages and conquer.','strategy history war battle'],
+  ['Countryball Christmas Tree','★','#2E7D4F','Home/Countryballs/countryball-christmas-tree.html','Decorate a tree with ornaments, lights and gifts.','xmas holiday festive'],
+  ['Countryball Composer','♬','#3B6FD1','Home/Countryballs/countryball-composer.html','Stamp countryballs on a music staff and press play.','song notes piano drums bass instruments band'],
+  ['Countryball Run','➚','#E8590C','Home/Countryballs/countryball-run.html','Run, jump and duck past famous landmarks.','runner eiffel tower pyramids big ben'],
+  ['Countryball Chess','♞','#5F3DC4','Home/Countryballs/countryball-chess.html','Play chess against the computer.','board strategy puzzle checkmate'],
+  ['Countryball Neighbours','⌖','#1C7ED6','Home/Countryballs/countryball-neighbours.html','Put each country back next to its neighbours.','map puzzle geography neighbors borders'],
+  ['Countryball Postman','✉','#E03131','Home/Countryballs/countryball-postman.html','Fly letters to the right capital city.','map capitals geography mail flying cities']]}
 ];
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
-document.getElementById('chips').insertAdjacentHTML('beforeend',rooms.map(r=>`<a class="chip" href="#${r.id}" style="--c:${r.c}"><i></i>${esc(r.name)}</a>`).join(''));
-document.getElementById('roomlist').innerHTML=rooms.map(r=>`
-<section class="band room" id="${r.id}" style="--c:${r.c}"><div class="wrap">
- <div class="rhead"><div><h2>${esc(r.name)}</h2><p>${esc(r.blurb)}</p></div><span class="count">${r.games.length} game${r.games.length>1?'s':''}</span></div>
- <div class="grid">${r.games.map(g=>`
-  <a class="card" href="${B+g.u}" style="--a:${g.a}">
-   <div class="art" aria-hidden="true">${esc(g.g)}${g.n?'<span class="new">New</span>':''}</div>
-   <div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><span class="play">Play ${arrow}</span></div>
-  </a>`).join('')}</div>
-</div></section>`).join('');
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f']/g, '');
+// one letter wrong, missing or extra still counts
+const near = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2)); };
+const stem = w => w.length > 3 ? w.replace(/s$/, '') : w;
+function find(q) {
+  const ts = norm(q).split(/[^a-z0-9]+/).filter(Boolean).map(stem);
+  if (!ts.length) return [];
+  const score = (g, fuzzy) => { let s = 0; for (const t of ts) {
+    if (g.wt.some(w => w.startsWith(t))) s += 3; else if (g.wa.some(w => w.startsWith(t))) s += 1;
+    else if (fuzzy && t.length > 3 && g.wa.some(w => near(t, stem(w)))) s += 1; else return 0; } return s; };
+  const run = f => ALL.map((g, i) => ({ g, i, s: score(g, f) })).filter(x => x.s).sort((a, b) => b.s - a.s || a.i - b.i).map(x => x.g);
+  const exact = run(false); return exact.length ? exact : run(true);
+}
+const ALL=ROOMS.flatMap(r=>r.games.map(([t,g,a,u,d,k])=>({t,g,a,d,url:B+u,r,
+ wt:norm(t).split(/[^a-z0-9]+/),wa:norm([t,d,k,r.name].join(' ')).split(/[^a-z0-9]+/).filter(Boolean)})));
+const tile=(g,from)=>`<a class="tile" href="${esc(g.url)}" style="--a:${g.a};--c:${g.r.c}"><span class="icon${/^[\x20-\x7e]{3}/.test(g.g)?' long':''}" aria-hidden="true">${esc(g.g)}</span><div class="txt"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p>${from?`<span class="from"><i></i>${esc(g.r.name)}</span>`:''}</div></a>`;
 
-const all=rooms.flatMap(r=>r.games);
+$('fresh').innerHTML=FRESH.map(t=>tile(ALL.find(g=>g.t===t))).join('');
+$('roomlist').innerHTML=ROOMS.map(r=>`
+<section class="room" id="${r.id}" style="--c:${r.c}"><div class="wrap">
+ <div class="rhead"><h2>${esc(r.name)}</h2><p>${esc(r.blurb)}</p></div>
+ <div class="grid">${ALL.filter(g=>g.r===r).map(g=>tile(g)).join('')}</div>
+</div></section>`).join('');
+$('chips').innerHTML=[{id:'all',name:'All games',c:'var(--ink)'},...ROOMS].map(r=>`<button class="chip" type="button" data-room="${r.id}" style="--c:${r.c}">${esc(r.name)} <b></b></button>`).join('');
+document.querySelectorAll('.try').forEach(e=>e.insertAdjacentHTML('beforeend',IDEAS.map(t=>`<button class="idea" type="button">${esc(t)}</button>`).join('')));
+
+const box=$('q');let room='all';
+function show(){
+ const q=box.value.trim(),hits=q?find(q):ALL,list=hits.filter(g=>room==='all'||g.r.id===room),n=list.length;
+ $('clear').hidden=!box.value;
+ for(const c of $('chips').children){
+  const id=c.dataset.room;c.setAttribute('aria-pressed',id===room);
+  c.querySelector('b').textContent=hits.filter(g=>id==='all'||g.r.id===id).length;
+ }
+ $('top').hidden=!!q||room!=='all';
+ $('roomlist').hidden=!!q;
+ for(const r of ROOMS)$(r.id).hidden=room!=='all'&&r.id!==room;
+ $('found').hidden=!q;
+ if(!q)return;
+ const where=room==='all'?'':' in '+ROOMS.find(r=>r.id===room).name;
+ $('headline').textContent=`${n||'No'} game${n===1?'':'s'} for \u201c${q}\u201d${where}`;
+ $('results').innerHTML=list.map(g=>tile(g,true)).join('');
+ $('none').hidden=!!n;
+}
+// after a filter or search, bring the start of the list back under the search bar
+function toList(){const y=document.querySelector('.hero').offsetHeight;if(scrollY>y)scrollTo(0,y)}
+function search(t){box.value=t;room='all';show();toList()}
+box.addEventListener('input',()=>{room='all';show();toList()});
+box.addEventListener('keydown',e=>{if(e.key==='Enter')box.blur();if(e.key==='Escape')search('')});
+$('clear').addEventListener('click',()=>{search('');box.focus()});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){room=c.dataset.room;show();toList()}});
+document.querySelectorAll('.try').forEach(e=>e.addEventListener('click',v=>{if(v.target.matches('.idea'))search(v.target.textContent)}));
+$('surprise').addEventListener('click',e=>{e.currentTarget.href=ALL[Math.floor(Math.random()*ALL.length)].url});
+show();
+// the browser may put the last search back when you return from a game
+addEventListener('pageshow',show);
+if(ROOMS.some(r=>'#'+r.id===location.hash))$(location.hash.slice(1)).scrollIntoView();
+
 const tips=[
  "Hi, I'm Fanfan! Pick a game, and I'll keep watch.",
- `There are ${all.length} games in the lab. Can you try them all?`,
+ `There are ${ALL.length} games in the lab. Can you try them all?`,
  'Brand new: Countryball Hotel! Build it, then check in as a countryball and try every slide, pool and bed.',
  'Countryball Coaster! Build a roller coaster and hold on tight. If it is too bumpy, the countryballs fly!',
  'Brand new: Morse Code Drums! Short, long. That is A! Drum me a secret message and I will drum one back.',
  'Brand new: Hungry Drums! Every countryball is a drum. Hit the right one on the beat and fill up the stars.',
- 'Brand new: Flag Band! Make a flag, give it a wiggle and hear it play. Then put your flags on stage together.',
  'Brand new: Open City Davenport! Deliver orange juice, find lost golf balls and watch a rocket climb from the back of a Cybertruck. Hey, y\'all!',
  'Brand new: Open City Calgary! Deliver Stampede pancakes, race the C-Train and drive a lost beaver home. Howdy!',
- 'Brand new: Countryball Zoo! Can you build a home for Brazil\'s jaguar and China\'s panda?',
  'New here: Countryball Chess! Every chess piece is a countryball. Can you checkmate the computer?',
  'Also new: Countryball Neighbours! Can you put every country back next to its neighbours?',
  'Brand new: Serra Aberta! Drive a pickup, ride a horse and help a little town in the mountains of southern Brazil. Bah, tchê!',
@@ -245,16 +319,11 @@ const tips=[
  'The music games sound best with the volume up.',
  'Not sure what to play? Press Surprise me.'];
 let ti=0;
-const ff=document.getElementById('fanfan'),bub=document.getElementById('bubble');
+const ff=$('fanfan'),bub=$('bubble');
 ff.addEventListener('click',()=>{
  ti=(ti+1)%tips.length;bub.textContent=tips[ti];
  ff.classList.remove('hop');void ff.offsetWidth;ff.classList.add('hop');
 });
-document.getElementById('surprise').addEventListener('click',e=>{
- e.currentTarget.href=B+all[Math.floor(Math.random()*all.length)].u;
-});
-const st=document.getElementById('stars');
-st.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%60}%;animation-delay:${(i%7)*.4}s"></i>`).join('');
 }
 </script>
 </body>
