@@ -12,6 +12,10 @@ function plane(G,g,y=0){const {bx,mesh,CYL}=G,w='#e9dcb8',b='#8a5f36';bx(g,.5,.4
 
 export default {
  id:'osasco',grade:{tint:[1.01,1,.99],sat:1.03},title:['Cidade Aberta','Osasco'],clock:9,gridAngle:.42,rain:true,
+ cover:{style:'snack',band:'#8f1519',btn:'#ffd23f',ink:'#3a0a0c',view:{face:.12,hour:10,veh:['moto',2.7,1,.9]},
+  place:['Cidade Aberta, São Paulo','Open City, São Paulo'],
+  line:['Você é o Bob, e Osasco é toda sua, mano.','You’re Bob, and all of Osasco is yours.'],
+  play:['Bora jogar!','Let’s play!']},
  hero:{name:'Bob',look:{shirt:'#ffcf33',stripe:'#1f4e8c',pants:'#2f4a78',cap:'#d8342c',skin:'#c98d62',hair:'#2a1c14',shoes:'#f4f4f0',helmet:'#d8342c',backpack:'#1f4e8c'}},
  text:{
   sub:['Um jogo de mundo aberto com o Bob, em Osasco, São Paulo','An open-world game with Bob, in Osasco, São Paulo, Brazil'],
@@ -24,7 +28,7 @@ export default {
   aborted:['Suave! Tenta de novo quando quiser.','No worries, try again whenever you like!'],leftRace:['Cê saiu da corrida.','You left the race.'],noMoney:['Tá sem grana? Faz uma missão e volta aqui!','Out of money? Do a mission and come back!'],rain:['Ih, começou a garoa!','It started to drizzle!'],hiddenAll:['Achou todos! Cê é brabo!','You found them all!'],bikeHit:['Calma aí, vai devagar!','Careful, slow down!'],
   allDone:['Zerou o jogo, mano! Osasco inteira conhece o Bob!','You finished every mission. All of Osasco knows Bob!'],
  },
- start:{at:[62,-596],look:[20,-560]},orbit:{at:[60,-560],r:230,h:120,a:2.2},
+ start:{at:[62,-596],look:[20,-560]},
  stations:[{at:L.estacao,name:'Osasco'},{at:L.altino,name:'Presidente Altino'}],dwell:16,train:{cars:7,color:'#b3202a',speed:18},
  radio:[['samba','Rádio Calçadão · samba'],['lofi','Garoa FM · lo-fi'],['forro','Forró do Largo']],
  traffic:[['taxi',2],['car',10],['moto',5],['bus',2],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,16],

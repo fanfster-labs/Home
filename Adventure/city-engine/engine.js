@@ -3,11 +3,12 @@
    map file written by .claude/skills/city-game/scripts/build_city.py. Several cities share this file:
    keep changes backwards compatible and re-run the smoke test for every city that uses it.
    Frame: metres, origin = map centre, +x east, +z south. Heading h: forward = (sin h, cos h). */
-import {THREE,createGfx,PLAIN as GPLAIN} from './gfx.js?v=2b4f77dc';
-import {FLEET} from './fleet.js?v=2b4f77dc';
-import {createNav,markRings} from './nav.js?v=2b4f77dc';
-import * as NATURE from './nature.js?v=2b4f77dc';
-import {createLook} from './models.js?v=2b4f77dc';
+import {THREE,createGfx,PLAIN as GPLAIN} from './gfx.js?v=b5e0ade4';
+import {FLEET} from './fleet.js?v=b5e0ade4';
+import {mountCover,frameHero,PICS} from './cover.js?v=b5e0ade4';
+import {createNav,markRings} from './nav.js?v=b5e0ade4';
+import * as NATURE from './nature.js?v=b5e0ade4';
+import {createLook} from './models.js?v=b5e0ade4';
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -28,13 +29,7 @@ const PAGE=`<canvas id="c" tabindex="0"></canvas>
   <div class="tbtns"><button id="tRadio" type="button">📻</button><button id="tE" type="button">E</button><button id="tRun" type="button">⚡</button><button id="tJump" type="button">⤒</button></div></div>
 </div>
 <div id="flash"></div><div id="fade"></div><div id="banner" class="ol"></div>
-<div id="start" class="screen hidden"><div class="card" role="dialog" aria-labelledby="stTitle">
- <a class="back" href="https://fanfster-labs.github.io/Home/">← Fanfster Labs</a>
- <h1 id="stTitle"></h1><p style="font-weight:800" data-t="sub"></p><p data-t="intro"></p>
- <div class="row"><span data-t="langLbl" style="font-weight:800"></span><div class="seg" id="langSeg"></div></div>
- <div class="keys" id="keys1"></div>
- <div class="row"><button class="go" id="playBtn" type="button" data-t="play"></button></div>
- <p class="cred" data-t="credits"></p></div></div>
+<div id="start" class="hidden"></div>
 <div id="dialog" class="screen hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="dTitle">
  <div class="giver"><i id="dNum">1</i><div><small id="dWho"></small><h2 id="dTitle"></h2></div></div>
  <p id="dText"></p><p id="dPay" style="font-weight:800;color:var(--ok)"></p>
@@ -53,7 +48,7 @@ const PAGE=`<canvas id="c" tabindex="0"></canvas>
 
 /* Interface text, [Portuguese, English]. A city can override or add keys in city.text. */
 const TEXT={
- langLbl:['Idioma','Language'],play:['Jogar','Play'],startM:['Começar missão','Start mission'],notNow:['Agora não','Not now'],ok:['Beleza!','OK!'],
+ langLbl:['Idioma','Language'],allKeys:['Todos os controles','All controls'],c1:['Andar e dirigir','Walk and drive'],c2:['Entrar no veículo','Get in or out'],c3:['Pular e frear','Jump and brake'],c4:['Arraste pra olhar','Drag to look'],play:['Jogar','Play'],startM:['Começar missão','Start mission'],notNow:['Agora não','Not now'],ok:['Beleza!','OK!'],
  paused:['Pausado','Paused'],resume:['Continuar','Resume'],abort:['Desistir da missão','Quit mission'],missions:['Missões','Missions'],missionsHint:['Toque numa missão para marcar no mapa.','Tap a mission to mark it on the map.'],
  controls:['Controles','Controls'],newGame:['Novo jogo','New game'],confirmNew:['Apagar todo o progresso e começar de novo?','Erase all progress and start over?'],
  assistOn:['🛟 Ajuda ao dirigir: ligada','🛟 Driving assist: on'],assistOff:['🛟 Ajuda ao dirigir: desligada','🛟 Driving assist: off'],assistTip:['A ajuda ao dirigir está ligada: solte a direção e o veículo segue a rua. Dá para desligar no menu de pausa.','Driving assist is on: let go of the steering and your ride follows the street. You can turn it off in the pause menu.'],soundOn:['🔊 Som ligado','🔊 Sound on'],soundOff:['🔇 Som desligado','🔇 Sound off'],gfx:{auto:['✨ Gráficos: automático','✨ Graphics: auto'],high:['✨ Gráficos: alto','✨ Graphics: high'],medium:['✨ Gráficos: médio','✨ Graphics: medium'],low:['✨ Gráficos: leve','✨ Graphics: light']},mapHint:['Clique ou toque para marcar um destino','Click or tap to set a destination'],close:['Fechar','Close'],
@@ -72,7 +67,6 @@ const TEXT={
  buy:[p=>`E: comprar um lanche (${p})`,p=>`E: buy a snack (${p})`],noMoney:['Faltou dinheiro! Faça uma missão primeiro.','Not enough money! Do a mission first.'],rain:['Começou a garoa!','It started to drizzle!'],hiddenAll:['Você achou todos!','You found them all!'],
  bikeHit:['Cuidado, vai devagar!','Careful, slow down!'],
 };
-const HERO_HTML=n=>`${esc(n[0])} <span>${esc(n[1])}</span>`;
 
 export async function startCity(city,D,assets){
 document.body.insertAdjacentHTML('afterbegin',PAGE);
@@ -94,7 +88,7 @@ const CUR=city.currency||['R$ ','pt-BR'],fmt=n=>{const c=city.currencies&&city.c
 const STY=city.style||{},TOWH=STY.tower||13;
 const LOW=matchMedia('(pointer:coarse)').matches;
 let R=rng(2822);
-document.title=city.title.join(': ');$('stTitle').innerHTML=HERO_HTML(city.title);$('c').setAttribute('aria-label','3D '+D.name);
+document.title=city.title.join(': ');$('c').setAttribute('aria-label','3D '+D.name);
 
 /* ================= Terrain ================= */
 const WS=D.size,W0=-WS/2,W1=WS/2;
@@ -1045,20 +1039,40 @@ function buildPause(){$('assistBtn').textContent=t(assistOn?'assistOn':'assistOf
  $('mlist').innerHTML=MISSIONS.map(m=>`<button type="button" data-m="${m.id}" class="${save.done.includes(m.id)?'done':''}"><i>${save.done.includes(m.id)?'✓':m.num}</i><span>${esc(tt(m.title))}<small>${esc(tt(m.who))} · ${esc(fmt(m.pay))}</small></span></button>`).join('');
  $('mlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=MISSIONS.find(q=>q.id===b.dataset.m);goTo(m.g.x,m.g.z);setState('map')})}
 function keyRows(){return (isTouch?[['◯','k1'],['⚡','k2'],['⤒','k3'],['E','k4'],[t('kDrag'),'k5'],['📻','k6']]:[['W A S D · ↑ ← ↓ →','k1'],['Shift','k2'],[t('space'),'k3'],['E · F','k4'],[t('kDrag'),'k5'],['R · H','k6'],['M · Esc','k7']]).map(([k,v])=>`<b>${esc(k)}</b><span>${esc(t(v))}</span>`).join('')}
-for(const id of ['langSeg','langSeg2']){$(id).innerHTML=LANGS.map(([k,n])=>`<button type="button" data-l="${k}">${esc(n)}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store('-lang',lang);applyLang()})}
-function applyLang(){document.documentElement.lang=lang==='pt'?'pt-BR':lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));$('keys1').innerHTML=$('keys2').innerHTML=keyRows();for(const k in hudCache)delete hudCache[k];lastPrompt='-';if(state==='pause')buildPause()}
-$('playBtn').onclick=()=>{initAudio();setState('play');cam.init=false;if(isTouch){document.body.classList.add('touch');$('touch').classList.remove('hidden')}if(!save.done.length){const m=MISSIONS[0];waypoint={x:m.g.x,z:m.g.z};gpsT=0;say('👋',t('welcome'),6500)}};
+/* the start screen: see cover.js and "cover" in a city.js */
+const CV=city.cover||{},cover=mountCover($('start'),{...CV,title:esc(city.title[1]),langs:LANGS,home:'https://fanfster-labs.github.io/Home/',touch:isTouch});let coverL=null;
+const coverText=()=>{cover.set({place:tt(CV.place||city.title[0]),line:tt(CV.line||T.sub),play:tt(CV.play||T.play),more:t('allKeys'),close:t('close'),
+  how:[[PICS.move,t('c1')],[PICS.enter,t('c2')],[PICS.jump,t('c3'),t('space')],[PICS.look,t('c4')]],all:`<p>${esc(t('intro'))}</p><div class="keys">${keyRows()}</div><p class="cred">${esc(t('credits'))}</p>`});coverL=cover.layout()};
+$('langSeg2').innerHTML=LANGS.map(([k,n])=>`<button type="button" data-l="${k}">${esc(n)}</button>`).join('');
+for(const id of ['langSeg','langSeg2']){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store('-lang',lang);applyLang()})}
+function applyLang(){document.documentElement.lang=lang==='pt'?'pt-BR':lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));$('keys2').innerHTML=keyRows();coverText();for(const k in hudCache)delete hudCache[k];lastPrompt='-';if(state==='pause')buildPause()}
+$('playBtn').onclick=()=>{initAudio();setState('play');endCover();cam.init=false;if(isTouch){document.body.classList.add('touch');$('touch').classList.remove('hidden')}if(!save.done.length){const m=MISSIONS[0];waypoint={x:m.g.x,z:m.g.z};gpsT=0;say('👋',t('welcome'),6500)}};
 applyLang();
 
+/* The hero waves beside the dog and a parked vehicle where the game begins. cover.view: face (heading from the hero to
+   the camera), veh [type, left, behind, turn, colour], up (how high the camera is), hour (light of the picture; the game itself begins at city.clock) */
+const VW=CV.view||{},FACE=VW.face??P.yaw+2.7,calmCam=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const hour0=clockH;if(VW.hour)clockH=VW.hour;
+const coverAt=(l,b,f=FACE)=>({x:P.x-Math.cos(f)*l-Math.sin(f)*b,z:P.z+Math.sin(f)*l-Math.cos(f)*b});
+if(VW.veh){const [type,l,b,turn,c]=VW.veh,q=coverAt(l,b),near=vehicles.filter(v=>Math.hypot(v.x-q.x,v.z-q.z)<(VT[v.type].len+VT[type].len)/2+.4);near.forEach(removeVehicle);/* it takes the place of a parked one */spawnVehicle(type,q.x,q.z,FACE+turn,c).home=true}
+if(pet&&!city.pet.haunts){const q=coverAt(1.15,-.55);pet.x=q.x;pet.z=q.z;pet.h=FACE-.5;pet.y=H(q.x,q.z)}
+function stageCover(dt){const L=coverL||(coverL=cover.layout()),up=L.w<L.h,fov=up?50:42,f=FACE+(calmCam?0:Math.sin(time*.22)*.06),q=frameHero(L,fov,2.4,up?.9:.84,L.h<=520?.575:.7),m=P.mesh,y=H(P.x,P.z)+lift(P.x,P.z,P.y);
+ m.g.position.set(P.x,y,P.z);m.g.rotation.set(0,FACE+.12,0);animPerson(m,dt,0);m.armR.rotation.x=-2.75;m.armR.rotation.z=.08+(calmCam?0:Math.sin(time*5)*.2*Math.max(0,Math.sin(time*.9)+.35));
+ if(pet){const o=coverAt(up?.95:1.15,-.55);pet.g.visible=true;for(const c of pet.g.children)if(c.isSprite)c.visible=false;const hop=LK.gait(pet.m,dt,0,time);pet.m.tail.rotation.z=calmCam?0:Math.sin(time*11)*.6;pet.g.position.set(o.x,H(o.x,o.z)+lift(o.x,o.z,y)+hop,o.z);pet.g.rotation.y=FACE-.5}
+ const cx=P.x+Math.sin(f)*q.d,cz=P.z+Math.cos(f)*q.d,cy=Math.max(y+(VW.up||1.15),H(cx,cz)+.6),p=Math.atan2(y+1.15-cy,q.d)-q.pitch,h=f+Math.PI+q.yaw;camera.fov=fov;camera.updateProjectionMatrix();camera.position.set(cx,cy,cz);camera.lookAt(cx+Math.sin(h)*Math.cos(p),cy+Math.sin(p),cz+Math.cos(h)*Math.cos(p));
+ for(const b of peds)if(b.on&&Math.hypot(b.x-cx,b.z-cz)<q.d+1.5){b.on=false;b.m.g.visible=false}
+ for(const o of markerPool)o.g.visible=false;updateTrees(P.x,P.z)}
+function endCover(){if(pet)for(const c of pet.g.children)if(c.isSprite)c.visible=true;clockH=hour0;P.mesh.armR.rotation.z=0;resize()}
+
 /* ================= Loop ================= */
-function resize(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?74:62;camera.updateProjectionMatrix();gfx.resize(w,h)}
-addEventListener('resize',resize);resize();
-let last=performance.now(),orbit=0,miniT=0;
+function resize(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?74:62;camera.updateProjectionMatrix();gfx.resize(w,h);coverL=null}
+addEventListener('resize',resize);resize();cover.ready.then(()=>coverL=null);
+let last=performance.now(),miniT=0;
 const TEST=location.hash==='#test';
 function frame(now){if(!TEST||!window.__city.manual)requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);const ms=now-last;last=now;step(dt);gfx.watch(ms,state==='play');draw(dt)}
 const draw=dt=>gfx.draw({focus:playerPos(),speed:state==='play'&&P.mode==='veh'?Math.abs(P.veh.speed):0},dt);
 function step(dt){if(state==='play'){update(dt);updateCamera(dt);miniT-=dt;if(miniT<=0){drawMini();miniT=1/20}updateHUD(dt)}
- else if(state==='start'){time+=dt;orbit+=dt*.05;const o=city.orbit||{at:city.start.at,r:190,h:95};camera.position.set(o.at[0]+Math.sin(orbit+(o.a||0))*o.r,H(o.at[0],o.at[1])+o.h,o.at[1]+Math.cos(orbit+(o.a||0))*o.r);camera.lookAt(o.at[0],H(o.at[0],o.at[1])+12,o.at[1]);updateSky(0);updateSignals();updateTraffic(dt);updatePeds(dt);updateTrains(dt)}
+ else if(state==='start'){time+=dt;stageCover(dt);updateSky(0);updateSignals();updateTraffic(dt);updatePeds(dt);updateTrains(dt)}
  else if(state==='result'||state==='dialog')updateHUD(0);updateAudio()}
 if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
 for(let i=0;i<3;i++){updateTrees(P.x,P.z,true);updateDetail(P.x,P.z,true)}updateSignals();

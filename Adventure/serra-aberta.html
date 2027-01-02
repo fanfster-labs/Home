@@ -8,8 +8,8 @@
 <meta name="claude:search" content="Serra Aberta, a kid-friendly 3D open-world driving and adventure game set in Bocaina do Sul, a small town in the Serra Catarinense highlands of Santa Catarina, Brazil. Walk, drive a pickup, tractor or truck, or ride a cavalo crioulo across rolling coxilhas full of araucária trees, along the BR-282 highway and dirt roads. Seven missions about local culture: bring hot water for grandpa's chimarrão to the CTG, collect fallen pinhas in the araucária forest for the Festa do Pinhão, deliver Queijo Artesanal Serrano without breaking it, herd Crioulo Lageano cattle into the mangueira on horseback, deliver firewood before a night of frost and snow, win a horse race at the rodeio crioulo, and gather hay for the Mostra do Campo. Speed cameras, a light police chase, radio with vanerão and moda de viola, day and night, minimap and map, hidden cuias to collect. English and Portuguese.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./city-engine/engine.css?v=2b4f77dc">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Bree+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./city-engine/engine.css?v=b5e0ade4">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -17,8 +17,8 @@
 <script type="module">
 const box=document.getElementById('loading');
 try{
- const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=2b4f77dc'),import('./bocaina/city.js?v=2b4f77dc'),import('./bocaina/data.js?v=2b4f77dc')]);
- await startCity(city,data,{ground:'./bocaina/ground.webp?v=2b4f77dc',far:'./bocaina/far.webp?v=2b4f77dc'});
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=b5e0ade4'),import('./bocaina/city.js?v=b5e0ade4'),import('./bocaina/data.js?v=b5e0ade4')]);
+ await startCity(city,data,{ground:'./bocaina/ground.webp?v=b5e0ade4',far:'./bocaina/far.webp?v=b5e0ade4'});
  box.remove();try{sessionStorage.removeItem('oc-retry')}catch(_){}
 }catch(e){console.error(e);
  /* maybe the browser mixed files of two releases: fetch them all again and retry once */

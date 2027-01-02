@@ -1,6 +1,6 @@
 /* Beaconsfield, Quebec: everything that is particular to this town. Text pairs are [French, English].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import {FRENCH_FIRST} from '../city-engine/fr.js?v=2b4f77dc';
+import {FRENCH_FIRST} from '../city-engine/fr.js?v=b5e0ade4';
 const W='#f4f4f0',BLUE='#1f4e8c',GREEN='#1f6b4a',RED='#c8202c',WOOD='#8a6242',GRAPE='#6b3a8c',LEAF='#4f8a3a';
 const L={arena:[195,195],library:[190,350],hall:[451,431],club:[608,325],station:[1622,-818],church:[-916,947],shack:[-1452,-120],vines:[-1368,-470],rink:[430,320],market:[-930,905]};
 const X={boats:[],rink:null,skaters:[]};
@@ -27,6 +27,10 @@ const sailboat=(G,c,k=1)=>{const {THREE,mesh,bx,SPH,CYL}=G,g=new THREE.Group(),b
 
 export default {
  id:'beaconsfield',grade:{tint:[.985,1,1.02]},title:['Ville ouverte','Beaconsfield'],langs:[['fr','Français'],['en','English']],currencies:[['','fr-CA',' $'],['$','en-CA']],clock:9,rain:true,frost:true,waterColor:'#4a83a0',
+ cover:{style:'yacht',band:'#0b4a5e',btn:'#ffb36b',ink:'#2a1606',view:{face:5.1,hour:15,veh:['bike',2.3,.4,1]},
+  place:['Ville ouverte, Québec','Open City, Quebec'],
+  line:['Tu es Monica, et le bord du lac est à toi.','You’re Monica, and the lakeshore is yours.'],
+  play:['On y va!','Let’s go!']},
  hero:{name:'Monica',look:{shirt:'#2a8fa8',stripe:W,pants:'#34466b',long:true,skin:'#d9a27a',hair:'#4a2a1a',shoes:'#f0eee6',helmet:'#e8742a',backpack:'#e8742a'}},
  text:{...FRENCH_FIRST,
   sub:['Un jeu en monde ouvert avec Monica, à Beaconsfield, au Québec','An open-world game with Monica, in Beaconsfield, Quebec'],
@@ -35,7 +39,7 @@ export default {
   welcome:['Allô, Monica! Bienvenue à Beaconsfield. Odile t’attend au marché du village Beaurepaire : suis la ligne violette sur la carte!','Hi, Monica! Welcome to Beaconsfield. Odile is waiting at the market in Beaurepaire village: follow the purple line on the map!'],
   allDone:['Toutes les missions sont réussies. Beaconsfield te dit un grand merci!','You finished every mission. Beaconsfield says a big thank you!'],
  },
- start:{at:[-1010,885],look:[-930,870]},orbit:{at:[430,330],r:520,h:210,a:.6},gridAngle:.2,
+ start:{at:[-1010,885],look:[-930,870]},gridAngle:.2,
  stations:[{at:[-1425,10],name:'Beaurepaire'},{at:[1640,-810],name:'Beaconsfield'}],dwell:14,train:{cars:5,color:'#3f4650',speed:17},
  radio:[['country','Radio du Lac · country'],['disco','Ouest FM · disco'],['lofi','Nuit d’érable · lo-fi']],
  traffic:[['taxi',1],['car',12],['pickup',3],['bus',1],['truck',1],['fusca',1],['moto',1]],trafficN:[32,14],parkMix:['car','pickup','car','bike','car','fusca'],
