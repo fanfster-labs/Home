@@ -1,6 +1,6 @@
 /* Small 3D building kit: one pattern atlas, three materials, and a Kit that collects
    boxes, colliders ("solids") and things to do ("spots") in the same local space. */
-import * as THREE from 'three';
+import {THREE,PLAIN,relief} from './gfx.js';
 export {THREE};
 export const {PI,sin,cos,abs,min,max,sqrt,floor,ceil,hypot,atan2,random}=Math;
 export const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -49,14 +49,17 @@ function cellUV(p){const c=p%COLS,r=floor(p/COLS);return[(c+INS)/COLS,1-(r+1-INS
 
 /* ---------- materials ---------- */
 export const uIn={value:.3},uOut={value:0};
-const selfLit=(m,u)=>{m.onBeforeCompile=s=>{s.uniforms.uLit=u;s.fragmentShader='uniform float uLit;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLit;')};return m};
+const selfLit=(m,u)=>{if(!PLAIN){m.extraKey='lit';m.extra=s=>{s.uniforms.uLit=u;s.fragmentShader='uniform float uLit;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLit;')};return m}m.onBeforeCompile=s=>{s.uniforms.uLit=u;s.fragmentShader='uniform float uLit;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLit;')};return m};
+/* polished floors shine, rough ones do not: white is smooth */
+const GLOSS={marble:.72,tile:.6,check:.66,parquet:.42,wood:.26,glass:.85,panel:.16,hex:.35,waves:.5,digits:.4};
+const bump=PLAIN?null:relief(atlas.image,{size:2048,depth:.75,rough:.9,gloss:(()=>{const c=document.createElement('canvas');c.width=COLS*32;c.height=ROWS*32;const g=c.getContext('2d');g.fillStyle='#1c1c1c';g.fillRect(0,0,c.width,c.height);for(const k in GLOSS){const v=floor(GLOSS[k]*255),p=PAT[k];g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(p%COLS*32,floor(p/COLS)*32,32,32)}return c})()});
 export const MAT={
- in:selfLit(new THREE.MeshLambertMaterial({vertexColors:true,map:atlas}),uIn),
- out:selfLit(new THREE.MeshLambertMaterial({vertexColors:true,map:atlas}),uOut),
+ in:selfLit(new THREE.MeshLambertMaterial({vertexColors:true,map:atlas,gfx:{detail:.3,relief:bump}}),uIn),
+ out:selfLit(new THREE.MeshLambertMaterial({vertexColors:true,map:atlas,gfx:{detail:.6,relief:bump}}),uOut),
  glow:new THREE.MeshBasicMaterial({vertexColors:true}),
  glass:new THREE.MeshPhongMaterial({vertexColors:true,transparent:true,opacity:.3,shininess:120,specular:0xffffff,depthWrite:false,side:THREE.DoubleSide})
 };
-MAT.out.customProgramCacheKey=()=>'o';MAT.in.customProgramCacheKey=()=>'o';
+if(PLAIN)MAT.out.customProgramCacheKey=MAT.in.customProgramCacheKey=()=>'o';
 
 /* ---------- Kit ---------- */
 const tc=new THREE.Color(),tv=V();
@@ -93,9 +96,11 @@ export class Kit{
 export function meshes(mod,inside,shadow=true){const g=new THREE.Group();if(mod.m){const m=new THREE.Mesh(mod.m,inside?MAT.in:MAT.out);m.castShadow=shadow;m.receiveShadow=true;g.add(m)}if(mod.g)g.add(new THREE.Mesh(mod.g,MAT.glow));if(mod.t){const m=new THREE.Mesh(mod.t,MAT.glass);m.renderOrder=3;g.add(m)}return g}
 
 /* ---------- text signs ---------- */
-const signC=new Map;
+const signC=new Map;let signK=1;
+/* lamps, neon and signs get brighter than white when it is dark, so that they bloom */
+export function glowAt(n){if(PLAIN)return;MAT.glow.color.setScalar(1.1+.45*n);signK=1.05+.3*n;for(const q of signC.values())q.m.color.setScalar(signK)}
 export function signTex(text,fg='#FFF4D6',bg='#1E3A46',glow=false){const key=[text,fg,bg,glow].join('|');if(signC.has(key))return signC.get(key);
  const c=document.createElement('canvas'),H=128,g=c.getContext('2d'),font="800 84px 'Baloo 2','Nunito',sans-serif",t=new THREE.CanvasTexture(c);let W;
  const draw=()=>{g.font=font;W=min(1400,ceil(g.measureText(text).width)+70);c.width=W;c.height=H;g.font=font;if(bg){g.fillStyle=bg;g.beginPath();g.roundRect(0,0,W,H,26);g.fill();g.strokeStyle=fg;g.lineWidth=5;g.beginPath();g.roundRect(8,8,W-16,H-16,20);g.stroke()}g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;if(glow){g.shadowColor=fg;g.shadowBlur=18}g.fillText(text,W/2,H/2+6,W-50);t.needsUpdate=true};
- draw();t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const o={t,r:W/H,m:new THREE.MeshBasicMaterial({map:t,transparent:true})};if(signC.size>60){const k=signC.keys().next().value,q=signC.get(k);q.t.dispose();q.m.dispose();signC.delete(k)}signC.set(key,o);return o}
+ draw();t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const o={t,r:W/H,m:new THREE.MeshBasicMaterial({map:t,transparent:true})};o.m.color.setScalar(signK);if(signC.size>60){const k=signC.keys().next().value,q=signC.get(k);q.t.dispose();q.m.dispose();signC.delete(k)}signC.set(key,o);return o}
 export function sign(text,h,fg,bg,glow,maxW=99){const s=signTex(text,fg,bg,glow),k=min(1,maxW/(h*s.r)),m=new THREE.Mesh(new THREE.PlaneGeometry(h*s.r*k,h*k),s.m);return m}

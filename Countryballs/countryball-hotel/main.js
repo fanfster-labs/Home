@@ -1,8 +1,9 @@
 import {THREE,V,PI,sin,cos,abs,min,max,sqrt,floor,hypot,atan2,random,clamp,lerp,smooth,pick,Kit,meshes,MAT} from './kit.js';
+import {PLAIN,U,createGfx} from './gfx.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {ROOMS,HALLS,OUT,ROOF,ALLCELL,CH,CW} from './rooms.js';
 import {TYPES,PAINTS,ACC,build,route,where,isLob,colX,PLOT,roofX,roomNo,blank,Y0,DEP} from './building.js';
-import {PLACES,LOVE,World,Sky,vehicle,wT,waterMat} from './world.js';
+import {PLACES,LOVE,World,Sky,vehicle,wT,waterMesh} from './world.js';
 import {CREW,ALL,nm,fb,hello,makeBall,setFace,dropBall,wear,HATS,BR} from './balls.js';
 import {fresh,item,kind,placed,slots,putAt,takeAt,resize,sizeCost,convert,autofill,rate,half,tip,runDay} from './plan.js';
 import {sfx,music,startAudio,setMute} from './sound.js';
@@ -20,16 +21,19 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.opt){opt.mute=!!o.o
   if(typeof q.name=='string')n.name=q.name.slice(0,26);if(PAINTS.includes(q.wall))n.wall=q.wall;if(ACC.includes(q.accent))n.accent=q.accent;n.price=[0,1,2].includes(q.price)?q.price:1;n.coins=Number.isFinite(q.coins)?q.coins:T.budget;n.free=!!q.free;n.day=q.day|0;if(Array.isArray(q.book))n.book=q.book.filter(b=>b&&ALL.includes(b.c)).map(b=>({c:b.c,st:+b.st||3})).slice(-60);S=n}}}catch(e){S=null}
 
 /* ================= Renderer ================= */
-const canvas=$('c'),R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});let dpr=min(devicePixelRatio||1,2);R.setPixelRatio(dpr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NeutralToneMapping;
+const canvas=$('c'),R=new THREE.WebGLRenderer({canvas,antialias:PLAIN,powerPreference:'high-performance'});let dpr=min(devicePixelRatio||1,2);R.setPixelRatio(dpr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=PLAIN?THREE.NeutralToneMapping:THREE.ACESFilmicToneMapping;R.toneMappingExposure=PLAIN?1:1.05;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.12,1700),ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.maxPolarAngle=1.53;ctl.minDistance=9;ctl.maxDistance=190;
 const sky=new Sky(scene),world=new World(scene),roomLight=new THREE.PointLight('#FFE3B0',0,13,1.4);scene.add(roomLight);
+const gfx=createGfx({renderer:R,scene,camera:cam,sun:sky.sun,sky});
 let H=null,stage='',tod=0,todGo=0,cutOn=false,T0=0;
 const isPhone=()=>innerWidth<=820;
-function resizeView(){const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.clearViewOffset();if(stage!='guest'){isPhone()?cam.setViewOffset(w,h,0,h*.25-22,w,h):cam.setViewOffset(w,h,-196,0,w,h)}cam.fov=stage=='guest'?58:w<h?62:46;cam.updateProjectionMatrix()}
+function resizeView(){const w=innerWidth,h=innerHeight;if(PLAIN){R.setPixelRatio(dpr);R.setSize(w,h,false)}else gfx.resize(w,h);cam.aspect=w/h;cam.clearViewOffset();if(stage!='guest'){isPhone()?cam.setViewOffset(w,h,0,h*.25-22,w,h):cam.setViewOffset(w,h,-196,0,w,h)}cam.fov=stage=='guest'?58:w<h?62:46;cam.updateProjectionMatrix()}
 addEventListener('resize',resizeView);
-const light=()=>S&&sky.set(tod,PLACES[S.place]);
+const lit=(tod,k)=>{const L=PLACES[k];sky.set(tod,L);if(PLAIN)return;gfx.air=sky.air;gfx.grade(sky.night,sky.dusk,L.look);gfx.lightFromSky(k,tod,sky.env)},light=()=>S&&lit(tod,S.place);
+/* which pools and lakes can be seen, for their mirrors */
+const mirrors=()=>{const a=[];scene.traverseVisible(o=>{if(o.userData.water)a.push(o)});gfx.waters=a};
 function setTod(v,now){todGo=v;if(now){tod=v;light()}document.querySelectorAll('.btod').forEach(b=>b.textContent=['Day','Sunset','Night'][v])}
-function rebuild(){if(H){scene.remove(H.root);H.root.traverse(o=>{if(o.isMesh&&o.geometry.type=='PlaneGeometry')o.geometry.dispose()})}H=build(S);scene.add(H.root);H.cut.visible=!cutOn;mkScreens();R.shadowMap.needsUpdate=true;resetNpcs()}
+function rebuild(){if(H){scene.remove(H.root);H.root.traverse(o=>{if(o.isMesh&&o.geometry.type=='PlaneGeometry')o.geometry.dispose()})}H=build(S);scene.add(H.root);H.cut.visible=!cutOn;mkScreens();R.shadowMap.needsUpdate=true;resetNpcs();U.gHotel.value.set(H.W/2,H.roofY,H.flip?-DEP+4:-4,H.zc);mirrors()}
 /* the film in the cinema */
 const film=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return{t,m:new THREE.MeshBasicMaterial({map:t}),draw(T){const sc=floor(T/6)%3,u=(T%6)/6;g.fillStyle=['#8ED1F5','#2A2350','#FFD9A0'][sc];g.fillRect(0,0,256,128);g.fillStyle=['#7CC25B','#4B3F85','#D9874A'][sc];g.fillRect(0,92,256,36);if(sc==1){g.fillStyle='#fff';for(let i=0;i<20;i++)g.fillRect(i*53%256,i*37%84,2,2);g.fillStyle='#FFF3C4';g.beginPath();g.arc(210,28,15,0,7);g.fill()}for(let i=0;i<2;i++){const x=-20+u*300-i*52,y=78-abs(sin(T*6+i))*20;g.fillStyle=i?'#fff':'#E5322D';g.beginPath();g.arc(x,y,17,0,7);g.fill();g.fillStyle=i?'#E5322D':'#fff';g.beginPath();g.arc(x,y,17,i?0:PI,i?PI:0);g.fill();g.lineWidth=3;g.strokeStyle='#15161C';g.beginPath();g.arc(x,y,17,0,7);g.stroke();for(const s of[-5,7]){g.fillStyle='#fff';g.beginPath();g.ellipse(x+s,y-3,4,5,0,0,7);g.fill();g.lineWidth=1.5;g.stroke()}}t.needsUpdate=true}}})();
 let filmOn=false;function mkScreens(){filmOn=false;for(const s of H.spots)if(s.act=='film'&&s.path){const m=new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.5),film.m);m.position.copy(s.path[0]);m.rotation.y=s.ry+PI;H.inner.add(m);filmOn=true}}
@@ -132,12 +136,12 @@ function coinPop(p){puff('🪙',p,1,{z:.9,up:2.4});sfx('coin',.35)}
 
 /* ================= Pictures for the cards: shot with the real 3D engine ================= */
 const PIC={};
-function shoot(key,cx,cy,cz,tx,ty,tz,fov=34){const w=256,h=176;R.setPixelRatio(1);R.setSize(w,h,false);const c=new THREE.PerspectiveCamera(fov,w/h,.1,1700);c.position.set(cx,cy,cz);c.lookAt(tx,ty,tz);sky.follow(0,0,0,c.position);R.shadowMap.needsUpdate=true;R.render(scene,c);const q=document.createElement('canvas');q.width=w;q.height=h;q.getContext('2d').drawImage(canvas,0,0,w,h);PIC[key]=q.toDataURL('image/jpeg',.82)}
+function shoot(key,cx,cy,cz,tx,ty,tz,fov=34){const w=256,h=176;R.setPixelRatio(1);R.setSize(w,h,false);const c=new THREE.PerspectiveCamera(fov,w/h,.1,1700);c.position.set(cx,cy,cz);c.lookAt(tx,ty,tz);sky.follow(0,0,0,c.position);R.shadowMap.needsUpdate=true;const ex=R.toneMappingExposure;if(!PLAIN)R.toneMappingExposure=1.4;R.render(scene,c);R.toneMappingExposure=ex;const q=document.createElement('canvas');q.width=w;q.height=h;q.getContext('2d').drawImage(canvas,0,0,w,h);PIC[key]=q.toDataURL('image/jpeg',.82)}
 const demo=(type,place,seed)=>{const s=fresh(type,place);autofill(s,1);return s};
 async function takePictures(){const keep=S,breathe=()=>new Promise(r=>setTimeout(r,0)),L=$('loading');
- /* places */let i=0;for(const k in PLACES){S=demo('family',k);world.build(k);sky.set(0,PLACES[k]);world.tick(3,.01,V(0,10,60),null);const c={beach:[-34,13,24,20,1,90],city:[-50,18,70,10,18,-80],snow:[-60,14,70,10,18,-120],desert:[-60,12,72,30,10,-120],jungle:[-20,16,78,-45,15,-60],lake:[-44,20,16,12,0,110],sea:[-30,7,58,-70,9,20],moon:[0,9,-20,70,62,170]}[k];shoot('p:'+k,...c,k=='moon'?52:44);L.textContent=['Fluffing the pillows…','Polishing the bell…','Counting the towels…'][floor(i++/3)];await breathe()}
- /* hotels */world.build('lake');world.tick(3,.01,V(0,10,60),null);sky.set(0,PLACES.lake);for(const k in TYPES){S=demo(k,'lake');S.name=TYPES[k].names[0];S.plots.fill(null);const h=build(S);scene.add(h.root);const d=max(h.W*1.02,h.roofY*2.1)+13;shoot('t:'+k,-d*.5,h.roofY*.55+7,d*.98,0,h.roofY*.47+1,-4);scene.remove(h.root);await breathe()}
- /* rooms and halls, outside, roof */world.clear();scene.fog.density=0;const st=new THREE.Group();scene.add(st);for(const[set,cell]of[[ALLCELL,1],[OUT,0],[ROOF,0]]){let n=0;for(const id in set){const D=set[id],k=new Kit;D.build(k);const dn=k.done(),m=meshes(dn,cell);for(const w of dn.water){const e=new THREE.Mesh(new THREE.PlaneGeometry(w.w,w.d).rotateX(-PI/2),waterMat('pool'));e.position.set(w.x,w.y,w.z);m.add(e)}for(const s of dn.spots)if(s.act=='film'){film.draw(1.6);const e=new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.5),film.m);e.position.copy(s.path[0]);e.rotation.y=s.ry+PI;m.add(e)}st.clear();if(cell){const b=new Kit;b.b(0,-.02,-4,D.w*8,3.9,.1,D.wall||'#eee');st.add(meshes(b.done(),1))}st.add(m);if(cell)shoot(id,D.w>1?-1:-.6,4.6,D.w>1?21:14.6,0,1.55,-.6,D.w>1?37:36);else shoot(id,-8.5,set==ROOF?10:12.5,set==ROOF?15:22,0,.9,-.3,set==ROOF?38:39);if(++n%6==0)await breathe()}}scene.remove(st);S=keep}
+ /* places */let i=0;for(const k in PLACES){S=demo('family',k);world.build(k);lit(0,k);world.tick(3,.01,V(0,10,60),null);const c={beach:[-34,13,24,20,1,90],city:[-50,18,70,10,18,-80],snow:[-60,14,70,10,18,-120],desert:[-60,12,72,30,10,-120],jungle:[-20,16,78,-45,15,-60],lake:[-44,20,16,12,0,110],sea:[-30,7,58,-70,9,20],moon:[0,9,-20,70,62,170]}[k];shoot('p:'+k,...c,k=='moon'?52:44);L.textContent=['Fluffing the pillows…','Polishing the bell…','Counting the towels…'][floor(i++/3)];await breathe()}
+ /* hotels */world.build('lake');world.tick(3,.01,V(0,10,60),null);lit(0,'lake');for(const k in TYPES){S=demo(k,'lake');S.name=TYPES[k].names[0];S.plots.fill(null);const h=build(S);scene.add(h.root);U.gHotel.value.set(h.W/2,h.roofY,h.flip?-DEP+4:-4,h.zc);const d=max(h.W*1.02,h.roofY*2.1)+13;shoot('t:'+k,-d*.5,h.roofY*.55+7,d*.98,0,h.roofY*.47+1,-4);scene.remove(h.root);await breathe()}
+ /* rooms and halls, outside, roof */world.clear();scene.fog.density=0;const st=new THREE.Group();scene.add(st);for(const[set,cell]of[[ALLCELL,1],[OUT,0],[ROOF,0]]){let n=0;for(const id in set){const D=set[id],k=new Kit;D.build(k);const dn=k.done(),m=meshes(dn,cell);for(const w of dn.water){m.add(waterMesh(w.x,w.y,w.z,w.w,w.d,'pool'))}for(const s of dn.spots)if(s.act=='film'){film.draw(1.6);const e=new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.5),film.m);e.position.copy(s.path[0]);e.rotation.y=s.ry+PI;m.add(e)}st.clear();if(cell){const b=new Kit;b.b(0,-.02,-4,D.w*8,3.9,.1,D.wall||'#eee');st.add(meshes(b.done(),1))}st.add(m);/* the card room stands alone: eight metres per space, lit by its own lamps */U.gHotel.value.set(cell?D.w*4:0,4.2,-4,-9.7);st.position.z=cell?-4:0;if(cell)shoot(id,D.w>1?-1:-.6,4.6,D.w>1?21:14.6,0,1.55,-.6,D.w>1?37:36);else shoot(id,-8.5,set==ROOF?10:12.5,set==ROOF?15:22,0,.9,-.3,set==ROOF?38:39);if(++n%6==0)await breathe()}}scene.remove(st);U.gHotel.value.set(0,0,0,0);S=keep}
 
 /* ================= Workshop ================= */
 /* own: the player's hotel. S: what is on screen, which is a furnished example while the own hotel is still empty and you look at types or places. */
@@ -168,7 +172,7 @@ function view(k,now){vk=typeof k=='string'?k:'room';const W=H.W,h=H.roofY,asp=ma
  else if(k=='roof'){const d=fit(W*.95,14);t=V(0,h,-5.7);p=V(-d*.2,h+d*.5,-5+d*.8)}
  else{t=V(k.x,k.y+1.9,k.z);const d=k.w>1?17:12.5;p=V(k.x+(H.flip?-.5:.5),k.y+4,k.z+d)}
  if(p.y<2)p.y=2;if(now||calm){ctl.target.copy(t);cam.position.copy(p);camGo=null}else camGo={p,t,p0:cam.position.clone(),t0:ctl.target.clone(),u:0}}
-function setCut(v,mv){cutOn=v;if(H)H.cut.visible=!v;R.shadowMap.needsUpdate=true;$('bCut').textContent=v?'Outside':'Inside';if(mv)view(v?'cut':'hero');glows()}
+function setCut(v,mv){cutOn=v;if(H)H.cut.visible=!v;mirrors();R.shadowMap.needsUpdate=true;$('bCut').textContent=v?'Outside':'Inside';if(mv)view(v?'cut':'hero');glows()}
 /* turn the hotel so that the spaces for this kind of thing can be seen */
 function reveal(k){if(k=='cell'){if(!cutOn||vk!='cut'&&vk!='room')setCut(true,1)}else{const v=k=='roof'?'roof':'yard';if(cutOn)setCut(false);if(vk!=v)view(v)}}
 const KINDS={rooms:'cell',inside:'cell',outside:'plot',roof:'roof'},SETS={rooms:[ROOMS,'Guest rooms'],inside:[HALLS,'Food and fun inside'],outside:[OUT,'In the garden'],roof:[ROOF,'On the roof']},tabOf=id=>ROOMS[id]?'rooms':HALLS[id]?'inside':OUT[id]?'outside':'roof';
@@ -186,8 +190,9 @@ function panel(){const y=body.scrollTop;body.dataset.s='build';body.className='p
  else{const T=TYPES[own.type],sw=(a,c,k)=>`<div class="sws" data-k="${k}">${a.map(x=>`<button style="--c:${x}" data-c="${x}" aria-pressed="${x==c}" aria-label="Colour ${x}"></button>`).join('')}</div>`;
   body.innerHTML=`<h2 class="lab">Name on the sign</h2><input type="text" id="name" maxlength="26" value="${esc(own.name)}" aria-label="Hotel name" autocomplete="off"><h2 class="lab">Walls</h2>${sw(PAINTS,own.wall,'wall')}<h2 class="lab">Roof and details</h2>${sw(ACC,own.accent,'accent')}<h2 class="lab">Size</h2><div class="step"><b>${own.floors} floor${own.floors>1?'s':''}<small>one more costs ${num(sizeCost(own,'floors'))} coins</small></b><button data-r="floors,-1" aria-label="One floor less" ${own.floors<=T.floors[0]?'disabled':''}>−</button><button data-r="floors,1" aria-label="One floor more" ${own.floors>=T.floors[2]?'disabled':''}>+</button></div><div class="step"><b>${own.cols} spaces wide<small>two more cost ${num(sizeCost(own,'cols'))} coins</small></b><button data-r="cols,-1" aria-label="Narrower" ${own.cols<=T.cols[0]?'disabled':''}>−</button><button data-r="cols,1" aria-label="Wider" ${own.cols>=T.cols[2]?'disabled':''}>+</button></div>
   <h2 class="lab">Price for one night</h2><div class="row" id="price">${['Bargain','Fair','Fancy'].map((t,i)=>`<button class="sbtn" data-p="${i}" aria-pressed="${own.price==i}">${t}</button>`).join('')}</div>
+  <h2 class="lab">Graphics</h2><div class="row" id="gfx">${[['auto','Auto'],['high','High'],['medium','Medium'],['low','Light']].map(([k,t])=>`<button class="sbtn" data-g="${k}" aria-pressed="${gfx.choice==k}">${t}</button>`).join('')}</div>
   <h2 class="lab">Coins</h2><div class="row"><button class="sbtn" id="free" aria-pressed="${own.free}">Endless coins</button><button class="sbtn red" id="newh">Start a new hotel</button></div>${own.book.length?`<h2 class="lab">Guest book</h2><div class="book">${own.book.slice(-24).map(b=>`<span title="${esc(nm(b.c))}: ${b.st} stars">${fb(b.c)}</span>`).join('')}</div>`:''}`;
-  $('name').oninput=e=>{own.name=e.target.value.trim()||TYPES[own.type].names[0];clearTimeout(nameT);nameT=setTimeout(()=>{if(stage=='build')rebuild();save()},350)};$('free').onclick=()=>{own.free=!own.free;if(!own.free)own.coins=max(own.coins,0);sfx('coin');panel();save()};$('newh').onclick=()=>ask('Start a new hotel?','Your hotel and its guest book will be packed away for good.','Yes, start again','Keep my hotel',()=>{tab='rooms';preview(own.type,own.place);save()})}
+  $('name').oninput=e=>{own.name=e.target.value.trim()||TYPES[own.type].names[0];clearTimeout(nameT);nameT=setTimeout(()=>{if(stage=='build')rebuild();save()},350)};$('free').onclick=()=>{own.free=!own.free;if(!own.free)own.coins=max(own.coins,0);sfx('coin');panel();save()};$('gfx').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('pop');const again=gfx.choose(b.dataset.g);light();if(again){save();location.reload()}else panel()};$('newh').onclick=()=>ask('Start a new hotel?','Your hotel and its guest book will be packed away for good.','Yes, start again','Keep my hotel',()=>{tab='rooms';preview(own.type,own.place);save()})}
  body.scrollTop=y;
  body.onclick=e=>{if(noClick)return;const c=e.target.closest('.cd'),r=e.target.closest('[data-r]'),w=e.target.closest('.sws button'),p=e.target.closest('[data-p]');
   if(c)choose(c.dataset.id);if(r){const[a,b]=r.dataset.r.split(',');grow(a,+b)}if(w){mark();own[w.parentNode.dataset.k]=w.dataset.c;sfx('pop');rebuild();panel();save()}if(p){mark();own.price=+p.dataset.p;sfx('pop');panel();save()}};
@@ -324,7 +329,7 @@ function move(dt,t){const L=PLACES[S.place],p=P.pos,grav=22*(L.g||1),B=P.b.userD
  if(m>.15){const k=min(1,m)/m,s=sin(P.cy),c=cos(P.cy),wx=(ix*c+iz*s)*k,wz=(-ix*s+iz*c)*k,sp=P.swim?4.6:7.4;P.v.x=lerp(P.v.x,wx*sp,min(1,dt*10));P.v.z=lerp(P.v.z,wz*sp,min(1,dt*10));P.yaw=turn(P.yaw,atan2(wx,wz),dt*11);if(t-P.dragT>1.3&&abs(ix)>.1)P.cy-=ix*k*dt*.9}else{const k=max(0,1-dt*(P.gr?11:2));P.v.x*=k;P.v.z*=k}
  const n=max(1,Math.ceil(hypot(P.v.x,P.v.z)*dt/.3)),step=P.swim?1.1:.5;for(let i=0;i<n;i++){p.x+=P.v.x*dt/n;p.z+=P.v.z*dt/n;push(p,step)}
  p.x=clamp(p.x,-95,95);p.z=clamp(p.z,-46,S.place=='beach'||S.place=='lake'?54:88);
- const w=inWater(p);if(w&&P.v.y<=0){if(!P.swim){sfx('splash');puff('💦',p,5,{y:1});P.swimT=0;if(!P.auto)say('Splash!',P.b,2)}P.swim=w;P.swimT+=dt;p.y=lerp(p.y,w.y-BR+.08+sin(t*2.2)*.05,min(1,dt*7));P.v.y=0;P.gr=true;if(P.swimT>2.5&&!P.swimD){P.swimD=1;did('swim',{act:'swim',loc:'plot',id:'pool'+(H.roofY<p.y?'r':'')})}}else{if(P.swim){P.swim=null;P.swimD=0;p.y=max(p.y,0)}
+ const w=inWater(p);if(w&&P.v.y<=0){if(!P.swim){sfx('splash');for(let i=0;i<40;i++){const a=random()*6.28,v=rnd(.6,2.6);gfx.emit(p.x+cos(a)*.5,w.y+.1,p.z+sin(a)*.5,'#DFF6FF',{v:[cos(a)*v,rnd(1.5,4.5),sin(a)*v],life:rnd(.5,1),s0:.1,s1:.22,a:.7,g:9})}puff('💦',p,5,{y:1});P.swimT=0;if(!P.auto)say('Splash!',P.b,2)}P.swim=w;P.swimT+=dt;p.y=lerp(p.y,w.y-BR+.08+sin(t*2.2)*.05,min(1,dt*7));P.v.y=0;P.gr=true;if(P.swimT>2.5&&!P.swimD){P.swimD=1;did('swim',{act:'swim',loc:'plot',id:'pool'+(H.roofY<p.y?'r':'')})}}else{if(P.swim){P.swim=null;P.swimD=0;p.y=max(p.y,0)}
   P.v.y-=grav*dt;const[fy,s]=support(p,max(.5,-P.v.y*dt+.1));p.y+=P.v.y*dt;if(P.v.y>0)for(const q of H.solids)if(q.y0>p.y+.9&&q.y0<p.y+1.56&&p.x>q.x0&&p.x<q.x1&&p.z>q.z0&&p.z<q.z1){P.v.y=0;p.y=q.y0-1.57;break}
   if(p.y<=fy){const vy=P.v.y;p.y=fy;P.gr=true;P.v.y=0;if(s&&s.bounce){if(s.bounce>2||vy<-4.5){P.v.y=(3.6+s.bounce*3)*(L.g?sqrt(L.g):1);P.gr=false;sfx('boing');if(s.bounce>2){P.bn=(P.bn||0)+1;if(P.bn==3)did('bounce',{act:'bounce',loc:'plot',id:'tramp'})}}}else if(vy<-9)sfx('thud')}else if(p.y-fy<.52&&P.v.y<=0&&P.gr)p.y=fy;else P.gr=p.y-fy<.05}
  look(dt,t,hypot(P.v.x,P.v.z))}
@@ -381,7 +386,7 @@ function guestTick(dt,t){/* arriving */
  near=P.act||P.auto||P.lock||open()||!G.out?null:findNear();const b=$('act'),lb=near?label(near):'';if(lb){if(b.dataset.l!=lb){b.dataset.l=lb;b.innerHTML=`<kbd>E</kbd>${esc(lb)}`}b.classList.remove('hidden')}else{b.classList.add('hidden');b.dataset.l=''}
  if(near)marker.position.set(near.x,near.y+(ROOMS[near.id]&&near.act=='sleep'?2.5:2.6)+sin(t*4)*.12,near.z);marker.visible=!!near&&!P.eyes&&hypot(near.x-P.pos.x,near.z-P.pos.z)>.9;marker.rotation.y=t*2;
  camera(dt,t);tickList(t);
- const ins=where(H,S,P.pos);const inside=ins.loc=='cell'||ins.loc=='lob'||ins.loc=='lift'&&!H.flip;roomLight.intensity=lerp(roomLight.intensity,inside?16+sky.night*14:0,min(1,dt*5));roomLight.position.set(P.pos.x,P.pos.y+3.2,P.pos.z);
+ const ins=where(H,S,P.pos);const inside=ins.loc=='cell'||ins.loc=='lob'||ins.loc=='lift'&&!H.flip;roomLight.intensity=lerp(roomLight.intensity,inside?PLAIN?16+sky.night*14:5+sky.night*4:0,min(1,dt*5));roomLight.position.set(P.pos.x,P.pos.y+3.2,P.pos.z);
  if(t-G.start>9)$('keys').classList.add('hidden')}
 const marker=(()=>{const k=new Kit;k.g(new THREE.ConeGeometry(.28,.5,4),'#FFD24A',0,0,0,PI,0,0,1,1,1,'g');const m=meshes(k.done());m.visible=false;scene.add(m);return m})();
 /* ---------- camera ---------- */
@@ -413,12 +418,19 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key==' '&&stage=='
 addEventListener('pointerdown',startAudio,{capture:true});addEventListener('keydown',startAudio,{capture:true});
 
 /* ================= Main loop ================= */
+/* dust in the sunlight, fireflies in the garden at night, leaves from the trees */
+const LEAF={jungle:['#5DA34A','#8CC152','#F2B632'],lake:['#7FBF5C','#E8A33B','#C9D65A'],city:['#9CC47E','#E8A33B']},one=a=>a[floor(random()*a.length)],rnd=(a,b)=>a+random()*(b-a);
+function air(dt){if(!S||calm)return;const L=PLACES[S.place],c=G?P.pos:ctl.target,n=sky.night,r=G?13:30;
+ if(!L.wet&&!L.space&&n<.4&&random()<dt*8){const a=random()*6.28,q=rnd(2,r);gfx.emit(c.x+cos(a)*q,rnd(.5,G?4:9)+(G?c.y:0),c.z+sin(a)*q,'#fff0cf',{v:[.22,.04,.1],life:rnd(4,7),s0:G?.05:.1,a:.35,glow:1,sway:.25,weak:true})}
+ if(!L.space&&!L.wet&&S.place!='snow'&&n>.6&&random()<dt*9){const x=rnd(-38,38),z=rnd(3,35);if(abs(x)>6)gfx.emit(x,rnd(.4,2.6),z,'#d8ff6a',{life:rnd(2,4.5),s0:G?.1:.16,a:1,glow:1,hdr:3.5,sway:.7,weak:true})}
+ const lf=LEAF[S.place];if(lf&&random()<dt*3)gfx.emit(rnd(-42,42),rnd(5,10),rnd(4,38),one(lf),{v:[.5,-.6,.2],life:9,s0:.2,a:.95,flat:true,sway:.8,floor:.08,weak:true})}
 let clock=0,last=0,slow=0,pause=false;
 function frame(now){requestAnimationFrame(frame);if(pause)return;const raw=now-last;last=now;tick(min(.05,raw/1000||.016));
+ if(!PLAIN)return gfx.watch(raw);
  slow=raw>36&&raw<400?slow+1:max(0,slow-.5);if(slow>60&&dpr>.75){dpr=max(.75,dpr*.8);slow=0;if(dpr<1.01&&sky.sun.shadow.mapSize.x>1024){sky.sun.shadow.mapSize.set(1024,1024);sky.sun.shadow.map&&sky.sun.shadow.map.dispose();sky.sun.shadow.map=null}resizeView()}}
 function tick(dt){clock+=dt;const t=clock;wT.value=t;if(!H)return;if(tod!=todGo){tod+=clamp(todGo-tod,-dt*.8,dt*.8);if(abs(tod-todGo)<.002)tod=todGo;light()}
  if(G)guestTick(dt,t);else{marker.visible=false;if(camGo){camGo.u+=dt/1.1;const k=smooth(camGo.u);cam.position.lerpVectors(camGo.p0,camGo.p,k);ctl.target.lerpVectors(camGo.t0,camGo.t,k);if(camGo.u>=1)camGo=null}else if((stage=='plan1'||stage=='plan2')&&!calm&&!dn){const o=cam.position.clone().sub(ctl.target).applyAxisAngle(V(0,1,0),sin(t*.12)*dt*.06);cam.position.copy(ctl.target).add(o)}ctl.update();if(cam.position.y<1.2)cam.position.y=1.2;tickDay(dt);if(stage=='build')overlay()}
- tickNpcs(dt,t);tickPuffs(dt);if(filmOn&&floor(t*12)!=floor((t-dt)*12))film.draw(t);gM.opacity=.3+.16*sin(t*4);const f=G?P.pos:V(0,0,4);world.tick(t,dt,cam.position,H);sky.follow(f.x,f.y,f.z,cam.position);if(sayO)cam.updateMatrixWorld();tickSay(dt);R.render(scene,cam)}
+ tickNpcs(dt,t);tickPuffs(dt);if(filmOn&&floor(t*12)!=floor((t-dt)*12))film.draw(t);gM.opacity=.3+.16*sin(t*4);const f=G?P.pos:V(0,0,4);world.tick(t,dt,cam.position,H);sky.follow(f.x,f.y,f.z,cam.position);if(sayO)cam.updateMatrixWorld();tickSay(dt);if(PLAIN)return R.render(scene,cam);U.gTime.value+=dt;sky.reach(G?36:62);air(dt);gfx.particles(dt);gfx.draw(f.y)}
 addEventListener('pointerup',()=>setTimeout(()=>dn=null,0));
 
 /* ================= Start ================= */
@@ -427,4 +439,4 @@ async function start(){try{await Promise.race([document.fonts.ready,wait(1500)])
  $('loading').remove();clearTimeout(bootT);last=performance.now();requestAnimationFrame(frame)}
 start();
 /* for checking the game from the console */
-window.hotel={get S(){return S},get H(){return H},get G(){return G},P,tick,cam,ctl,view,walkTo,doAct,get near(){return near},ACTS,spotAct,rate:()=>rate(S),npcs:()=>npcs,pause:v=>pause=v,todo,setCut,setTod,R,load(s){own=s;S=null;stage='';go('build')},get own(){return own},under,project:b=>{const p=b.project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]},boxOf,empties,fresh,autofill,route,where,PIC};
+window.hotel={gfx,get S(){return S},get H(){return H},get G(){return G},P,tick,cam,ctl,view,walkTo,doAct,get near(){return near},ACTS,spotAct,rate:()=>rate(S),npcs:()=>npcs,pause:v=>pause=v,todo,setCut,setTod,R,load(s){own=s;S=null;stage='';go('build')},get own(){return own},under,project:b=>{const p=b.project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]},boxOf,empties,fresh,autofill,route,where,PIC};

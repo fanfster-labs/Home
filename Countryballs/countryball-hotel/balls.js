@@ -1,4 +1,5 @@
 /* Countryballs: flags, drawn faces, silly hats, names and hellos. */
+import {PLAIN} from './gfx.js';
 import {THREE,Kit,G,PI,sin,cos,sqrt,max,floor,MAT} from './kit.js';
 export const CREW='pl br us gb de fr it es pt ca jp kr cn in mx ar au nz za eg ng ke ma gr tr ua se no fi dk nl be ch at ie cz hu ro hr is co cl pe uy jm cu ph vn th id my sg il sa ae pk bd np kz mn ge ee lv lt sk si rs bg al et gh sn cm tz ug'.split(' ');
 export const ALL='ad ae af ag ai al am ao ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo br bs bt bw by bz ca cd cf cg ch ci ck cl cm cn co cr cu cv cw cy cz de dj dk dm do dz ec ee eg er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gt gu gw gy hk hn hr ht hu id ie il im in iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mg mh mk ml mm mn mo mq mr ms mt mu mv mw mx my mz na nc ne ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sk sl sm sn so sr ss st sv sx sy sz tc td tg th tj tk tl tm tn to tr tt tv tw tz ua ug us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw'.split(' ');
@@ -32,10 +33,12 @@ function faceMat(name,f=0){const k=name+f;if(FACE[k])return FACE[k];const c=docu
   case'sad':eye(88,108,25,30);eye(168,108,25,30);ln([[58,72],[104,58]],8);ln([[198,72],[152,58]],8);arc(128,190,30,1.18,1.82);break;
   case'push':ln([[56,82],[100,104],[56,126]],11);ln([[200,82],[156,104],[200,126]],11);g.fillStyle='#fff';g.beginPath();g.roundRect(88,156,80,28,12);g.fill();g.lineWidth=7;g.stroke();for(let i=1;i<4;i++)ln([[88+i*20,158],[88+i*20,182]],4);break;
   case'cool':g.fillStyle=INK;g.beginPath();g.roundRect(44,72,76,54,18);g.roundRect(136,72,76,54,18);g.fill();ln([[30,80],[226,80]],12);ln([[62,88],[78,108]],7,'#8FD8FF');ln([[154,88],[170,108]],7,'#8FD8FF');arc(128,148,32,.12,.75);break}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return FACE[k]=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false})}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=FACE[k]=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false});m.color.setScalar(faceK);return m}
+/* eyes stay white by day and do not glow at night */
+let faceK=1;export const faceLight=n=>{if(PLAIN)return;faceK=1.3-.5*n;for(const k in FACE)FACE[k].color.setScalar(faceK)};
 export const BR=.75;
 /* root stands on the floor; body can squash, roll and tilt inside it */
-export function makeBall(code,s=1){const root=new THREE.Group(),body=new THREE.Group(),b=new THREE.Mesh(ballG,new THREE.MeshLambertMaterial({map:flagTex(code),emissive:0xffffff,emissiveMap:flagTex(code),emissiveIntensity:.3}));b.castShadow=true;const h=new THREE.Mesh(hullG,hullM),f=new THREE.Mesh(faceG,faceMat('calm'));f.renderOrder=2;body.add(b,h,f);body.scale.setScalar(BR);body.position.y=BR;root.add(body);root.scale.setScalar(s);root.userData={f,code,body,face:'calm',seed:Math.random()*9};return root}
+export function makeBall(code,s=1){const root=new THREE.Group(),body=new THREE.Group(),b=new THREE.Mesh(ballG,new THREE.MeshLambertMaterial({map:flagTex(code),emissive:0xffffff,emissiveMap:flagTex(code),emissiveIntensity:PLAIN?.3:.1,roughness:.38,gfx:{detail:.12}}));b.castShadow=true;const h=new THREE.Mesh(hullG,hullM),f=new THREE.Mesh(faceG,faceMat('calm'));f.renderOrder=2;body.add(b,h,f);body.scale.setScalar(BR);body.position.y=BR;root.add(body);root.scale.setScalar(s);root.userData={f,code,body,face:'calm',seed:Math.random()*9};return root}
 export const setFace=(b,n,t=0)=>{const u=b.userData;if(n=='calm'&&(t+u.seed)%3.7<.14)n='blink';u.f.material=faceMat(n,floor(t*5)%2)};
 export const dropBall=b=>{b.parent&&b.parent.remove(b);b.userData.body.children[0].material.dispose()};
 

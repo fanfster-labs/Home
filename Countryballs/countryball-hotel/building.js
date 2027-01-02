@@ -1,7 +1,7 @@
 /* Hotel types and the builder: turns a saved hotel into meshes, colliders, things to do and walking routes. */
 import {THREE,Kit,PAT as P,G,V,PI,sin,cos,abs,min,max,floor,MAT,meshes,sign,shade} from './kit.js';
 import {CW,CH,CD,ROOMS,HALLS,OUT,ROOF,ALLCELL,doorWall,emptyRoom,lobby,furn} from './rooms.js';
-import {waterMat} from './world.js';
+import {waterMat,waterMesh} from './world.js';
 export const Y0=.15,DEP=8+CD;
 const WHITE='#FBFAF4',GOLD='#E3B23C',STEEL='#C4CCD6',DARK='#5A3D28';
 
@@ -99,7 +99,7 @@ export function build(S){
  const put=(m,x,y,z,r,par,inside,meta)=>{const g=meshes(m,inside);g.position.set(x,y,z);if(r)g.rotation.y=PI;par.add(g);const q=r?-1:1;
   for(const s of m.solids)H.solids.push({...s,x0:x+(r?-s.x1:s.x0),x1:x+(r?-s.x0:s.x1),y0:y+s.y0,y1:y+s.y1,z0:z+(r?-s.z1:s.z0),z1:z+(r?-s.z0:s.z1)});
   for(const s of m.spots)H.spots.push({...s,...meta,x:x+q*s.x,y:y+s.y,z:z+q*s.z,ry:s.ry+(r?PI:0),path:s.path&&s.path.map(p=>V(x+q*p.x,y+p.y,z+q*p.z))});
-  for(const w of m.water){const o={...w,x:x+q*w.x,y:y+w.y,z:z+q*w.z};H.water.push(o);const e=new THREE.Mesh(new THREE.PlaneGeometry(w.w,w.d,1,1).rotateX(-PI/2),waterMat('pool'));e.position.set(o.x,o.y,o.z);e.renderOrder=2;par.add(e)}return g};
+  for(const w of m.water){const o={...w,x:x+q*w.x,y:y+w.y,z:z+q*w.z};H.water.push(o);par.add(waterMesh(o.x,o.y,o.z,w.w,w.d,'pool'))}return g};
  const key=[S.type,S.wall,S.accent].join();
  for(let f=0;f<S.floors;f++){
   const y=fy(f);{const s=new Kit;s.b(0,-.3,-DEP/2,W,.3,DEP,'#BDB4A6',{solid:1});put(cached('slab'+W,()=>s.done()),0,y,0,0,root,1)}
