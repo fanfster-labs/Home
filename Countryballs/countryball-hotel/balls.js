@@ -15,8 +15,10 @@ export function flagTex(c){if(texC[c])return texC[c];const cv=document.createEle
 const ballG=(()=>{const g=G.sph(1,30,20),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,.5+p.getX(i)*.47,.5+p.getY(i)*.47);return g})(),hullG=G.sph(1.055,22,14),INK='#12141F',hullM=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide});
 const faceG=(()=>{const g=new THREE.RingGeometry(0,.94,36,7),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,sqrt(max(0,1.035*1.035-x*x-y*y)))}g.computeVertexNormals();return g})();
 const FACE={};
+/* the ball that the camera follows is never cut away together with a wall */
+const uncut=s=>{s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>','')},whole=m=>{m.onBeforeCompile=uncut;m.customProgramCacheKey=()=>'whole';return m},hullW=whole(new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide}));
 /* Two frames per face so that they wobble a little */
-function faceMat(name,f=0){const k=name+f;if(FACE[k])return FACE[k];const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';g.strokeStyle=INK;
+function faceMat(name,f=0,w0=0){const k=name+f+(w0?'w':'');if(FACE[k])return FACE[k];const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';g.strokeStyle=INK;
  const el=(x,y,a,b,fi,lw=6,r=0)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,7);if(fi){g.fillStyle=fi;g.fill()}if(lw){g.lineWidth=lw;g.stroke()}},ln=(p,lw=8,col=INK)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.strokeStyle=INK},eye=(x,y,a,b)=>el(x,y,a,b,'#fff'),arc=(x,y,r,a,b,lw=8)=>{g.beginPath();g.arc(x,y,r,a*PI,b*PI);g.lineWidth=lw;g.stroke()};
  const mouth=(x,y,a,b)=>{g.save();g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle='#6E1022';g.fill();g.clip();el(x,y+b*.75,a*.75,b*.55,'#F4657E',0);g.restore();el(x,y,a,b,null,7)},w=f?1:-1;
  switch(name){
@@ -33,13 +35,13 @@ function faceMat(name,f=0){const k=name+f;if(FACE[k])return FACE[k];const c=docu
   case'sad':eye(88,108,25,30);eye(168,108,25,30);ln([[58,72],[104,58]],8);ln([[198,72],[152,58]],8);arc(128,190,30,1.18,1.82);break;
   case'push':ln([[56,82],[100,104],[56,126]],11);ln([[200,82],[156,104],[200,126]],11);g.fillStyle='#fff';g.beginPath();g.roundRect(88,156,80,28,12);g.fill();g.lineWidth=7;g.stroke();for(let i=1;i<4;i++)ln([[88+i*20,158],[88+i*20,182]],4);break;
   case'cool':g.fillStyle=INK;g.beginPath();g.roundRect(44,72,76,54,18);g.roundRect(136,72,76,54,18);g.fill();ln([[30,80],[226,80]],12);ln([[62,88],[78,108]],7,'#8FD8FF');ln([[154,88],[170,108]],7,'#8FD8FF');arc(128,148,32,.12,.75);break}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=FACE[k]=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false});m.color.setScalar(faceK);return m}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=FACE[k]=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false});m.color.setScalar(faceK);if(w0)whole(m);return m}
 /* eyes stay white by day and do not glow at night */
 let faceK=1;export const faceLight=n=>{if(PLAIN)return;faceK=1.3-.5*n;for(const k in FACE)FACE[k].color.setScalar(faceK)};
 export const BR=.75;
 /* root stands on the floor; body can squash, roll and tilt inside it */
-export function makeBall(code,s=1){const root=new THREE.Group(),body=new THREE.Group(),b=new THREE.Mesh(ballG,new THREE.MeshLambertMaterial({map:flagTex(code),emissive:0xffffff,emissiveMap:flagTex(code),emissiveIntensity:PLAIN?.3:.1,roughness:.38,gfx:{detail:.12}}));b.castShadow=true;const h=new THREE.Mesh(hullG,hullM),f=new THREE.Mesh(faceG,faceMat('calm'));f.renderOrder=2;body.add(b,h,f);body.scale.setScalar(BR);body.position.y=BR;root.add(body);root.scale.setScalar(s);root.userData={f,code,body,face:'calm',seed:Math.random()*9};return root}
-export const setFace=(b,n,t=0)=>{const u=b.userData;if(n=='calm'&&(t+u.seed)%3.7<.14)n='blink';u.f.material=faceMat(n,floor(t*5)%2)};
+export function makeBall(code,s=1,w=0){const root=new THREE.Group(),body=new THREE.Group(),b=new THREE.Mesh(ballG,new THREE.MeshLambertMaterial({map:flagTex(code),emissive:0xffffff,emissiveMap:flagTex(code),emissiveIntensity:PLAIN?.3:.1,roughness:.38,gfx:{detail:.12}}));b.castShadow=true;if(w){if(PLAIN)whole(b.material);else{b.material.extra=uncut;b.material.extraKey='whole'}}const h=new THREE.Mesh(hullG,w?hullW:hullM),f=new THREE.Mesh(faceG,faceMat('calm',0,w));f.renderOrder=2;body.add(b,h,f);body.scale.setScalar(BR);body.position.y=BR;root.add(body);root.scale.setScalar(s);root.userData={f,w,code,body,face:'calm',seed:Math.random()*9};return root}
+export const setFace=(b,n,t=0)=>{const u=b.userData;if(n=='calm'&&(t+u.seed)%3.7<.14)n='blink';u.f.material=faceMat(n,floor(t*5)%2,u.w)};
 export const dropBall=b=>{b.parent&&b.parent.remove(b);b.userData.body.children[0].material.dispose()};
 
 /* ================= Hats and kit, for a ball of radius 1 ================= */
