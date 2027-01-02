@@ -1,6 +1,6 @@
 /* Interface text for Italian cities, [Italian, English]: spread it into city.text and set langs:[['it','Italiano'],['en','English']]. */
 export default {
- langLbl:['Lingua','Language'],play:['Gioca','Play'],startM:['Inizia la missione','Start mission'],notNow:['Non ora','Not now'],ok:['Va bene!','OK!'],
+ langLbl:['Lingua','Language'],allKeys:['Tutti i comandi','All controls'],c1:['Cammina e guida','Walk and drive'],c2:['Sali o scendi','Get in or out'],c3:['Salta e frena','Jump and brake'],c4:['Trascina e guarda','Drag to look'],play:['Gioca','Play'],startM:['Inizia la missione','Start mission'],notNow:['Non ora','Not now'],ok:['Va bene!','OK!'],
  paused:['In pausa','Paused'],resume:['Continua','Resume'],abort:['Abbandona la missione','Quit mission'],missions:['Missioni','Missions'],missionsHint:['Tocca una missione per segnarla sulla mappa.','Tap a mission to mark it on the map.'],
  controls:['Comandi','Controls'],newGame:['Nuova partita','New game'],confirmNew:['Cancellare tutti i progressi e ricominciare?','Erase all progress and start over?'],
  gfx:{auto:['✨ Grafica: automatica','✨ Graphics: auto'],high:['✨ Grafica: alta','✨ Graphics: high'],medium:['✨ Grafica: media','✨ Graphics: medium'],low:['✨ Grafica: leggera','✨ Graphics: light']},

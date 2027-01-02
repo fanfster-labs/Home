@@ -8,8 +8,8 @@
 <meta name="claude:search" content="Cidade Aberta: Belford Roxo, a kid-friendly 3D open-world driving and adventure game set in Belford Roxo, Rio de Janeiro, Brazil, in Portuguese and English. Play as Duda: walk, or ride bikes, motorcycles, cars, a pickup, a Beetle and a Kombi on a 1:1 map of the real city, with its train terminus, the old Bica fountain, the parish church, the Dutra highway and kites over the hills. Eight missions about local culture: homemade ice pops, the engineers who brought water in six days, a reggae band, samba drummers, plants for the fountain, a bike race, students late for the Enem exam, and runaway kites.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./city-engine/engine.css?v=dece6895">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./city-engine/engine.css?v=b5e0ade4">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -17,8 +17,8 @@
 <script type="module">
 const box=document.getElementById('loading');
 try{
- const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=dece6895'),import('./belford-roxo/city.js?v=dece6895'),import('./belford-roxo/data.js?v=dece6895')]);
- await startCity(city,data,{ground:'./belford-roxo/ground.webp?v=dece6895',far:'./belford-roxo/far.webp?v=dece6895'});
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=b5e0ade4'),import('./belford-roxo/city.js?v=b5e0ade4'),import('./belford-roxo/data.js?v=b5e0ade4')]);
+ await startCity(city,data,{ground:'./belford-roxo/ground.webp?v=b5e0ade4',far:'./belford-roxo/far.webp?v=b5e0ade4'});
  box.remove();try{sessionStorage.removeItem('oc-retry')}catch(_){}
 }catch(e){console.error(e);
  /* maybe the browser mixed files of two releases: fetch them all again and retry once */

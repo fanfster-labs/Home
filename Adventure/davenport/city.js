@@ -1,6 +1,6 @@
 /* Davenport, Florida: everything that is particular to this city. Text pairs are [English, Spanish].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import ES from '../city-engine/es.js?v=dece6895';
+import ES from '../city-engine/es.js?v=b5e0ade4';
 const W='#f4f4f0',ORANGE='#f58a1f',GREEN='#2f8f46',PINK='#ff6fa8',YEL='#f2b81d',BLUE='#2a7fb0';
 const L={market:[274,-119],hotel:[-582,-234],hall:[-402,-185],club:[-645,-600]};
 const SKY={balloons:[],rocket:null,t:-1,last:0,cranes:[],gators:[],hiss:4};
@@ -24,6 +24,10 @@ const launch=()=>{SKY.t=0};
 export default {
  id:'davenport',grade:{tint:[1.02,1,.975]},title:['Open City','Davenport'],langs:[['en','English'],['es','Español']],currency:['$','en-US'],units:'us',clock:9,rain:true,waterColor:'#3f6f78',
  shortName:s=>s.replace(/ (Boulevard)\b/,' Blvd').replace(/ Avenue\b/,' Ave').replace(/ Street\b/,' St').replace(/ Road\b/,' Rd').replace(/ Drive\b/,' Dr'),
+ cover:{style:'highway',band:'#004d2e',btn:'#ff8a1f',ink:'#1b1206',view:{face:5.6,hour:14.6,veh:['cyber',4,2.6,1.05]},
+  place:['Open City, Florida','Ciudad Abierta, Florida'],
+  line:['You’re Chuck. That’s Piper. Go explore!','Eres Chuck. Ella es Piper. ¡A explorar!'],
+  play:['Let’s go!','¡Vamos!']},
  hero:{name:'Chuck',look:{shirt:ORANGE,stripe:W,pants:'#3f6f9e',skin:'#e3b48c',hair:'#4a2a1a',cap:GREEN,shoes:'#f4f4f0',helmet:GREEN,backpack:'#2a7fb0'}},
  text:{...ES,
   sub:['An open-world game with Chuck, in Davenport, Florida','Un juego de mundo abierto con Chuck, en Davenport, Florida'],
@@ -32,7 +36,7 @@ export default {
   welcome:['Hey, Chuck! Welcome to Davenport. Miss Pearl is waiting at the juice stand in front of the supermarket: follow the arrows on the road!','¡Hola, Chuck! Qué bueno verte en Davenport. Miss Pearl te espera en el puesto de jugos frente al supermercado: ¡sigue las flechas en la calle!'],
   allDone:['You finished every mission. Davenport thanks you, sunshine!','Completaste todas las misiones. ¡Davenport te da las gracias, mi sol!'],
  },
- start:{exact:true,at:[272,-60],look:[274,-119]},orbit:{at:[150,-120],r:560,h:200,a:.6},gridAngle:0,
+ start:{exact:true,at:[272,-60],look:[274,-119]},gridAngle:0,
  radio:[['country','Ridge FM · country'],['disco','Sunshine FM · disco'],['lofi','Orange Blossom Nights · lo-fi']],
  traffic:[['taxi',1],['car',11],['pickup',4],['cyber',3],['bus',2],['truck',2],['moto',1],['kombi',1]],trafficN:[34,14],parkMix:['car','pickup','car','bike','car','cyber','car','pickup'],
  trees:['p','b1','p','b2','b0','u'],woods:['u','b1','b2','u','b0','p'],

@@ -1,6 +1,6 @@
 /* Calgary, Alberta: everything that is particular to this city. Text pairs are [English, French].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import FR from '../city-engine/fr.js?v=dece6895';
+import FR from '../city-engine/fr.js?v=b5e0ade4';
 const W='#f4f4f0',RED='#c8202c',HAT='#f6f3ea';
 const L={tower:[61,188],saddle:[831,956],bow:[144,-209],library:[629,59],hall:[462,-7],municipal:[523,61],music:[760,155],dome:[-106,-589],grand:[599,1357],sunnyside:[-1432,-1126],cityHall:[500,-34],stampede:[404,815]};
 const RIDE={wheel:null,cabins:[],carousel:null,hills:null};
@@ -17,6 +17,10 @@ const bar=(G,g,a,b,w,c)=>{const {THREE}=G,d=new THREE.Vector3(b[0]-a[0],b[1]-a[1
 
 export default {
  id:'calgary',grade:{tint:[.985,1,1.025]},title:['Open City','Calgary'],langs:[['en','English'],['fr','Français']],currency:['$','en-CA'],clock:9,rain:true,waterColor:'#4f93a6',
+ cover:{style:'saloon',band:'#1d2c3c',btn:'#ffc247',ink:'#1d1a12',view:{face:.6,hour:9.5,veh:['pickup',4,3.2,.9]},
+  place:['Open City, Alberta','Ville ouverte, Alberta'],
+  line:['You’re Gordie. That’s Maple. Go explore!','Tu es Gordie. Et voici Maple. Pars explorer!'],
+  play:['Giddy up!','C’est parti!']},
  hero:{name:'Gordie',look:{shirt:'#c8202c',stripe:'#f4f4f0',pants:'#2f4a78',cap:'#1f4e8c',skin:'#d9a27a',hair:'#3a2418',shoes:'#6b4423',helmet:'#c8202c',backpack:'#1f4e8c'}},
  text:{...FR,
   sub:['An open-world game with Gordie, in Calgary, Alberta, Canada','Un jeu en monde ouvert avec Gordie, à Calgary, en Alberta, au Canada'],
@@ -25,7 +29,7 @@ export default {
   welcome:['Howdy, Gordie! Welcome to Calgary. Chef Hank is flipping pancakes near Olympic Plaza: follow the purple line on the map!','Salut, Gordie! Bienvenue à Calgary. Le chef Hank fait des crêpes près de la place Olympique : suis la ligne violette sur la carte!'],
   allDone:['You finished every mission. All of Calgary tips its hat to you!','Tu as réussi toutes les missions. Tout Calgary te lève son chapeau!'],
  },
- start:{at:[330,55],look:[400,40]},orbit:{at:[60,60],r:560,h:260,a:2.7},gridAngle:.045,
+ start:{at:[330,55],look:[400,40]},gridAngle:.045,
  stations:[{at:L.sunnyside,name:'Sunnyside'},{at:[-600,-88],name:'6 Street SW'},{at:[-14,-60],name:'1 Street SW'},{at:L.cityHall,name:'City Hall'},{at:L.stampede,name:'Stampede'}],dwell:12,train:{cars:4,color:RED,speed:14},
  radio:[['country','Chinook Radio · country'],['disco','Two Rivers FM · disco'],['lofi','Northern Lights · lo-fi']],
  traffic:[['taxi',1],['car',10],['pickup',5],['bus',2],['truck',2],['moto',1]],trafficN:[36,16],parkMix:['car','pickup','bike','car','moto','pickup'],
@@ -110,11 +114,7 @@ export default {
   {const s=G.findFree(-120,1235,2.6,1),g=grp(s.x,s.z,0);for(let i=0;i<46;i++){const a=i*2.4,r=2.4*Math.sqrt(i/46);bx(g,.16,.16,2.2,['#7a5a3c','#8f6c48','#5f4630'][i%3],Math.cos(a)*r,.15+(2.4-r)*.55,Math.sin(a)*r).rotation.set(.3*Math.sin(i),a*1.7,.2*Math.cos(i))}for(const [dx,dz,h] of [[3.2,1.2,.6],[-2.9,2.1,-1]])G.addAnimal('beaver',{},s.x+dx,s.z+dz,{r:1.4,h});bake(g);G.circCol(s.x,s.z,2.3);G.reserve(s.x,s.z,3.4)}
 
   /* the Rocky Mountains on the western horizon: scenery that stays far away */
-  {const P=[],C=[],col=new THREE.Color(),r=G.rng(19),put=(p,c)=>{P.push(...p);col.set(c);C.push(col.r,col.g,col.b)};
-   for(const [D,h0,far,snow] of [[5900,430,'#8ea6bf',.7],[5400,270,'#7590a0',.92]])for(let i=0;i<46;i++){const a=-Math.PI/2+(i-23)*.049+(r()-.5)*.02,w=.075+r()*.05,h=h0*(.55+r()*.6)*(1-.45*Math.abs(i-23)/23),pt=(an,y,d=0)=>[Math.sin(an)*(D-d),y,-Math.cos(an)*(D-d)],top=pt(a,h),l=pt(a-w,-140),m=pt(a+(r()-.5)*w*.7,-140,260),q=pt(a+w,-140),mix=(u,v,k)=>u.map((n,j)=>n+(v[j]-n)*k);
-     for(const [u,v,k] of [[l,m,1],[m,q,.86]]){const k0=1-snow,a1=mix(top,u,k0+.05*r()),a2=mix(top,v,k0+.1*r()),shade='#'+new THREE.Color(far).multiplyScalar(k).getHexString();put(top,k===1?'#f7fafc':'#dbe6ef');put(a1,k===1?'#eef4f8':'#cfdde8');put(a2,k===1?'#eef4f8':'#cfdde8');for(const t of [a1,u,a2,a2,u,v])put(t,shade)}}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));
-   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false}));m.frustumCulled=false;G.scene.add(m);RIDE.hills=m}
+  {const m=new THREE.Mesh(G.NATURE.grow(k=>{G.NATURE.range({a0:-Math.PI/2-1.25,a1:-Math.PI/2+1.25,r0:5150,r1:6100,h:520,seed:3,cols:G.LOW?150:300})(k);G.NATURE.range({a0:-Math.PI/2-1.15,a1:-Math.PI/2+1.2,r0:4700,r1:5300,h:250,seed:8,mix:.32,cols:G.LOW?120:240,rows:16})(k)}),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false,gfx:{detail:0}}));m.frustumCulled=false;G.scene.add(m);RIDE.hills=m}
  },
  update(G,dt){const w=RIDE.wheel;if(w){w.rotation.z+=dt*.16;RIDE.cabins.forEach((c,i)=>{const a=w.rotation.z+i*Math.PI/6;c.position.set(Math.cos(a)*11.5,14.5+Math.sin(a)*11.5,0)});RIDE.carousel.rotation.y+=dt*.5}
   if(RIDE.hills)RIDE.hills.position.set(G.camera.position.x,40,G.camera.position.z)},

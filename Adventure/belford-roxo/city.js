@@ -28,6 +28,10 @@ const rise=(G,x,z,r,w,l)=>{let t=0;const y=G.H(x,z);for(const u of [-1,0,1])for(
 
 export default {
  id:'belford-roxo',grade:{tint:[1.025,1,.97],sat:1.05},title:['Cidade Aberta','Belford Roxo'],clock:9,rain:true,hilly:true,gridAngle:.75,
+ cover:{style:'bus',band:'#45206b',btn:'#ffb11f',ink:'#241038',view:{face:4.6,hour:15,veh:['moto',3.2,1.2,.9]},
+  place:['Cidade Aberta, Baixada Fluminense','Open City, near Rio de Janeiro'],
+  line:['Você é a Duda, cria de Belford Roxo. O Paçoca vai junto!','You’re Duda, and Paçoca the dog is coming too!'],
+  play:['Partiu!','Let’s go!']},
  hero:{name:'Duda',look:{shirt:RED,stripe:W,pants:'#2f4a78',long:true,curly:true,hair:'#1a1210',skin:'#8a5a3c',shoes:W,helmet:RED,backpack:YEL}},
  text:{
   sub:['Um jogo de mundo aberto com a Duda, em Belford Roxo, na Baixada Fluminense','An open-world game with Duda, in Belford Roxo, near Rio de Janeiro, Brazil'],
@@ -40,7 +44,7 @@ export default {
   aborted:['Suave, tenta de novo quando quiser!','No worries, try again whenever you like!'],leftRace:['Tu saiu da corrida.','You left the race.'],noMoney:['Tá dura? Faz uma missão e volta aqui!','Out of money? Do a mission and come back!'],rain:['Ih, começou a chover!','It started to rain!'],hiddenAll:['Achou todos! Farmou muita aura!','You found them all!'],bikeHit:['Calma aí, vai na manha!','Careful, slow down!'],
   allDone:['Zerou o jogo! Todas as missões na conta: a Duda é a mais braba da Baixada!','You finished every mission. Everybody in town knows Duda!'],
  },
- start:{at:[-76,-6],look:[-59,-14]},orbit:{at:[60,40],r:430,h:190,a:.5},
+ start:{at:[-76,-6],look:[-59,-14]},
  stations:[{at:[-20,-60],name:'Belford Roxo'},{at:[1305,1627],name:'Coelho da Rocha'}],dwell:14,train:{cars:4,color:'#2f6fb5',speed:18},
  radio:[['reggae','Brejo FM · reggae'],['samba','Rádio Baixada · samba'],['lofi','Calçadão FM · lo-fi']],
  traffic:[['taxi',1],['car',10],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],parkMix:['car','moto','car','bike','car','fusca'],

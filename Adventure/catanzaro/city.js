@@ -1,6 +1,6 @@
 /* Catanzaro, Calabria: everything that is particular to this city. Text pairs are [Italian, English].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import IT from '../city-engine/it.js?v=dece6895';
+import IT from '../city-engine/it.js?v=b5e0ade4';
 const W='#f4f4f0',GR=['#c4242b','#f2b81d'];           // giallorossi
 const L={giovanni:[122,-150],chiesaGio:[129,-178],duomo:[440,297],immacolata:[444,-21],politeama:[645,170],comune:[729,274],villa:[774,204],stadio:[66,-1349],musmi:[-519,-1237],parco:[-520,-1310],stazione:[-250,-650],sala:[960,1190],funGiu:[1218,777],funSu:[690,459]};
 
@@ -26,6 +26,10 @@ const face=(G,x,z)=>{const q=G.roadNear(x,z,null,true).s||G.roadNear(x,z).s;retu
 
 export default {
  id:'catanzaro',grade:{tint:[1.03,1,.96],sat:1.04},title:['Città Aperta','Catanzaro'],langs:[['it','Italiano'],['en','English']],currency:['€ ','it-IT'],clock:9,rain:true,hilly:true,
+ cover:{style:'marble',band:'#5c1626',btn:'#ffcf33',ink:'#33100c',view:{face:4.5,hour:14.8,veh:['vespa',2.6,.6,.9]},
+  place:['Città Aperta, Calabria','Open City, Calabria'],
+  line:['Sei Luca, e Catanzaro è tutta tua.','You’re Luca, and all of Catanzaro is yours.'],
+  play:['Si parte!','Let’s go!']},
  hero:{name:'Luca',look:{shirt:'#ffcf33',stripe:'#c4242b',pants:'#2f4a78',cap:'#d8342c',skin:'#c98d62',hair:'#2a1c14',shoes:'#f4f4f0',helmet:'#d8342c',backpack:'#1f4e8c'}},
  text:{...IT,
   sub:['Un gioco a mondo aperto con Luca, a Catanzaro, in Calabria','An open-world game with Luca, in Catanzaro, Calabria, Italy'],
@@ -34,7 +38,7 @@ export default {
   welcome:['Ciao Luca! Benvenuto a Catanzaro. Zia Chicchina ti aspetta con il morzello su Corso Mazzini: segui la linea viola sulla mappa!','Hi Luca! Welcome to Catanzaro. Zia Chicchina is waiting for you with the morzello on Corso Mazzini: follow the purple line on the map!'],
   allDone:['Hai finito tutte le missioni. Ormai tutta Catanzaro conosce Luca!','You finished every mission. All of Catanzaro knows Luca now!'],
  },
- start:{at:[418,20],look:[432,90]},orbit:{at:[430,120],r:260,h:150,a:2.4},
+ start:{at:[418,20],look:[432,90]},
  stations:[{at:L.stazione,name:'Catanzaro Città'},{at:[123,-446],name:'Piazza Matteotti'},{at:[985,1240],name:'Catanzaro Sala'}],dwell:14,train:{cars:2,color:'#1f6fb0',speed:14},
  radio:[['tarantella','Radio Tre Colli · tarantella'],['disco','Onda Jonica · disco'],['lofi','Notte di Vento · lo-fi']],
  traffic:[['taxi',1],['car',10],['cinque',3],['vespa',4],['moto',2],['ape',2],['bus',2],['truck',1]],trafficN:[34,15],parkMix:['car','vespa','cinque','bike','car','ape','moto'],
@@ -78,7 +82,7 @@ export default {
   {const b=B.imm,X=b.cx??b.x,Z=b.cz??b.z,g=grp(X,Z,.35);mesh(g,CYL,'#ecd9ae',0,17,0,6.4,5,6.4);for(let i=0;i<8;i++){const a=i*Math.PI/4;bx(g,1.3,2.6,.3,'#4a6a94',Math.sin(a)*6.35,17.6,Math.cos(a)*6.35).rotation.y=a}mesh(g,SPH,'#8fa3a0',0,19.4,0,6.6,6.4,6.6);mesh(g,CYL,'#ecd9ae',0,26.3,0,1,2,1);bx(g,.2,2,.2,'#e8c15a',0,28.2,0);bx(g,1.1,.2,.2,'#e8c15a',0,28.5,0);bake(g);so(b,"BASILICA DELL'IMMACOLATA",10,1.2,8,'#f3ead2','#5a2010')}
 
   /* the Cavatore fountain: a bronze digger breaking the rock */
-  {const s=G.findFree(150,-162,3.4,.8),f=face(G,s.x,s.z),g=grp(s.x,s.z,f),br='#6b4a2c';mesh(g,CYL,'#b9b3a4',0,.35,0,3.2,.8,3.2);mesh(g,CYL,'#4aa3c9',0,.72,0,2.8,.12,2.8);const ic=new THREE.IcosahedronGeometry(1,0);for(const [x,y,z,r] of [[0,1.1,-1,1.5],[.9,1,-.6,1],[-.9,.9,-.7,1.1],[0,2.4,-1.4,1.1]])mesh(g,ic,'#9c9486',x,y,z,r,r,r);bx(g,.7,1.1,.45,br,0,3.2,.1).rotation.x=.35;for(const e of [-1,1]){bx(g,.26,1.2,.3,br,e*.3,2.2,-.05+e*.3).rotation.x=e*.35;bx(g,.2,.9,.2,br,e*.36,4,.35).rotation.x=.9}mesh(g,SPH,br,0,4.05,.35,.28,.33,.3);bx(g,.1,1.6,.1,br,0,4.7,.7).rotation.x=1;bx(g,1.2,.14,.14,br,0,5.1,1.35);bake(g);G.circCol(s.x,s.z,3.3);G.reserve(s.x,s.z,3.8)}
+  {const s=G.findFree(150,-162,3.4,.8),f=face(G,s.x,s.z),g=grp(s.x,s.z,f),br='#6b4a2c';mesh(g,CYL,'#b9b3a4',0,.35,0,3.2,.8,3.2);mesh(g,CYL,'#4aa3c9',0,.72,0,2.8,.12,2.8);G.plant(g,k=>{for(const [x,y,z,r,s] of [[0,1.1,-1,1.6,1],[.95,1,-.6,1.1,4],[-.95,.9,-.7,1.2,7],[0,2.3,-1.4,1.2,2]])G.NATURE.stone(k,x,y,z,r,'#a39b8c',1.1,1,1,s,(v,h,b)=>b.map(q=>q*(.6+.55*h)))});bx(g,.7,1.1,.45,br,0,3.2,.1).rotation.x=.35;for(const e of [-1,1]){bx(g,.26,1.2,.3,br,e*.3,2.2,-.05+e*.3).rotation.x=e*.35;bx(g,.2,.9,.2,br,e*.36,4,.35).rotation.x=.9}mesh(g,SPH,br,0,4.05,.35,.28,.33,.3);bx(g,.1,1.6,.1,br,0,4.7,.7).rotation.x=1;bx(g,1.2,.14,.14,br,0,5.1,1.35);bake(g);G.circCol(s.x,s.z,3.3);G.reserve(s.x,s.z,3.8)}
 
   /* the park: sculptures, the wildlife rescue centre and its aviary */
   {const S=[(g)=>{for(let k=0;k<9;k++)mesh(g,CYL,k%2?'#c9c3b4':'#b3ab99',Math.sin(k*1.1)*.5,.4+k*.62,Math.cos(k*.9)*.45,1+.35*Math.sin(k*1.7),.62,1+.35*Math.sin(k*1.7))},(g)=>{mesh(g,TOR,'#c4242b',0,2.4,0,2.2,2.2,2.2);bx(g,2.4,.4,1.4,'#a39d92',0,.2,0)},(g)=>{for(let k=0;k<7;k++)bx(g,.5,1.6+k*.65,.5,['#2a4a6a','#d8b04a'][k%2],(k-3)*.75,(1.6+k*.65)/2,Math.sin(k)*.5)},(g)=>{bx(g,1.8,.6,1.8,'#d8d4c8',0,.3,0);mesh(g,SPH,'#d9dde0',0,2.2,0,1.6,1.6,1.6)},(g)=>{bx(g,.5,5,.5,'#5a5f63',-.9,2.4,0).rotation.z=-.3;bx(g,.5,5,.5,'#5a5f63',.9,2.4,0).rotation.z=.3;mesh(g,SPH,'#f2b81d',0,5,0,.7,.7,.7)},(g)=>{for(let k=0;k<12;k++)bx(g,2.2,.3,.6,'#8a6a42',0,.3+k*.36,0).rotation.y=k*.26}];
