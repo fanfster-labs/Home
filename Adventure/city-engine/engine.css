@@ -96,5 +96,5 @@ body.touch #vehbox #radio{display:none}
 .hero{display:flex;gap:14px;align-items:center}
 @media (max-height:480px){.card h1{font-size:34px}.card{padding:14px 16px}#prompt{bottom:84px}#mini{width:120px;height:120px}.tr #street{max-width:128px;font-size:12px}.topbtns{right:calc(max(14px,env(safe-area-inset-right)) + 134px)}body.touch .br{top:190px}.tbtns{bottom:22px;grid-template-columns:repeat(2,56px)}.tbtns button{width:56px;height:56px}#joy{width:116px;height:116px}body.touch #sub{bottom:16px;width:46vw}body.touch #prompt{bottom:70px}}
 
-/* phones held sideways: speed goes to the left so that it does not cover the clock; the play button stays in view */
-@media (max-height:480px){body.touch .br{top:78px;right:auto;left:max(14px,env(safe-area-inset-left));text-align:left}body.touch #stam{margin-left:0}#start .keys{display:none}#start .card h1{font-size:30px}#start .card p{margin:4px 0}}
+/* phones held sideways: speed goes to the left so that it does not cover the clock */
+@media (max-height:480px){body.touch .br{top:78px;right:auto;left:max(14px,env(safe-area-inset-left));text-align:left}body.touch #stam{margin-left:0}}

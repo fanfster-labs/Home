@@ -41,6 +41,10 @@ function mural(G,x,z,art){let b=null,d=110;for(const q of G.BLD){if(q.skip||q.po
 
 export default {
  id:'tijuca',grade:{tint:[1.02,1.005,.97],sat:1.06},title:['Cidade Aberta','Tijuca'],clock:9,rain:true,hilly:true,gridAngle:.9,
+ cover:{style:'plate',band:'#0a3f86',btn:'#ffd23f',ink:'#1b2430',view:{face:4.7,hour:15.6},
+  place:['Cidade Aberta, Rio de Janeiro','Open City, Rio de Janeiro'],
+  line:['Você é a Nina, e a Tijuca é toda sua.','You’re Nina, and all of Tijuca is yours.'],
+  play:['Bora jogar!','Let’s play!']},
  hero:{name:'Nina',look:{shirt:TEAL,stripe:YEL,pants:'#34406a',long:true,curly:true,hair:'#1a1210',skin:'#6e4630',shoes:W,helmet:YEL,backpack:RED}},
  text:{
   sub:['Um jogo de mundo aberto com a Nina, na Tijuca, Rio de Janeiro','An open-world game with Nina, in Tijuca, Rio de Janeiro, Brazil'],
@@ -53,7 +57,7 @@ export default {
   aborted:['Suave, tenta de novo quando quiser!','No worries, try again whenever you like!'],leftRace:['Tu saiu da corrida.','You left the race.'],noMoney:['Tá dura? Faz uma missão e brota aqui de novo!','Out of money? Do a mission and come back!'],rain:['Ih, começou a chover!','It started to rain!'],hiddenAll:['Achou todos! Farmou muita aura!','You found them all!'],bikeHit:['Calma aí, vai na manha!','Careful, slow down!'],
   allDone:['Zerou o jogo! Do asfalto ao morro, geral na Tijuca conhece a Nina!','You finished every mission. From the avenues to the hilltops, all Tijuca knows Nina!'],
  },
- start:{at:[205,-135],look:[285,-190]},orbit:{at:[180,-60],r:520,h:260,a:2.6},
+ start:{at:[205,-135],look:[285,-190]},
  stations:[{at:[118,-1850],name:'Maracanã'},{at:[1204,-1820],name:'São Cristóvão'}],dwell:14,train:{cars:4,color:'#2f6fb5',speed:18},
  radio:[['samba','Rádio Três Escolas · samba'],['disco','Matoso FM · soul'],['reggae','Rádio do Morro · reggae'],['lofi','Floresta FM · lo-fi']],
  traffic:[['taxi',3],['car',11],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],parkMix:['car','moto','car','bike','car','fusca'],

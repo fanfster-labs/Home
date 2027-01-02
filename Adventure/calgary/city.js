@@ -1,6 +1,6 @@
 /* Calgary, Alberta: everything that is particular to this city. Text pairs are [English, French].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import FR from '../city-engine/fr.js?v=2b4f77dc';
+import FR from '../city-engine/fr.js?v=b5e0ade4';
 const W='#f4f4f0',RED='#c8202c',HAT='#f6f3ea';
 const L={tower:[61,188],saddle:[831,956],bow:[144,-209],library:[629,59],hall:[462,-7],municipal:[523,61],music:[760,155],dome:[-106,-589],grand:[599,1357],sunnyside:[-1432,-1126],cityHall:[500,-34],stampede:[404,815]};
 const RIDE={wheel:null,cabins:[],carousel:null,hills:null};
@@ -17,6 +17,10 @@ const bar=(G,g,a,b,w,c)=>{const {THREE}=G,d=new THREE.Vector3(b[0]-a[0],b[1]-a[1
 
 export default {
  id:'calgary',grade:{tint:[.985,1,1.025]},title:['Open City','Calgary'],langs:[['en','English'],['fr','Français']],currency:['$','en-CA'],clock:9,rain:true,waterColor:'#4f93a6',
+ cover:{style:'saloon',band:'#1d2c3c',btn:'#ffc247',ink:'#1d1a12',view:{face:.6,hour:9.5,veh:['pickup',4,3.2,.9]},
+  place:['Open City, Alberta','Ville ouverte, Alberta'],
+  line:['You’re Gordie. That’s Maple. Go explore!','Tu es Gordie. Et voici Maple. Pars explorer!'],
+  play:['Giddy up!','C’est parti!']},
  hero:{name:'Gordie',look:{shirt:'#c8202c',stripe:'#f4f4f0',pants:'#2f4a78',cap:'#1f4e8c',skin:'#d9a27a',hair:'#3a2418',shoes:'#6b4423',helmet:'#c8202c',backpack:'#1f4e8c'}},
  text:{...FR,
   sub:['An open-world game with Gordie, in Calgary, Alberta, Canada','Un jeu en monde ouvert avec Gordie, à Calgary, en Alberta, au Canada'],
@@ -25,7 +29,7 @@ export default {
   welcome:['Howdy, Gordie! Welcome to Calgary. Chef Hank is flipping pancakes near Olympic Plaza: follow the purple line on the map!','Salut, Gordie! Bienvenue à Calgary. Le chef Hank fait des crêpes près de la place Olympique : suis la ligne violette sur la carte!'],
   allDone:['You finished every mission. All of Calgary tips its hat to you!','Tu as réussi toutes les missions. Tout Calgary te lève son chapeau!'],
  },
- start:{at:[330,55],look:[400,40]},orbit:{at:[60,60],r:560,h:260,a:2.7},gridAngle:.045,
+ start:{at:[330,55],look:[400,40]},gridAngle:.045,
  stations:[{at:L.sunnyside,name:'Sunnyside'},{at:[-600,-88],name:'6 Street SW'},{at:[-14,-60],name:'1 Street SW'},{at:L.cityHall,name:'City Hall'},{at:L.stampede,name:'Stampede'}],dwell:12,train:{cars:4,color:RED,speed:14},
  radio:[['country','Chinook Radio · country'],['disco','Two Rivers FM · disco'],['lofi','Northern Lights · lo-fi']],
  traffic:[['taxi',1],['car',10],['pickup',5],['bus',2],['truck',2],['moto',1]],trafficN:[36,16],parkMix:['car','pickup','bike','car','moto','pickup'],

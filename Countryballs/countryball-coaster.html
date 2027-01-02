@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Countryball Coaster, a 3D roller coaster simulator for kids. Snap together ready-made track pieces (chain climbs, drops, banked curves, spirals, hills, loops, corkscrews, boosters, brakes, a tunnel, a splash pool and a rattle track), choose up to eight countryball riders from any country, then pick the scenery (theme park, beach, desert, snowy Alps, candy land, dinosaur volcano), the weather and the time of day. Real g-forces decide what happens: a smooth ride earns stars, a bumpy or unsafe one sends the countryballs flying through the air with funny faces, and the longest flight is recorded.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 /* VOICE a cheerful ride operator who is not quite sure the bolts are tight
    IDEA the park itself is the workbench: pieces snap on in 3D while you watch
@@ -127,6 +127,7 @@ button.pill[aria-pressed=true]{background:var(--sun)}
 <div id="loading">Tightening the bolts…</div>
 <script>var bootT=setTimeout(function(){var l=document.getElementById('loading');if(l)l.textContent='The 3D engine could not start. Check your internet connection and that your browser supports WebGL, then reload the page.'},20000)</script>
 
+<div id="start" class="hidden"></div>
 <div id="build" class="hidden">
  <section class="panel" aria-label="Coaster workshop">
   <div class="phead"><a class="back" href="../index.html">← Fanfster Labs</a><h1>Countryball <span>Coaster</span></h1></div>
@@ -167,6 +168,7 @@ button.pill[aria-pressed=true]{background:var(--sun)}
 <script type="module">
 import * as THREE from 'three';
 import * as N from './countryball-coaster/nature.js?v=1';
+import {mountCover,frameHero} from '../Adventure/city-engine/cover.js?v=b5e0ade4';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=i=>document.getElementById(i),{PI,sin,cos,abs,min,max,sqrt,floor,hypot,atan2}=Math;
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},ss=(a,b,x)=>sm((x-a)/(b-a));
@@ -754,12 +756,26 @@ function tick(now){requestAnimationFrame(tick);const rdt=min(.05,(now-last)/1000
  step(rdt);renderer.render(scene,cam)}
 function step(rdt){
  if(mode=='build'){if(gliding>0){gliding-=rdt;const d=tgt.clone().sub(ctl.target).multiplyScalar(min(1,rdt*5));ctl.target.add(d);cam.position.add(d)}ctl.target.y=max(0,ctl.target.y);ctl.update();cam.position.y=max(cam.position.y,gH(cam.position.x,cam.position.z)+1.5);balls.forEach((b,j)=>setFace(b,(T+j*1.7)%6<4?'calm':'happy',T))}
- else if(mode=='ride')rideStep(rdt);else if(mode=='done')flyers(rdt);
+ else if(mode=='cover')coverStep(rdt);else if(mode=='ride')rideStep(rdt);else if(mode=='done')flyers(rdt);
  if(nearL&&(nearT-=rdt)<=0){nearT=.15;nearL.update(cam.position.x,cam.position.z)}for(const f of spinners)f(T,rdt);weather(rdt,T);particles(rdt);crowd.forEach((b,i)=>{const ex=run&&(run.out=='home'||fly.length);b.position.y=2.12+(ex?abs(sin(T*7+i))*.9:max(0,sin(T*1.6+i*2.2))*.12);setFace(b,ex?(fly.length?(i%2?'scream':'bulge'):'woo'):'calm',T)});
  redMat.opacity=.45+.3*sin(T*6);skyM.uniforms.t.value=T;sky.position.copy(cam.position);
  const c=mode=='build'?ctl.target:focus?focus.p:pose[0]?pose[0].p:tgt;sun.target.position.set(Math.round(c.x/4)*4,0,Math.round(c.z/4)*4);sun.position.copy(sun.target.position).addScaledVector(sunDir,230)}
 const old=S.closed;track=makeTrack(S.list,S.closed);buildWorld();rebuild();riders('');document.querySelector('.tabs button').click();
-$('build').classList.remove('hidden');resize();frame();
+/* ================= Start screen: the train rolls towards you (../Adventure/city-engine/cover.js) ================= */
+const PIC={track:'<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M3 50C22 50 20 12 38 12S52 50 62 50 72 26 87 26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M12 48v10M38 14v44M62 50v8M80 28v30" stroke="#fff" stroke-width="3" opacity=".55"/></svg>',
+ crew:`<svg viewBox="0 0 96 60" aria-hidden="true">${[20,48,76].map((x,i)=>`<circle cx="${x}" cy="32" r="19" fill="${['#fff','#ffd23f','#5bc46b'][i]}" stroke="#1b2430" stroke-width="2.5"/>${[-6,6].map(e=>`<ellipse cx="${x+e}" cy="29" rx="4" ry="6" fill="#fff" stroke="#1b2430" stroke-width="2"/>`).join('')}`).join('')}</svg>`,
+ ride:'<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M8 20h48c16 0 26 10 26 22H8z" fill="#fff"/><path d="M0 57h90" stroke="#fff" stroke-width="4"/><g fill="#ffd23f" stroke="#1b2430" stroke-width="3"><circle cx="24" cy="46" r="8"/><circle cx="62" cy="46" r="8"/></g></svg>'};
+const cover=mountCover($('start'),{style:'ticket',title:'Countryball<br>Coaster',band:'#a3152a',btn:'#ffd23f',ink:'#5a0c18',round:true,home:'../index.html'}),calmC=matchMedia('(prefers-reduced-motion:reduce)').matches;
+cover.set({place:'Admit one brave countryball',line:'Build the wildest ride you can, then hop on.',play:'Start building',how:[[PIC.track,'Build the track'],[PIC.crew,'Pick the riders'],[PIC.ride,'Ride it!']].map(([p,n])=>[[p,p],n])});
+let covL=null,covS=0;addEventListener('resize',()=>covL=null);cover.ready.then(()=>covL=null);
+/* the best stretch of track for the picture: the right way up, not climbing, long and high */
+const covR=(()=>{const n=track.n,ds=track.L/n;let b=[0,1,-1];for(let i=0;i<n;){const ok=k=>track.u[k*3+1]>.72&&track.t[k*3+1]<.12;if(!ok(i)){i++;continue}let j=i,hi=0;while(j<n&&ok(j)&&(j-i)*ds<60)hi=max(hi,track.p[j++*3+1]);const sc=min(j-i,55/ds)*ds+hi*1.5;if(sc>b[2])b=[i*ds,j*ds,sc];i=j}return b})();
+function coverStep(dt){const L=covL||(covL=cover.layout()),up=L.w<L.h,len=(cars.length-1)*CL,a=min(covR[0]+2,covR[1]-4),b=max(a+1,covR[1]-4);covS=calmC?(b-a)*.6:(covS+dt*3.2)%(b-a);parkTrain(a+covS);
+ const o=pose[0],q=frameHero(L,up?54:44,4.6,up?.8:.86,up?.55:L.h<=520?.6:.72),at=o.p.clone().addScaledVector(o.u,2.1),to=V(o.t.x,0,o.t.z).normalize().multiplyScalar(.95).addScaledVector(V(-o.t.z,0,o.t.x).normalize(),-.32).add(V(0,.2,0)).normalize();
+ cam.position.copy(at).addScaledVector(to,q.d+1.6);cam.position.y=max(cam.position.y,gH(cam.position.x,cam.position.z)+1);cam.up.set(0,1,0);cam.fov=up?54:44;cam.updateProjectionMatrix();cam.lookAt(at);cam.rotateY(q.yaw);cam.rotateX(-q.pitch);
+ balls.forEach((e,j)=>setFace(e,['woo','happy','scream','stars'][(j+floor(T/2.4))%4],T+j*.3))}
+mode='cover';ctl.enabled=false;$('start').classList.remove('hidden');resize();
+$('playBtn').onclick=()=>{$('start').classList.add('hidden');toBuild();resize();frame();canvas.focus({preventScroll:true})};
 $('loading').remove();clearTimeout(bootT);requestAnimationFrame(t=>{last=t;tick(t)});
 /* small hook for automated checks */
 window.__coaster={scene,cam,renderer,gH:(x,z)=>gH(x,z),near:(x,z)=>nearL&&nearL.update(x,z),S,P,PRESETS,makeTrack,analyse,WX,step,render:()=>renderer.render(scene,cam),rebuild,startRide,setCam,buildWorld,applyLight,toBuild,frame,get run(){return run},get mode(){return mode},get check(){return check},get track(){return track},get fly(){return fly}};

@@ -8,8 +8,8 @@
 <meta name="claude:search" content="Cidade Aberta: Nova Iguaçu, a kid-friendly 3D open-world driving and adventure game set in Nova Iguaçu, Rio de Janeiro, Brazil, in Portuguese and English. Play as Tião: walk, or ride bikes, motorcycles, cars, a Beetle and a Kombi on a 1:1 map of the real city, with its railway, Via Light, skate square, cathedral, Dutra highway and the green Madureira hills. Eight missions about local culture: hot cassava, the oranges of the Perfume City, a bike race around the 1976 skatepark, race the train, volcano rocks, Folia de Reis, the Saint Anthony cake and match day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./city-engine/engine.css?v=2b4f77dc">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Overpass:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./city-engine/engine.css?v=b5e0ade4">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -17,8 +17,8 @@
 <script type="module">
 const box=document.getElementById('loading');
 try{
- const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=2b4f77dc'),import('./nova-iguacu/city.js?v=2b4f77dc'),import('./nova-iguacu/data.js?v=2b4f77dc')]);
- await startCity(city,data,{ground:'./nova-iguacu/ground.webp?v=2b4f77dc',far:'./nova-iguacu/far.webp?v=2b4f77dc'});
+ const [{startCity},{default:city},{default:data}]=await Promise.all([import('./city-engine/engine.js?v=b5e0ade4'),import('./nova-iguacu/city.js?v=b5e0ade4'),import('./nova-iguacu/data.js?v=b5e0ade4')]);
+ await startCity(city,data,{ground:'./nova-iguacu/ground.webp?v=b5e0ade4',far:'./nova-iguacu/far.webp?v=b5e0ade4'});
  box.remove();try{sessionStorage.removeItem('oc-retry')}catch(_){}
 }catch(e){console.error(e);
  /* maybe the browser mixed files of two releases: fetch them all again and retry once */

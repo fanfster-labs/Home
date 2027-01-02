@@ -19,4 +19,11 @@ for f in code:
     if t != s:
         f.write_text(t, encoding='utf-8')
         print('stamped', f.relative_to(A), t.count('?v=' + v))
+# the two Countryball games borrow the start screen of the cities
+for f in (A.parent / 'Countryballs').glob('*.html'):
+    s = f.read_text(encoding='utf-8')
+    t = re.sub(r'(Adventure/city-engine/[\w.-]+\.js)\?v=\w+', lambda m: f'{m[1]}?v={v}', s)
+    if t != s:
+        f.write_text(t, encoding='utf-8')
+        print('stamped', f.name)
 print('version', v)

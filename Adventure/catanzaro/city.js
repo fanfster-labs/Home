@@ -1,6 +1,6 @@
 /* Catanzaro, Calabria: everything that is particular to this city. Text pairs are [Italian, English].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import IT from '../city-engine/it.js?v=2b4f77dc';
+import IT from '../city-engine/it.js?v=b5e0ade4';
 const W='#f4f4f0',GR=['#c4242b','#f2b81d'];           // giallorossi
 const L={giovanni:[122,-150],chiesaGio:[129,-178],duomo:[440,297],immacolata:[444,-21],politeama:[645,170],comune:[729,274],villa:[774,204],stadio:[66,-1349],musmi:[-519,-1237],parco:[-520,-1310],stazione:[-250,-650],sala:[960,1190],funGiu:[1218,777],funSu:[690,459]};
 
@@ -26,6 +26,10 @@ const face=(G,x,z)=>{const q=G.roadNear(x,z,null,true).s||G.roadNear(x,z).s;retu
 
 export default {
  id:'catanzaro',grade:{tint:[1.03,1,.96],sat:1.04},title:['Città Aperta','Catanzaro'],langs:[['it','Italiano'],['en','English']],currency:['€ ','it-IT'],clock:9,rain:true,hilly:true,
+ cover:{style:'marble',band:'#5c1626',btn:'#ffcf33',ink:'#33100c',view:{face:4.5,hour:14.8,veh:['vespa',2.6,.6,.9]},
+  place:['Città Aperta, Calabria','Open City, Calabria'],
+  line:['Sei Luca, e Catanzaro è tutta tua.','You’re Luca, and all of Catanzaro is yours.'],
+  play:['Si parte!','Let’s go!']},
  hero:{name:'Luca',look:{shirt:'#ffcf33',stripe:'#c4242b',pants:'#2f4a78',cap:'#d8342c',skin:'#c98d62',hair:'#2a1c14',shoes:'#f4f4f0',helmet:'#d8342c',backpack:'#1f4e8c'}},
  text:{...IT,
   sub:['Un gioco a mondo aperto con Luca, a Catanzaro, in Calabria','An open-world game with Luca, in Catanzaro, Calabria, Italy'],
@@ -34,7 +38,7 @@ export default {
   welcome:['Ciao Luca! Benvenuto a Catanzaro. Zia Chicchina ti aspetta con il morzello su Corso Mazzini: segui la linea viola sulla mappa!','Hi Luca! Welcome to Catanzaro. Zia Chicchina is waiting for you with the morzello on Corso Mazzini: follow the purple line on the map!'],
   allDone:['Hai finito tutte le missioni. Ormai tutta Catanzaro conosce Luca!','You finished every mission. All of Catanzaro knows Luca now!'],
  },
- start:{at:[418,20],look:[432,90]},orbit:{at:[430,120],r:260,h:150,a:2.4},
+ start:{at:[418,20],look:[432,90]},
  stations:[{at:L.stazione,name:'Catanzaro Città'},{at:[123,-446],name:'Piazza Matteotti'},{at:[985,1240],name:'Catanzaro Sala'}],dwell:14,train:{cars:2,color:'#1f6fb0',speed:14},
  radio:[['tarantella','Radio Tre Colli · tarantella'],['disco','Onda Jonica · disco'],['lofi','Notte di Vento · lo-fi']],
  traffic:[['taxi',1],['car',10],['cinque',3],['vespa',4],['moto',2],['ape',2],['bus',2],['truck',1]],trafficN:[34,15],parkMix:['car','vespa','cinque','bike','car','ape','moto'],

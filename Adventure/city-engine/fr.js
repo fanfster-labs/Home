@@ -1,6 +1,6 @@
 /* Interface text for Canadian cities, [English, French]: spread it into city.text and set langs:[['en','English'],['fr','Français']]. FRENCH_FIRST is the same for Quebec. */
 const FR={
- langLbl:['Language','Langue'],play:['Play','Jouer'],startM:['Start mission','Commencer la mission'],notNow:['Not now','Pas maintenant'],ok:['OK!','D’accord!'],
+ langLbl:['Language','Langue'],allKeys:['All controls','Toutes les commandes'],c1:['Walk and drive','Marcher et conduire'],c2:['Get in or out','Monter ou descendre'],c3:['Jump and brake','Sauter et freiner'],c4:['Drag to look','Glisse et regarde'],play:['Play','Jouer'],startM:['Start mission','Commencer la mission'],notNow:['Not now','Pas maintenant'],ok:['OK!','D’accord!'],
  paused:['Paused','En pause'],resume:['Resume','Continuer'],abort:['Quit mission','Abandonner la mission'],missions:['Missions','Missions'],missionsHint:['Tap a mission to mark it on the map.','Touche une mission pour la marquer sur la carte.'],
  controls:['Controls','Commandes'],newGame:['New game','Nouvelle partie'],confirmNew:['Erase all progress and start over?','Effacer toute la progression et recommencer?'],
  gfx:{auto:['✨ Graphics: auto','✨ Graphismes : auto'],high:['✨ Graphics: high','✨ Graphismes : élevés'],medium:['✨ Graphics: medium','✨ Graphismes : moyens'],low:['✨ Graphics: light','✨ Graphismes : légers']},

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Countryball Diplomats, a kid-friendly 3D open-world countryball game across North America, Central America, the Caribbean and South America. Pick one of 30 countryballs and roll freely across a 3D map of the Americas. Win other territories with no fighting: trade deals (buy coffee in Brazil or maple syrup in Canada and sell where it is wanted, with simple profit maths), alliances where each country asks a favour (a delivery, a race, a festival guest, a photo of a landmark, a letter to a capital, following a river, a geography quiz, a trade bid or a vote of its neighbours). Won territories turn your colour and unlock roads and ports. Pirate balls sail out to grab the same territories and hold five pirate islands; beat them with better deals and races. Landmark photo album, rivers, capitals and borders. English and Portuguese, saves progress, touch controls.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 /* VOICE a cheerful countryball diplomat: friendly deals, never fights; pirates are cheeky rivals, not villains
    IDEA every territory is won by a favour, a deal, a race, a quiz or a vote, and every win teaches a fact
@@ -124,6 +124,10 @@ h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.05;margin:0}
 #mapc{max-width:100%;max-height:calc(100vh - 80px);border:4px solid #fff;border-radius:16px;cursor:crosshair;touch-action:none;background:#2E7FC2}
 #bigmap .row{margin:0}
 
+/* picking a country on the start screen */
+.pick{display:flex;gap:10px;overflow-x:auto;padding:5px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent}.cover .pick button{flex:none;width:80px;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0}.pick .cb{width:56px;height:56px;outline:3px solid rgba(255,255,255,.35)}.pick [aria-pressed=true] .cb{outline:5px solid #fff}
+.cover .fresh{border:2px solid #ffe08a;border-radius:12px;min-height:48px;padding:0 18px}
+@media(max-height:520px){.pick .cb{width:44px;height:44px}.cover .pick button{width:72px;font-size:12.5px;gap:4px;padding:3px 0}}
 /* Touch */
 #touch{position:absolute;inset:0;pointer-events:none}
 #joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:22px;width:138px;height:138px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:none}
@@ -159,20 +163,7 @@ body.touch #sub{bottom:236px;font-size:16px}
 <div id="flash"></div><div id="fade"></div>
 <div id="banner" class="ol"></div>
 
-<div id="start" class="screen hidden"><div class="card wide" role="dialog" aria-labelledby="stTitle">
- <a class="back" href="https://fanfster-labs.github.io/Home/">← Fanfster Labs</a>
- <h1 id="stTitle">Countryball <span>Diplomats</span></h1>
- <p style="font-weight:800" data-t="sub"></p>
- <p data-t="intro"></p>
- <div class="row" style="margin-top:6px"><span data-t="langLbl" style="font-weight:800"></span><div class="seg" id="langSeg"><button type="button" data-l="en">English</button><button type="button" data-l="pt">Português</button></div></div>
- <div id="contBox" class="row hidden"><button class="go" id="contBtn" type="button"></button><button class="ghost" id="newBtn" type="button" data-t="newGame"></button></div>
- <div id="pickBox">
-  <h3 data-t="pick"></h3>
-  <div class="balls" id="balls"></div>
-  <div class="row"><button class="go" id="playBtn" type="button"></button></div>
- </div>
- <div class="keys" id="keys1"></div>
-</div></div>
+<div id="start" class="hidden"></div>
 
 <div id="talk" class="screen hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="tName">
  <div class="who"><span class="cb lg" id="tBall"><img alt=""><i></i></span><div><small id="tCap"></small><h2 id="tName"></h2><span class="pill" id="tStat"></span></div></div>
@@ -210,6 +201,7 @@ body.touch #sub{bottom:236px;font-size:16px}
 <script type="module">
 import * as THREE from 'three';
 import * as N from './countryball-diplomats/nature.js?v=1';
+import {mountCover,frameHero} from '../Adventure/city-engine/cover.js?v=b5e0ade4';
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
@@ -234,9 +226,9 @@ let lang=store.get('cbd-lang',null)||((navigator.language||'').toLowerCase().sta
 const L=(en,pt)=>lang==='pt'?pt:en;
 const tt=e=>Array.isArray(e)?e[lang==='pt'?1:0]:e;
 const S={
- sub:['Win the Americas with deals, races, quizzes and friends. No fighting!','Conquiste as Américas com acordos, corridas, quizzes e amigos. Sem brigas!'],
+ place:['Win the Americas with friendship. No fighting!','Conquiste as Américas na amizade. Sem briga!'],who:['Who will you be?','Quem você vai ser?'],back:['Welcome back!','Que bom te ver de novo!'],how:['How to play','Como jogar'],
  intro:['Pick your countryball and roll across a 3D map of North and South America. Every country wants a favour: do it and they become your ally, turn your colour and open their roads and ports. Trade goods where they are made and sell them where they are wanted. Watch out for the pirates: they want the same territories!','Escolha sua countryball e role por um mapa 3D da América do Norte e do Sul. Cada país quer um favor: faça e ele vira seu aliado, ganha a sua cor e abre estradas e portos. Compre produtos onde são feitos e venda onde são procurados. Cuidado com os piratas: eles querem os mesmos territórios!'],
- langLbl:['Language','Idioma'], pick:['Pick your countryball','Escolha sua countryball'],
+ pick:['Pick your countryball','Escolha sua countryball'],
  playAs:[n=>`Play as ${n}`,n=>`Jogar como ${n}`], cont:[n=>`Continue as ${n}`,n=>`Continuar como ${n}`],
  newGame:['New game','Novo jogo'], confirmNew:['Erase all progress and start over?','Apagar todo o progresso e começar de novo?'],
  ok:['OK!','Beleza!'], bye:['Bye!','Tchau!'], close:['Close','Fechar'],
@@ -1155,21 +1147,30 @@ $('quitM').onclick=()=>{endActive();setState('play')};
 $('resume').onclick=()=>setState('play');$('pauseBtn').onclick=()=>{initAudio();setState('pause')};$('mapBtn').onclick=()=>{initAudio();setState('map')};$('mapClose').onclick=()=>setState('play');
 $('soundBtn').onclick=()=>{soundOn=!soundOn;store.set('cbd-sound',soundOn);if(master)master.gain.value=soundOn?.6:0;$('soundBtn').textContent=t(soundOn?'soundOn':'soundOff')};
 $('newGame').onclick=()=>{if(confirm(t('confirmNew'))){localStorage.removeItem(SAVE_KEY);location.reload()}};
-$('newBtn').onclick=()=>{if(confirm(t('confirmNew'))){save=NEW_SAVE();persist();buildStart()}};
 function keyRows(){return [['W A S D · ↑ ← ↓ →',t('k1')],['Shift · ⚡',t('k2')],[L('Space','Espaço')+' · ⤒',t('k3')],['E',t('k4')],[t('kDrag'),t('k5')],['M · Esc',t('k6')]].map(([k,v])=>`<b>${esc(k)}</b><span>${esc(v)}</span>`).join('')}
 let pickC=store.get('cbd-pick',null)||(lang==='pt'?'br':'us');
-function buildStart(){const has=!!(save.home&&INFO[save.home]);$('contBox').classList.toggle('hidden',!has);$('pickBox').classList.toggle('hidden',has);
- if(has)$('contBtn').innerHTML=`${ballHTML(save.home,'sm')} ${esc(t('cont',cname(save.home)))}`;
- $('balls').innerHTML=[...T].sort((a,b)=>cname(a.c).localeCompare(cname(b.c))).map(q=>`<button type="button" data-c="${q.c}" aria-pressed="${q.c===pickC}">${ballHTML(q.c)}<span>${esc(cname(q.c))}</span></button>`).join('');
- $('balls').querySelectorAll('button').forEach(b=>b.onclick=()=>{pickC=b.dataset.c;store.set('cbd-pick',pickC);$('balls').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('playBtn').textContent=t('playAs',cname(pickC))});
- $('playBtn').textContent=t('playAs',cname(pickC))}
+/* start screen: the ball waits by the mountains, the band picks the country (../Adventure/city-engine/cover.js) */
+const cover=mountCover($('start'),{style:'passport',title:'Countryball<br>Diplomats',band:'#14224f',btn:'#ffe08a',ink:'#14224f',round:true,touch:isTouch,langs:[['en','English'],['pt','Português']],home:'https://fanfster-labs.github.io/Home/',extra:'<div class="pick" id="balls" role="group"></div><button type="button" class="fresh hidden" id="newBtn"></button>'});
+let coverL=null,coverBall=null,coverC='';addEventListener('resize',()=>{coverL=null;centrePick()});cover.ready.then(()=>coverL=null);
+const COVER=(()=>{const m=MOUNTS.filter(m=>m.h>9).sort((a,b)=>b.h-a.h)[3],x=m.x+m.r*1.5+6,z=m.z;return {x,z,y:ground(x,z).h}})();
+function centrePick(){const box=$('balls'),on=box.querySelector('[aria-pressed=true]');if(on)box.scrollLeft+=on.getBoundingClientRect().left-box.getBoundingClientRect().left-box.clientWidth/2+on.offsetWidth/2}
+function buildStart(){const has=!!(save.home&&INFO[save.home]);$('balls').classList.toggle('hidden',has);$('newBtn').classList.toggle('hidden',!has);$('newBtn').textContent=t('newGame');
+ const now=()=>t(has?'cont':'playAs',cname(has?save.home:pickC));
+ cover.set({place:t('place'),line:t(has?'back':'who'),play:now(),more:t('how'),close:t('close'),all:`<p>${esc(t('intro'))}</p><div class="keys">${keyRows()}</div><p></p>`});
+ const box=$('balls'),x=box.scrollLeft;box.setAttribute('aria-label',t('pick'));box.innerHTML=[...T].sort((a,b)=>cname(a.c).localeCompare(cname(b.c))).map(q=>`<button type="button" data-c="${q.c}" aria-pressed="${q.c===pickC}">${ballHTML(q.c)}<span>${esc(cname(q.c))}</span></button>`).join('');box.scrollLeft=x;
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{pickC=b.dataset.c;store.set('cbd-pick',pickC);box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelector('#playBtn').textContent=now();b.scrollIntoView({block:'nearest',inline:'nearest'})});
+ if(!x)centrePick();coverL=null;
+ $('playBtn').onclick=()=>begin(!has);$('newBtn').onclick=()=>{if(confirm(t('confirmNew'))){save=NEW_SAVE();persist();buildStart()}}}
+function stageCover(dt){const L=coverL||(coverL=cover.layout()),up=L.w<L.h,fov=up?50:42,c=save.home&&INFO[save.home]?save.home:pickC,f=Math.PI/2+.15+Math.sin(clock*.22)*.05,q=frameHero(L,fov,2.2,up?.66:.68,up?.66:L.h<=520?.57:.73);
+ if(coverC!==c){if(coverBall)scene.remove(coverBall.g);coverBall=makeBall(c,1);scene.add(coverBall.g);coverC=c}
+ sun.position.set(COVER.x+40,90,COVER.z+25);sun.target.position.set(COVER.x,0,COVER.z);coverBall.g.position.set(COVER.x,COVER.y,COVER.z);coverBall.g.rotation.y=f-.2;animBall(coverBall,dt,0,clock*2);
+ const x=COVER.x+Math.sin(f)*q.d,z=COVER.z+Math.cos(f)*q.d,y=Math.max(COVER.y+1.35,ground(x,z).h+.7),p=Math.atan2(COVER.y+1.1-y,q.d)-q.pitch,h=f+Math.PI+q.yaw;camera.fov=fov;camera.updateProjectionMatrix();camera.position.set(x,y,z);camera.lookAt(x+Math.sin(h)*Math.cos(p),y+Math.sin(p),z+Math.cos(h)*Math.cos(p))}
 function refreshWorld(){for(const k of ALLKEYS){const m=landMats[k];if(m){m.color.set(ownerColor(k));setStripes(k)}refreshAllyFlag(k)}rebuildRoads();refreshMarks();mapDirty=true}
-function begin(isNew){initAudio();if(isNew){save=NEW_SAVE();save.home=pickC;persist()}refreshWorld();spawnPlayer();setState('play');
+function begin(isNew){initAudio();if(coverBall){scene.remove(coverBall.g);coverBall=null;coverC=''}resize();if(isNew){save=NEW_SAVE();save.home=pickC;persist()}refreshWorld();spawnPlayer();setState('play');
  if(isTouch){document.body.classList.add('touch');$('touch').classList.remove('hidden')}
  if(isNew)say('👋',t('welcome',cname(save.home)),7000)}
-$('playBtn').onclick=()=>begin(true);$('contBtn').onclick=()=>begin(false);
 function applyLang(){document.documentElement.lang=lang==='pt'?'pt-BR':'en';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
- document.querySelectorAll('#langSeg button,#langSeg2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));$('keys1').innerHTML=keyRows();
+ document.querySelectorAll('#langSeg button,#langSeg2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  for(const k in hudCache)delete hudCache[k];for(const [c,sp] of Object.entries(labels)){sp.material.map.dispose();sp.material.map=labelTex(c);sp.material.needsUpdate=true}
  mapDirty=true;if(state==='start')buildStart();if(state==='pause')buildPause();if(state==='talk'&&talkC&&$('tName').textContent!==t('ferry'))openTalk(talkC)}
 document.querySelectorAll('#langSeg button,#langSeg2 button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('cbd-lang',lang);applyLang()});
@@ -1177,13 +1178,13 @@ document.querySelectorAll('#langSeg button,#langSeg2 button').forEach(b=>b.oncli
 /* ================= Loop ================= */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?72:58;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
-let last=performance.now(),miniT=0,saveT=0,orbit=0;
+let last=performance.now(),miniT=0,saveT=0;
 function updateWorldFx(dt){
  for(const f of waving){const fl=f.userData.flag,a=fl.geometry.attributes.position,b=f.userData.base;for(let i=0;i<a.count;i++){const x=b[i*3];a.setZ(i,Math.sin(x*2.2-clock*5)*.14*(x+1.2))}a.needsUpdate=true}
  for(let i=colorAnims.length-1;i>=0;i--){const q=colorAnims[i];q.t+=dt;q.m.color.copy(q.from).lerp(q.to,Math.min(1,q.t));if(q.t>=1)colorAnims.splice(i,1)}
  let k=0;for(const [c,n] of Object.entries(npcs)){k++;if(active&&active.k==='festival'&&active.gc===c&&active.phase)continue;animBall(n,dt,0,clock+k);const dx=PL.x-n.g.position.x,dz=PL.z-n.g.position.z;if(dx*dx+dz*dz<200&&state!=='start')n.g.rotation.y+=wrapA(Math.atan2(dx,dz)-n.g.rotation.y)*Math.min(1,dt*4)}
  for(const sp of Object.values(capMarks))if(sp.visible){sp.position.y+=Math.sin(clock*3)*.01;sp.material.opacity=clamp((Math.hypot(sp.position.x-PL.x,sp.position.z-PL.z)-4)/8,0,1)}
- for(const [c,sp] of Object.entries(labels)){const d=Math.hypot(sp.position.x-cam.look.x,sp.position.z-cam.look.z);sp.visible=state==='start'||(d<120*Math.max(1,cam.zoom)&&d>14*cam.zoom)}
+ for(const [c,sp] of Object.entries(labels)){const d=Math.hypot(sp.position.x-cam.look.x,sp.position.z-cam.look.z);sp.visible=state!=='start'&&d<120*Math.max(1,cam.zoom)&&d>14*cam.zoom}
  const tg=active?active.targets():[];for(let i=0;i<tg.length;i++){const r=getRing(i),p=tg[i];const g=ground(p.x,p.z);r.position.set(p.x,Math.max(g.h,0)+2.8,p.z);const nx=tg[i+1]||{x:PL.x,z:PL.z};r.rotation.set(0,Math.atan2(nx.x-p.x,nx.z-p.z),0);r.material.color.set(p.c);r.visible=true;r.scale.setScalar(i?1:1+Math.sin(clock*5)*.08)}hideRings(tg.length);
  const bt=tg[0]||waypoint;beam.visible=!!bt&&state!=='start';if(bt){beam.position.set(bt.x,30,bt.z);if(!active&&waypoint&&Math.hypot(waypoint.x-PL.x,waypoint.z-PL.z)<6)waypoint=null}
  if(subQ.length){subT+=dt;if(subT>subQ[0].ms/1000){subQ.shift();subT=0;showSub()}}
@@ -1192,12 +1193,12 @@ function updateWorldFx(dt){
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
  if(state==='play'){if(frozen>0)frozen-=dt;updatePlayer(dt);if(active)active.update(dt);checkLetters();near=active&&active.k==='race'?null:findNear();updateCamera(dt);
   miniT-=dt;if(miniT<=0){drawMini();miniT=1/15}saveT-=dt;if(saveT<=0){saveT=3;save.pos=[+PL.x.toFixed(1),+PL.z.toFixed(1),+PL.yaw.toFixed(2)];persist()}updateHUD()}
- else if(state==='start'){orbit+=dt*.05;const cx=-20,cz=20;camera.position.set(cx+Math.sin(orbit)*260,190,cz+Math.cos(orbit)*260);camera.lookAt(cx,0,cz)}
+ else if(state==='start')stageCover(dt)
  updatePirates(state==='play'?dt:0);updateWorldFx(dt);
- if((nearPT-=dt)<=0){nearPT=.15;const on=state!=='start',p=on?PL:{x:1e5,z:1e5};NEARP.update(p.x,p.z);NEARM.update(p.x,p.z);for(const m of PLANTS){const b=m.boundingSphere;m.visible=!on||Math.hypot(b.center.x-PL.x,b.center.z-PL.z)-b.radius<(LOWN?280:430)}}
+ if((nearPT-=dt)<=0){nearPT=.15;const p=state==='start'?COVER:PL;NEARP.update(p.x,p.z);NEARM.update(p.x,p.z);for(const m of PLANTS){const b=m.boundingSphere;m.visible=Math.hypot(b.center.x-p.x,b.center.z-p.z)-b.radius<(LOWN?280:430)}}
  renderer.render(scene,camera)}
 if(/[?&]debug\b/.test(location.search))window.__cbd={renderer,scene,camera,cam,MOUNTS,mountH,frame,PL,save:()=>save,TI,LM,ISL,RV,FEST,placePlayer,makeAlly,startRaid,get raid(){return raid},get active(){return active},get near(){return near},get quiz(){return quiz},ship,get state(){return state},setOwner,interact,openTalk,talkAction,setRaidT:v=>raidT=v,ground,cellAt,terrAt,T};
-applyLang();buildStart();$('loading').remove();setState('start');requestAnimationFrame(frame);
+$('loading').remove();setState('start');applyLang();requestAnimationFrame(frame);
 </script>
 </body>
 </html>

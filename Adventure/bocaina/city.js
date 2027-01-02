@@ -22,6 +22,10 @@ export default {
  id:'bocaina',grade:{tint:[1,1.01,.98],sat:1.04},title:['Serra Aberta','Bocaina do Sul'],langs:[['pt','Português'],['en','English']],clock:9,rain:true,frost:true,araucaria:true,waterColor:'#5b8a98',
  /* players of the first version of this game keep their money, missions, cuias and language */
  migrate(get){const o=JSON.parse(get('sa-save')||'null'),l=get('sa-lang');return {...(o?{money:o.money||0,done:o.done||[],found:o.cuias||[],allSaid:o.allSaid}:{}),...(l?{lang:l}:{})}},
+ cover:{style:'farm',band:'#24402c',btn:'#f5bd4f',ink:'#22180c',view:{face:3.2,hour:12.5,veh:['horse',-1.9,4.2,-.9]},
+  place:['Serra Aberta, Santa Catarina','Open Highlands, Santa Catarina'],
+  line:['Bota o chapéu e bora conhecer a Serra.','Put your hat on and explore the highlands.'],
+  play:['Bora pra Serra!','Let’s ride!']},
  hero:{name:'',look:{shirt:'#2f8a4c',pants:'#3a3a44',scarf:'#c42020',hat:'#3a2414',shoes:'#4a3020',helmet:'#c42020'}},
  text:{
   sub:['Uma aventura de mundo aberto em Bocaina do Sul, Santa Catarina','An open-world adventure in Bocaina do Sul, Santa Catarina, Brazil'],
@@ -34,7 +38,7 @@ export default {
   aborted:['De boa! Tenta de novo quando quiser.','No worries, try again whenever you like!'],leftRace:['Você saiu da corrida.','You left the race.'],noMoney:['Tá sem grana? Faz uma missão e volta aqui!','Out of money? Do a mission and come back!'],bikeHit:['Calma, vai devagar!','Careful, slow down!'],
   allDone:['Bah, zerou o jogo! Agora você é serrano de verdade, tchê!','Every mission done. You are a true serrano now, tchê!'],
  },
- start:{at:[-376,-560],look:[-364,-500]},orbit:{at:[-40,-60],r:420,h:170,a:2.4},gridAngle:-.15,
+ start:{at:[-376,-560],look:[-364,-500]},gridAngle:-.15,
  radio:[['vanerao','Rádio Coxilha FM · vanerão'],['viola','Serra AM · moda de viola']],
  traffic:[['taxi',1],['bus',1],['car',9],['pickup',6],['fusca',3],['kombi',1],['moto',2],['logtruck',4],['tractor',1]],trafficN:[16,9],parkMix:['car','pickup','fusca','bike','car','pickup','moto'],
  farLight:.9,trees:['b0','b1','b2'],woods:['b0','b1','b2'],

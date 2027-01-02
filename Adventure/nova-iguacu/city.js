@@ -17,6 +17,10 @@ const flag=(G,v)=>{if(!v)return;drop(v);const g=new G.THREE.Group();G.mesh(g,G.C
 
 export default {
  id:'nova-iguacu',grade:{tint:[1.025,1,.97],sat:1.05},title:['Cidade Aberta','Nova Iguaçu'],clock:9,rain:true,hilly:true,gridAngle:.44,
+ cover:{style:'tourist',band:'#4b2810',btn:'#ff9a2e',ink:'#2a1304',view:{face:4.4,hour:15,veh:['kombi',4.6,2.2,.9]},
+  place:['Cidade Aberta, Baixada Fluminense','Open City, near Rio de Janeiro'],
+  line:['Você é o Tião, cria de Nova Iguaçu. A Farofa vai junto!','You’re Tião, and Farofa the dog is coming too!'],
+  play:['Partiu!','Let’s go!']},
  hero:{name:'Tião',look:{shirt:ORANGE,stripe:W,pants:'#2f4a78',cap:'#2f4a78',skin:'#8a5a3c',hair:'#1a1210',curly:true,shoes:W,helmet:ORANGE,backpack:GREEN}},
  text:{
   sub:['Um jogo de mundo aberto com o Tião, em Nova Iguaçu, na Baixada Fluminense','An open-world game with Tião, in Nova Iguaçu, near Rio de Janeiro, Brazil'],
@@ -29,7 +33,7 @@ export default {
   aborted:['Suave, tenta de novo quando quiser!','No worries, try again whenever you like!'],leftRace:['Tu saiu da corrida.','You left the race.'],noMoney:['Tá duro? Faz uma missão e volta aqui!','Out of money? Do a mission and come back!'],rain:['Ih, começou a chover!','It started to rain!'],hiddenAll:['Achou todas! Farmou muita aura!','You found them all!'],bikeHit:['Calma aí, vai na manha!','Careful, slow down!'],
   allDone:['Zerou o jogo! Todas as missões na conta: o Tião é o mais brabo da Baixada!','You finished every mission. Everybody in town knows Tião!'],
  },
- start:{at:[262,-405],look:[285,-380]},orbit:{at:[60,-420],r:420,h:190,a:.5},
+ start:{at:[262,-405],look:[285,-380]},
  stations:[{at:[205,-363],name:'Nova Iguaçu'},{at:[1700,440],name:'Presidente Juscelino'}],dwell:14,train:{cars:7,color:'#2f6fb5',speed:18},
  radio:[['samba','Rádio Baixada · samba'],['forro','Forró da Feira'],['lofi','Via Light FM · lo-fi']],
  traffic:[['taxi',1],['car',10],['moto',5],['bus',3],['fusca',1],['kombi',1],['truck',1]],trafficN:[36,15],quiet:['Rua Carioca'],parkMix:['car','moto','car','bike','car','fusca'],
