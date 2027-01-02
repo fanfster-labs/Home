@@ -37,7 +37,7 @@ export default {
  start:{at:[-376,-560],look:[-364,-500]},orbit:{at:[-40,-60],r:420,h:170,a:2.4},gridAngle:-.15,
  radio:[['vanerao','Rádio Coxilha FM · vanerão'],['viola','Serra AM · moda de viola']],
  traffic:[['taxi',1],['bus',1],['car',9],['pickup',6],['fusca',3],['kombi',1],['moto',2],['logtruck',4],['tractor',1]],trafficN:[16,9],parkMix:['car','pickup','fusca','bike','car','pickup','moto'],
- trees:['b0','b1','b2'],woods:['b0','b1','b2'],
+ farLight:.9,trees:['b0','b1','b2'],woods:['b0','b1','b2'],
  /* forest with araucárias, a pinhal south of town, planted pines, open fields; clearings at the fair, the track and the corral */
  treeAt(x,z,c,u,w){if(inEll(x,z,17)||x>808&&x<876&&z>255&&z<352||inCorral(x,z,8)||Math.hypot(x-775,z+745)<46||Math.hypot(x-671,z-1173)<48||Math.hypot(x-L.farm[0],z-L.farm[1])<30||Math.hypot(x+761,z-425)<34||Math.hypot(x,z)<17)return null;const a=w<.5?'a0':'a1';
   if(Math.hypot(x-L.pinhal[0],z-L.pinhal[1])<L.pinhal[2])return u<.46?(u<.38?a:'b'+Math.floor(w*3)):null;
@@ -96,7 +96,7 @@ export default {
 
   /* the praça: benches, flower beds, the festa stall */
   for(const [x,z,r] of [[-9,-13,2.2],[13,3,-1.6],[-11,9,1.6],[-14,2,1.6]]){const s=G.findFree(x,z,1,.4),b=grp(s.x,s.z,r);bx(b,1.9,.08,.5,WOOD,0,.46,0);bx(b,1.9,.42,.07,WOOD,0,.74,-.24);for(const k of [-.75,.75])bx(b,.12,.46,.45,'#b9b4aa',k,.23,0);bake(b);G.obbCol(s.x,s.z,r,1.9,.5);G.reserve(s.x,s.z,1.2)}
-  {const r=G.rng(5);for(const [x,z] of [[-5,-9],[9,-8],[11,10],[-9,3]]){const s=G.findFree(x,z,1.7,.3),g=grp(s.x,s.z,0);mesh(g,CYL,'#8d8577',0,.12,0,1.7,.3,1.7);mesh(g,SPH,'#4c7a35',0,.2,0,1.5,.28,1.5);for(let i=0;i<18;i++){const a=r()*6.3,q=r()*1.3;mesh(g,SPH,['#d8443a','#f0c23a','#e88fb0','#f5f1e6'][i%4],Math.cos(a)*q,.43,Math.sin(a)*q,.13,.13,.13)}bake(g);G.circCol(s.x,s.z,1.6);G.reserve(s.x,s.z,1.8)}}
+  {const r=G.rng(5);for(const [x,z] of [[-5,-9],[9,-8],[11,10],[-9,3]]){const s=G.findFree(x,z,1.7,.3),g=grp(s.x,s.z,0);mesh(g,CYL,'#8d8577',0,.12,0,1.7,.3,1.7);G.plant(g,k=>{G.NATURE.crown(k,0,.05,0,1.5,'#2f6b34','#8ccb55',{n:110,sy:.32,s:.2});for(let i=0;i<18;i++){const a=r()*6.3,q=r()*1.25;G.NATURE.flower(k,Math.cos(a)*q,.62-q*q*.16,Math.sin(a)*q,.2,['#d8443a','#f0c23a','#e88fb0','#f5f1e6'][i%4])}});bake(g);G.circCol(s.x,s.z,1.6);G.reserve(s.x,s.z,1.8)}}
   const stripes=c=>new THREE.MeshLambertMaterial({map:G.canvasTex(128,32,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#f6f2e8':c;g.fillRect(i*w/8,0,w/8,h)}})});
   {const [x,z]=L.stall,g=grp(x,z,0);for(const a of [-2.8,2.8])for(const b of [-1.8,1.8])mesh(g,CYL,WOOD,a,1.4,b,.08,2.8,.08);mesh(g,PRISM,stripes('#b8322a'),0,2.8,0,6.4,1.3,4.6);bx(g,5.4,1,.9,'#b07a4a',0,.5,1.2);for(let i=0;i<4;i++)mesh(g,SPH,'#7a4a2a',-1.8+i*1.2,1.15,1.2,.34,.28,.34);sign(g,'FESTA DO PINHÃO',4,.7,'#fff4d0','#7a3b1e',0,3.2,2.36);G.obbCol(x,z,0,5.8,3.6);G.reserve(x,z,3)}
 

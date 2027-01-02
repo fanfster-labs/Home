@@ -101,6 +101,10 @@ The chevrons on the pavement also show the way during missions (`nav.guide`), al
 
 A `trip` can have chapters (`steps`), places to look for (`seek`) and signs beside the people (`prop`): the residence permit mission in `catanzaro/city.js` uses all of them.
 
+## Trees, mountains and plants
+
+`Adventure/city-engine/nature.js` is a copy of the one in the `3d-graphics` skill; change both. The engine draws full trees around the player and light copies further away, puts bushes, flowers, ferns and rocks in the woods (`noBush: true` leaves them out, `rock` sets the stone colour), and gives the land around the map ridges and woods (`farLight` brightens it where the satellite colours are very dark). In `landmarks(G)` use `G.plant(group, maker, scale, x, y, z, turn)` with the makers in `G.NATURE` instead of balls and cones.
+
 ## Driving assist
 
 `assist()` in `engine.js` is on by default in every city (pause menu, texts `assistOn assistOff assistTip`): calmer steering at speed, lane keeping when the steering is released, slowing for bends, dead ends and vehicles ahead. The player's steering always wins.

@@ -1,6 +1,6 @@
 /* Davenport, Florida: everything that is particular to this city. Text pairs are [English, Spanish].
    Coordinates are metres from the map centre: x to the east, z to the south. */
-import ES from '../city-engine/es.js?v=dece6895';
+import ES from '../city-engine/es.js?v=2b4f77dc';
 const W='#f4f4f0',ORANGE='#f58a1f',GREEN='#2f8f46',PINK='#ff6fa8',YEL='#f2b81d',BLUE='#2a7fb0';
 const L={market:[274,-119],hotel:[-582,-234],hall:[-402,-185],club:[-645,-600]};
 const SKY={balloons:[],rocket:null,t:-1,last:0,cranes:[],gators:[],hiss:4};

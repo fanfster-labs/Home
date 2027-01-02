@@ -6,7 +6,7 @@ const X={skaters:[],wings:[],players:[]};
 
 /* ---- things to find ---- */
 const orange=(G,g)=>{G.mesh(g,G.SPH,ORANGE,0,.42,0,.3,.29,.3);G.mesh(g,G.CYL,'#5a4a2a',0,.74,0,.03,.1,.03);const l=G.mesh(g,G.SPH,LEAF,.14,.78,0,.18,.03,.09);l.rotation.z=.4};
-const rock=k=>(G,g)=>{const c=['#5d5a60','#8b8178','#3c3a40','#a39a8c'][k];G.mesh(g,new G.THREE.IcosahedronGeometry(1,0),c,0,.35,0,.36,.3,.32).rotation.y=k;for(let i=0;i<6;i++)G.mesh(g,G.SPH,['#e9e4da','#c9a08a','#d8d4e0','#4a4038'][k],Math.cos(i*1.1)*.26,.4+(i%3)*.08,Math.sin(i*1.1)*.24,.06,.05,.06)};
+const rock=k=>(G,g)=>{const c=['#5d5a60','#8b8178','#3c3a40','#a39a8c'][k];G.plant(g,q=>G.NATURE.stone(q,0,.35,0,.4,c,1,.85,.95,k+2,(v,h,b)=>b.map(w=>w*(.65+.5*h))));for(let i=0;i<6;i++)G.mesh(g,G.SPH,['#e9e4da','#c9a08a','#d8d4e0','#4a4038'][k],Math.cos(i*1.1)*.26,.4+(i%3)*.08,Math.sin(i*1.1)*.24,.06,.05,.06)};
 const ROCKS=[['Cheia de cristal claro, que maneiro!','A rock with light crystals!'],['Sienito: magma que esfriou devagar, lá no fundo. Sinistro!','Syenite: magma that cooled slowly, deep down.'],['Brecha: pedaços de rocha colados uns nos outros!','Breccia: bits of rock stuck together!'],['Caraca, olha o brilho dessa!','Look how this one shines!']];
 
 /* the direction from (x,z) to the nearest street */
@@ -66,7 +66,7 @@ export default {
    for(let i=0;i<4;i++){const q=new THREE.Group(),p=G.makePerson({shirt:[RED,GREEN,YEL,'#7a5bb0'][i],pants:'#2a2a2e',cap:i%2?BLUE:null,helmet:'#2a2a2e',skin:['#8a5a3c','#c98d62','#5a3a28','#e0b08a'][i],curly:i%2===0});p.g.position.y=.17;p.g.rotation.y=1.1;q.add(p.g);bx(q,.24,.05,.85,ORANGE,0,.14,0);for(const e of [-.28,.28])bx(q,.22,.08,.08,W,0,.07,e);g.add(q);X.skaters.push({q,p,a:i*1.7,c:i<2?[-6,1,4.7,1.7]:[7,-2,3.7,1.4],y:y+.14,v:i%2?1:-1})}}
 
   /* a little orange grove beside the Via Light, for the time of the Perfume City */
-  {const tree=(x,z,k)=>{const s=findFree(x,z,1.7,.8),g=grp(s.x,s.z,k),o=new THREE.IcosahedronGeometry(1,1).toNonIndexed();mesh(g,CYL,'#6a4e38',0,.8,0,.16,1.8,.16);mesh(g,o,'#2f7a35',0,2.6,0,1.55,1.4,1.55);for(let i=0;i<11;i++){const a=i*2.4,y=-.75+i*.15,r=Math.sqrt(1-y*y);mesh(g,SPH,i%4===3?'#fbfaf0':ORANGE,Math.cos(a)*r*1.5,2.6+y*1.35,Math.sin(a)*r*1.5,.17,.17,.17)}bake(g);G.circCol&&G.circCol(s.x,s.z,.35,-1e9,H(s.x,s.z)+3);G.reserve(s.x,s.z,1.8)};for(let i=0;i<14;i++)tree(L.pomar[0]-18+(i%5)*8,L.pomar[1]-10+Math.floor(i/5)*8,i);
+  {const tree=(x,z,k)=>{const s=findFree(x,z,1.7,.8),g=grp(s.x,s.z,k);G.plant(g,G.NATURE.orange,1,0,0,0,k,G.LOW?0:1);bake(g);G.circCol&&G.circCol(s.x,s.z,.35,-1e9,H(s.x,s.z)+3);G.reserve(s.x,s.z,1.8)};for(let i=0;i<14;i++)tree(L.pomar[0]-18+(i%5)*8,L.pomar[1]-10+Math.floor(i/5)*8,i);
    const s=findFree(L.pomar[0]+26,L.pomar[1]+4,2.4,1),f=face(G,s.x,s.z),g=grp(s.x,s.z,f);mesh(g,CYL,'#c9c5bb',0,.3,0,1.5,.9,1.5);mesh(g,SPH,ORANGE,0,2.3,0,1.6,1.55,1.6);mesh(g,CYL,'#5a4a2a',0,3.95,0,.1,.4,.1);mesh(g,SPH,LEAF,.6,4.1,0,.8,.1,.4).rotation.z=.35;sign(g,'CIDADE PERFUME',2.8,.45,W,'#a8500a',0,.55,1.56);bake(g);G.circCol&&G.circCol(s.x,s.z,1.6,-1e9,H(s.x,s.z)+4);G.reserve(s.x,s.z,2.4)}
 
   /* football pitch */
