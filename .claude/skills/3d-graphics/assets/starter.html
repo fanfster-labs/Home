@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Starter scene</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#cdeffb}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+/* The smallest scene with the whole look. Time of day: add ?tod=0 (day), 1 (sunset) or 2 (night) */
+import {THREE,PLAIN,U,createGfx,createLight,makeWater,setLamps,relief} from './gfx.js';
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:PLAIN,powerPreference:'high-performance'});
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,.1,1700),light=createLight(scene,{reach:40}),gfx=createGfx({renderer,scene,camera,sun:light.sun});
+/* one picture makes colour, relief and roughness */
+const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#9a9a9a';g.fillRect(0,0,256,256);for(let j=0;j<4;j++)for(let i=-1;i<3;i++){const v=215+(i*37+j*53)%40;g.fillStyle=`rgb(${v},${v-6},${v-16})`;g.fillRect(i*128+(j%2?64:0)+3,j*64+3,122,58)}
+const map=new THREE.CanvasTexture(c),bump=relief(c);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(5,5);if(bump)bump.repeat.set(5,5);
+const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m},L=o=>new THREE.MeshLambertMaterial(o);
+add(new THREE.CircleGeometry(400,48).rotateX(-Math.PI/2),L({color:'#7FBF5C',gfx:{detail:.8}}),0,-.5,0);
+add(new THREE.BoxGeometry(20,.5,20),L({map,gfx:{detail:.5,relief:bump}}),0,-.25,0);
+add(new THREE.BoxGeometry(5,4,4),L({color:'#E5603D',gfx:{detail:.5}}),-4,2,-3);
+add(new THREE.SphereGeometry(1.2,32,20),new THREE.MeshPhongMaterial({color:'#2F9BD8'}),2,1.2,1);
+add(new THREE.IcosahedronGeometry(1.8,1),L({color:'#58A84A',gfx:{detail:.6}}),5,3.6,-5);add(new THREE.CylinderGeometry(.3,.4,2.4,8),L({color:'#7A5230'}),5,1.2,-5);
+const water=makeWater(0,-.3,24,90,27);scene.add(water);gfx.waters=[water];
+const lamps=[[-8,3.6,7],[8,3.6,7]],bulb=new THREE.MeshBasicMaterial({color:'#FFF0B8'});setLamps(lamps);for(const p of lamps){add(new THREE.SphereGeometry(.3,12,8),bulb,...p).castShadow=false;add(new THREE.CylinderGeometry(.07,.1,3.4,6),L({color:'#2B3350'}),p[0],1.7,p[2])}
+const tod=+(new URLSearchParams(location.search).get('tod')||0);
+/* the sun only has to be set again when the time or the place changes, or the level */
+const setLight=()=>{light.set(tod,{id:'lawn'},gfx);bulb.color.set('#FFF0B8').multiplyScalar(1+1.2*light.night)};gfx.changed=setLight;
+const resize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();gfx.resize(innerWidth,innerHeight)};addEventListener('resize',resize);resize();setLight();
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const ms=now-last,dt=Math.min(.05,ms/1000);last=now;const a=now*.00008;camera.position.set(Math.sin(a)*9,6.5,24);camera.lookAt(0,1.5,0);
+ U.gTime.value+=dt;if(Math.random()<dt*6)gfx.emit((Math.random()-.5)*20,Math.random()*4,(Math.random()-.5)*14,light.night>.6?'#d8ff6a':'#fff0cf',{life:5,s0:.08,a:.5,glow:1,sway:.4,hdr:light.night>.6?3:1,weak:true});
+ light.follow(0,0,0,camera);gfx.particles(dt);gfx.draw(0);gfx.watch(ms);window.ready=(window.ready||0)+1}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
